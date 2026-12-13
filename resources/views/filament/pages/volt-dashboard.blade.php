@@ -92,7 +92,7 @@
                 </div>
 
                 {{-- Branch Selector (Owner / Super Admin) --}}
-                @if ($canSwitchBranch && $branches->count() > 1)
+                @if ($canSwitchBranch && count($branches) > 1)
                     <select
                         wire:model.live="branchId"
                         aria-label="{{ __('dashboard.filters.branch') }}"
@@ -100,8 +100,8 @@
                     >
                         <option value="">{{ __('dashboard.filters.all_branches') }}</option>
                         @foreach ($branches as $b)
-                            <option value="{{ $b->id }}">
-                                {{ $b->getTranslation('name', app()->getLocale()) }}
+                            <option value="{{ $b['id'] }}">
+                                {{ $b['name'] }}
                             </option>
                         @endforeach
                     </select>
@@ -601,19 +601,19 @@
                                 <tr class="hover:bg-zinc-50 dark:hover:bg-white/5 transition-colors">
                                     <td class="py-2.5 pe-3">
                                         <div class="font-bold text-zinc-900 dark:text-white">
-                                            {{ $payment->member?->getTranslation('name', app()->getLocale()) ?? '—' }}
+                                            {{ $payment['member_name'] }}
                                         </div>
                                         <div class="font-mono text-[11px] text-zinc-500 dark:text-[#AE8883]">
-                                            {{ $payment->receipt_no }} · {{ $payment->paid_at?->format('Y-m-d') }}
+                                            {{ $payment['receipt_no'] }} · {{ $payment['paid_at'] }}
                                         </div>
                                     </td>
                                     <td class="py-2.5 px-3">
                                         <span class="inline-flex items-center rounded-full border border-white/15 bg-white/5 px-2.5 py-0.5 text-[11px] font-bold text-zinc-700 dark:text-zinc-200">
-                                            {{ $payment->method?->getLabel() ?? '—' }}
+                                            {{ $payment['method_label'] }}
                                         </span>
                                     </td>
                                     <td class="py-2.5 ps-3 text-end font-mono font-extrabold text-emerald-500 dark:text-emerald-400">
-                                        +{{ number_format($payment->amount_halalas / 100, 2) }} {{ $currency }}
+                                        +{{ number_format($payment['amount_sar'], 2) }} {{ $currency }}
                                     </td>
                                 </tr>
                             @empty
@@ -655,19 +655,19 @@
                             @forelse ($urgentMembers as $member)
                                 <tr class="hover:bg-zinc-50 dark:hover:bg-white/5 transition-colors">
                                     <td class="py-2.5 pe-3">
-                                        <div class="font-bold text-zinc-900 dark:text-white">{{ $member->getTranslation('name', app()->getLocale()) }}</div>
+                                        <div class="font-bold text-zinc-900 dark:text-white">{{ $member['name'] }}</div>
                                         <div class="font-mono text-[11px] text-zinc-500 dark:text-[#AE8883]">
-                                            {{ $member->member_code }} · {{ $member->latestSubscription?->plan?->getTranslation('name', app()->getLocale()) ?? '—' }}
+                                            {{ $member['member_code'] }} · {{ $member['plan_name'] }}
                                         </div>
                                     </td>
                                     <td class="py-2.5 px-3">
-                                        <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase border {{ $member->status->value === 'frozen' ? 'border-[#00A6E0]/50 bg-[#00A6E0]/15 text-[#00A6E0]' : ($member->status->value === 'expiring_soon' ? 'border-amber-500/50 bg-amber-500/15 text-amber-500' : 'border-[#E01B1B]/50 bg-[#E01B1B]/15 text-[#E01B1B]') }}">
-                                            {{ $member->status->getLabel() }}
+                                        <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase border {{ $member['status_value'] === 'frozen' ? 'border-[#00A6E0]/50 bg-[#00A6E0]/15 text-[#00A6E0]' : ($member['status_value'] === 'expiring_soon' ? 'border-amber-500/50 bg-amber-500/15 text-amber-500' : 'border-[#E01B1B]/50 bg-[#E01B1B]/15 text-[#E01B1B]') }}">
+                                            {{ $member['status_label'] }}
                                         </span>
                                     </td>
                                     <td class="py-2.5 ps-3 text-end">
                                         <a
-                                            href="{{ \App\Filament\Resources\Members\MemberResource::getUrl('view', ['record' => $member]) }}"
+                                            href="{{ \App\Filament\Resources\Members\MemberResource::getUrl('view', ['record' => $member['id']]) }}"
                                             class="inline-flex items-center rounded-lg bg-zinc-900 dark:bg-white/10 hover:bg-[#E01B1B] text-white px-2.5 py-1 text-[11px] font-bold uppercase transition-colors"
                                         >
                                             {{ __('dashboard.actions.review') }}

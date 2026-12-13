@@ -232,11 +232,24 @@ class DashboardAnalyticsService
             ];
         })->sortByDesc('amount')->values()->all();
 
-        // 7. Recent Transactions & Urgent Front Desk Dispatch (Eager-Loaded)
+        // 7. Recent Transactions & Urgent Front Desk Dispatch (Eager-Loaded & serialized as pure arrays for Laravel 13 safe caching)
+        $locale = app()->getLocale();
+
+        $branchesList = $branches->map(fn (Branch $b): array => [
+            'id' => $b->id,
+            'name' => (string) $b->getTranslation('name', $locale),
+        ])->values()->all();
+
         $recentPayments = $this->scopeBranch(
             Payment::query()->with('member')->where('status', PaymentStatus::Paid),
             $branchId,
-        )->latest('paid_at')->limit(6)->get();
+        )->latest('paid_at')->limit(6)->get()->map(fn (Payment $p): array => [
+            'member_name' => (string) ($p->member?->getTranslation('name', $locale) ?? '—'),
+            'receipt_no' => (string) $p->receipt_no,
+            'paid_at' => $p->paid_at?->format('Y-m-d') ?? '—',
+            'method_label' => (string) ($p->method?->getLabel() ?? '—'),
+            'amount_sar' => round($p->amount_halalas / 100, 2),
+        ])->values()->all();
 
         $urgentMembers = $this->scopeBranch(
             Member::query()
@@ -248,14 +261,21 @@ class DashboardAnalyticsService
                     MemberStatus::Blocked,
                 ]),
             $branchId,
-        )->latest('updated_at')->limit(6)->get();
+        )->latest('updated_at')->limit(6)->get()->map(fn (Member $m): array => [
+            'id' => $m->id,
+            'name' => (string) $m->getTranslation('name', $locale),
+            'member_code' => (string) $m->member_code,
+            'plan_name' => (string) ($m->latestSubscription?->plan?->getTranslation('name', $locale) ?? '—'),
+            'status_value' => $m->status->value,
+            'status_label' => (string) $m->status->getLabel(),
+        ])->values()->all();
 
         $filledSegments = (int) round(($occupancy['percent'] / 100) * 15);
 
         return [
             'period' => $period,
             'branchId' => $branchId,
-            'branches' => $branches,
+            'branches' => $branchesList,
             'branchName' => $activeBranch
                 ? (string) $activeBranch->getTranslation('name', app()->getLocale())
                 : __('dashboard.filters.all_branches'),
