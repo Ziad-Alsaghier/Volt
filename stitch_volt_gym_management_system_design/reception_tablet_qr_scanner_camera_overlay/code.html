@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100vw;margin:0;padding:0;background-color:#131315;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "error": "#ffb4ab", "on-secondary-fixed": "#001e2c", "surface-container-highest": "#353437", "outline": "#ae8883", "surface-container": "#1f1f21", "secondary": "#7bd0ff", "primary": "#ffb4aa", "on-tertiary": "#690003", "surface-container-lowest": "#0e0e10", "primary-fixed": "#ffdad5", "on-surface": "#e5e1e4", "on-primary-fixed": "#410001", "background": "#131315", "inverse-primary": "#c0000c", "on-secondary-container": "#00374d", "tertiary": "#ffb4aa", "surface-bright": "#39393b", "secondary-fixed-dim": "#7bd0ff", "on-secondary-fixed-variant": "#004c69", "secondary-container": "#00a6e0", "on-primary": "#690003", "surface-variant": "#353437", "on-tertiary-fixed": "#410001", "surface-container-high": "#2a2a2c", "on-error-container": "#ffdad6", "on-tertiary-container": "#fff6f4", "on-surface-variant": "#e7bdb7", "tertiary-fixed-dim": "#ffb4aa", "inverse-on-surface": "#303032", "surface-dim": "#131315", "secondary-fixed": "#c4e7ff", "inverse-surface": "#e5e1e4", "primary-container": "#e01b1b", "on-primary-fixed-variant": "#930007", "tertiary-fixed": "#ffdad5", "primary-fixed-dim": "#ffb4aa", "on-secondary": "#00354a", "error-container": "#93000a", "surface-tint": "#ffb4aa", "outline-variant": "#5d3f3b", "on-error": "#690005", "on-background": "#e5e1e4", "on-primary-container": "#fff6f5", "on-tertiary-fixed-variant": "#930005", "surface-container-low": "#1b1b1d", "tertiary-container": "#de211c", "surface": "#131315" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "gutter-desktop": "1.5rem", "space-xl": "2rem", "space-lg": "1.5rem", "gutter": "1rem", "margin": "1rem", "space-md": "1rem", "space-sm": "0.5rem", "margin-desktop": "2rem", "space-xs": "0.25rem" }, "fontFamily": { "body-md": ["Inter"], "label-md": ["Barlow Condensed"], "body-lg": ["Inter"], "label-lg": ["Barlow Condensed"], "headline-xl": ["Barlow Condensed"], "label-sm": ["Barlow Condensed"], "display-lg-mobile": ["Barlow Condensed"], "headline-lg": ["Barlow Condensed"], "headline-md": ["Barlow Condensed"], "body-sm": ["Inter"], "headline-xl-mobile": ["Barlow Condensed"], "display-lg": ["Barlow Condensed"] }, "fontSize": { "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }], "label-md": ["13px", { "lineHeight": "16px", "letterSpacing": "0.06em", "fontWeight": "600" }], "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }], "label-lg": ["15px", { "lineHeight": "18px", "letterSpacing": "0.08em", "fontWeight": "700" }], "headline-xl": ["36px", { "lineHeight": "40px", "letterSpacing": "0.01em", "fontWeight": "700" }], "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.08em", "fontWeight": "600" }], "display-lg-mobile": ["40px", { "lineHeight": "44px", "letterSpacing": "0.02em", "fontWeight": "800" }], "headline-lg": ["24px", { "lineHeight": "28px", "letterSpacing": "0.01em", "fontWeight": "700" }], "headline-md": ["20px", { "lineHeight": "24px", "letterSpacing": "0.01em", "fontWeight": "600" }], "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }], "headline-xl-mobile": ["28px", { "lineHeight": "32px", "letterSpacing": "0.01em", "fontWeight": "700" }], "display-lg": ["56px", { "lineHeight": "60px", "letterSpacing": "0.02em", "fontWeight": "800" }] } } } };</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-on-surface flex flex-col min-h-screen"><header class="fixed top-0 inset-x-0 z-50 bg-surface-container-lowest/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.4)] pt-safe"><div class="h-16 px-gutter flex items-center justify-between gap-space-sm"><div class="flex items-center gap-space-sm"><button class="w-11 h-11 flex items-center justify-center text-on-surface hover:text-primary transition-colors" onclick="history.back()"><span class="material-symbols-outlined text-[24px]">arrow_back</span></button><div class="flex flex-col"><span class="font-label-sm text-label-sm text-secondary tracking-widest uppercase">Terminal Action</span><h1 class="font-headline-md text-headline-md tracking-wider text-on-surface uppercase truncate max-w-[190px]">Document Inspect</h1></div></div><div class="flex items-center gap-space-sm"><div class="w-2 h-2 rounded-full bg-secondary"></div><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida/AEtjO1VOgqEA8pQNaHs2pCMJNKWmpsMJwwtUGrNYaXNjPwOrmMh0kImOA2zxi59rl9Mh2poCx-t_DcQSuAhKB5_cl8lwKKmkUFiamrynfc5Sr6Jwh9UvvrwKRJeDQjCsrmRy-f_Xq-hkWyLd4-cjYKOvuIJW64T3iAd8tK-0NQdRCdBVtgyKB00Ln_b32rPi73w4LBaAP6yi74Has0DeLYYM0JqXTmpcrpEQLhnGFfMOX_ayRkp73WmWkqkRDX5sMGS9Qhbt6CsHkws_"/></div></div></header><main class="flex-1 flex flex-col relative w-full pt-16 bg-surface"><div class="flex flex-col w-full text-on-surface select-none pb-safe overflow-hidden relative">
+<!-- Top Tactical HUD Bar -->
+<div class="flex flex-col gap-space-sm px-margin pt-space-xs z-30">
+<div class="flex items-center justify-between gap-space-sm">
+<!-- Live Feed Pulse Pill -->
+<div class="flex items-center gap-space-xs bg-surface-container-lowest/90 px-2.5 py-1 rounded">
+<span class="w-2 h-2 rounded-none bg-emerald-500 animate-pulse"></span>
+<span class="font-label-sm text-label-sm tracking-widest text-emerald-400 uppercase">FEED LIVE · 60 FPS</span>
+</div>
+<!-- Quick Camera Controls Group -->
+<div class="flex items-center gap-space-xs">
+<!-- Torch Switch -->
+<button class="flex items-center gap-1 bg-surface-container-high/90 hover:bg-surface-container-highest px-2.5 py-1 transition-colors" id="torchBtn">
+<span class="material-symbols-outlined text-[16px] text-amber-400">flashlight_on</span>
+<span class="font-label-sm text-label-sm text-amber-400 font-bold tracking-wider">TORCH ON</span>
+</button>
+<!-- Lens Preset Toggle -->
+<button class="bg-surface-container-high/90 hover:bg-surface-container-highest px-2 py-1 transition-colors" id="lensToggle">
+<span class="font-label-sm text-label-sm text-secondary tracking-widest">1x WIDE</span>
+</button>
+<!-- Lens Flip -->
+<button class="bg-surface-container-high/90 hover:bg-surface-container-highest w-7 h-7 flex items-center justify-center transition-colors">
+<span class="material-symbols-outlined text-[16px] text-on-surface">flip_camera_ios</span>
+</button>
+<!-- Tactical Dismiss -->
+<button class="bg-primary-container hover:bg-red-600 text-white w-7 h-7 flex items-center justify-center transition-colors" onclick="history.back()">
+<span class="material-symbols-outlined text-[16px]">close</span>
+</button>
+</div>
+</div>
+<!-- Mode Selector Tabs -->
+<div class="grid grid-cols-3 gap-1 bg-surface-container-lowest/80 p-0.5">
+<button class="bg-surface-container-high text-on-surface py-1 text-center font-label-sm text-label-sm uppercase tracking-wider flex items-center justify-center gap-1 shadow-sm">
+<span class="w-1.5 h-1.5 bg-primary-container"></span>
+        MEDICAL / QR
+      </button>
+<button class="bg-transparent text-outline hover:text-on-surface py-1 text-center font-label-sm text-label-sm uppercase tracking-wider transition-colors">
+        MEMBER RFID
+      </button>
+<button class="bg-transparent text-outline hover:text-on-surface py-1 text-center font-label-sm text-label-sm uppercase tracking-wider transition-colors">
+        INVOICE RECEIPT
+      </button>
+</div>
+</div>
+<!-- Main Viewfinder & Tactical HUD Overlay -->
+<div class="relative w-full aspect-[4/5] mt-space-sm flex items-center justify-center overflow-hidden">
+<!-- Camera Viewport Mock Feed -->
+<div class="absolute inset-0 bg-surface-container-lowest">
+<div class="w-full h-full bg-cover bg-center opacity-40 mix-blend-luminosity filter contrast-125 brightness-90" data-alt="High-contrast close-up shot of a white official medical clearance form and hospital certificate resting on an obsidian athletic desk under dynamic cool white directional beam lighting with visible Arabic seal and digital QR verification code" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAkdF4hk2RiXs7SCKSqJPHNqEu2ZrPK-eG8ohTo360TNnPRN-NkscAqf_mIefEeCxdwN4pybo9YKIS6teXBFnWxd3MyrWEo1pc0tI2CJxFzt-hNPWU2O_bDFauVxMhS5MDqSBxvdW4K-plVGJ9ZlX-TJza9brSgxllQz2szM_52CYxAffMNJxjCqdLsDAOvoQGEyT_Vgmq0DaNQeQ3xJL64JSJ2Ywyaq-ge2LOzgPwxqnH9uURdYFPV')"></div>
+<!-- Tactical Scanning Grid Overlay -->
+<div class="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:28px_28px]"></div>
+<!-- Vignette and Dark Edges -->
+<div class="absolute inset-0 bg-gradient-to-b from-surface via-transparent to-surface opacity-90"></div>
+</div>
+<!-- Telemetry Crosshairs in Center -->
+<div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-40">
+<div class="w-10 h-0.5 bg-secondary/50"></div>
+<div class="h-10 w-0.5 bg-secondary/50 -ml-[5px]"></div>
+</div>
+<!-- Primary Document Bounding Frame with Perspective -->
+<div class="relative w-[86%] h-[82%] pointer-events-none flex flex-col justify-between p-2">
+<!-- Ambient Laser Scan Line -->
+<div class="absolute inset-x-0 h-1 bg-gradient-to-r from-transparent via-primary to-transparent opacity-80 animate-[bounce_3.5s_infinite] shadow-[0_0_12px_rgba(224,27,27,0.8)]"></div>
+<!-- Corner Alignment Brackets (Top) -->
+<div class="flex justify-between items-start">
+<div class="flex flex-col">
+<div class="w-6 h-6 border-l-[3px] border-t-[3px] border-primary"></div>
+<span class="font-label-sm text-label-sm text-primary font-bold tracking-widest mt-1">TL [01]</span>
+</div>
+<div class="flex flex-col items-end">
+<div class="w-6 h-6 border-r-[3px] border-t-[3px] border-primary"></div>
+<span class="font-label-sm text-label-sm text-primary font-bold tracking-widest mt-1">TR [02]</span>
+</div>
+</div>
+<!-- Realtime Edge Detection Readout -->
+<div class="self-center bg-surface-container-lowest/90 px-3 py-1 flex items-center gap-2 shadow-md">
+<span class="material-symbols-outlined text-secondary text-[16px] animate-spin">sync</span>
+<span class="font-label-sm text-label-sm tracking-wider text-secondary uppercase font-bold">DOC DETECTED: A4 CLINICAL CERT · 98.6% SKEW ADJ</span>
+</div>
+<!-- Bottom Frame Targets -->
+<div class="flex justify-between items-end">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-primary font-bold tracking-widest mb-1">BL [03]</span>
+<div class="w-6 h-6 border-l-[3px] border-b-[3px] border-primary"></div>
+</div>
+<!-- Dedicated QR Code Locking Reticle (Bottom-Right Targeted) -->
+<div class="relative flex flex-col items-end">
+<div class="relative p-2 bg-secondary-container/10">
+<!-- Reticle Brackets -->
+<div class="absolute top-0 left-0 w-3 h-3 border-l-2 border-t-2 border-secondary"></div>
+<div class="absolute top-0 right-0 w-3 h-3 border-r-2 border-t-2 border-secondary"></div>
+<div class="absolute bottom-0 left-0 w-3 h-3 border-l-2 border-b-2 border-secondary"></div>
+<div class="absolute bottom-0 right-0 w-3 h-3 border-r-2 border-b-2 border-secondary"></div>
+<!-- Reticle Center Radar -->
+<div class="w-14 h-14 flex items-center justify-center">
+<span class="material-symbols-outlined text-[28px] text-secondary animate-pulse">qr_code_scanner</span>
+</div>
+</div>
+<span class="font-label-sm text-label-sm text-secondary font-bold tracking-widest mt-1">QR TARGET LOCKED</span>
+</div>
+</div>
+</div>
+<!-- Floating QR Decoded Telemetry Chip (Above Bounding Box) -->
+<div class="absolute bottom-3 left-4 right-4 bg-surface-container-high/95 p-3 flex flex-col gap-1.5 shadow-2xl">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 bg-emerald-400"></span>
+<span class="font-label-sm text-label-sm text-emerald-400 tracking-wider font-bold">SEHATY MOH QR #HABIB-9921 · VERIFIED DECODE</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline tracking-wider">LATENCY: 14ms</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface line-clamp-1">
+        Dr. Sulaiman Al-Habib Hospital · Cardio Clearance Cert (Dr. N. Al-Otaibi)
+      </p>
+<div class="flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm pt-1 bg-surface-container-lowest/50 px-2 py-0.5">
+<span>PATIENT: ZAID AL-HARBI</span>
+<span class="text-primary font-bold">MEMBER ID: #VG-2204</span>
+</div>
+</div>
+</div>
+<!-- Real-Time Telemetry & Capture Status Drawer -->
+<div class="px-margin flex flex-col gap-space-sm mt-space-sm">
+<!-- Telemetry Badges Grid -->
+<div class="grid grid-cols-3 gap-2">
+<div class="bg-surface-container-low p-2 flex flex-col">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">DISTANCE</span>
+<span class="font-label-md text-label-md text-on-surface font-bold">32 CM · OPTIMAL</span>
+</div>
+<div class="bg-surface-container-low p-2 flex flex-col">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">LIGHTING</span>
+<span class="font-label-md text-label-md text-emerald-400 font-bold">1/120s · CLEAR</span>
+</div>
+<div class="bg-surface-container-low p-2 flex flex-col">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">OCR CONFIDENCE</span>
+<span class="font-label-md text-label-md text-secondary font-bold">99.4% HIT</span>
+</div>
+</div>
+<!-- Kinetic Auto-Capture Countdown Bar -->
+<div class="bg-surface-container-high p-3 flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-primary animate-pulse">lock</span>
+<span class="font-label-md text-label-md text-on-surface uppercase font-bold tracking-wider">HOLD STEADY · AUTO-LOCKING</span>
+</div>
+<span class="font-label-md text-label-md text-primary font-bold">0.8 SEC</span>
+</div>
+<!-- Segmented Mechanical Telemetry Progress Bar -->
+<div class="grid grid-cols-10 gap-1 h-2 w-full bg-surface-container-lowest p-0.5">
+<div class="h-full bg-primary-container"></div>
+<div class="h-full bg-primary-container"></div>
+<div class="h-full bg-primary-container"></div>
+<div class="h-full bg-primary-container"></div>
+<div class="h-full bg-primary-container"></div>
+<div class="h-full bg-primary-container"></div>
+<div class="h-full bg-primary-container"></div>
+<div class="h-full bg-primary-container animate-pulse"></div>
+<div class="h-full bg-surface-container-highest"></div>
+<div class="h-full bg-surface-container-highest"></div>
+</div>
+<div class="flex items-center justify-between text-outline">
+<span class="font-label-sm text-label-sm tracking-wider uppercase">RELAY ARMED FOR MEMBER TAG #VG-2204</span>
+<span class="font-label-sm text-label-sm tracking-widest text-primary">80%</span>
+</div>
+</div>
+</div>
+<!-- Bottom Tactical Ergonomic Action Dock -->
+<div class="px-margin pt-space-sm pb-space-lg flex flex-col gap-space-sm">
+<!-- Main Capture Shutter Override -->
+<div class="flex items-center justify-between gap-space-md">
+<!-- File Selector (Tablet Local Storage) -->
+<button class="flex flex-col items-center justify-center bg-surface-container-low hover:bg-surface-container p-2.5 w-16 h-16 transition-colors group">
+<span class="material-symbols-outlined text-[20px] text-on-surface group-hover:text-primary transition-colors">upload_file</span>
+<span class="font-label-sm text-label-sm text-outline uppercase mt-0.5">IMPORT</span>
+</button>
+<!-- Center Primary Tactile Shutter -->
+<button class="flex-1 h-16 bg-primary-container hover:bg-red-600 active:scale-[0.98] transition-all flex items-center justify-center gap-2 px-4 shadow-[0_0_24px_-4px_rgba(224,27,27,0.4)]" id="manualCaptureBtn">
+<span class="material-symbols-outlined text-[24px] text-white">camera</span>
+<div class="flex flex-col items-start leading-none">
+<span class="font-headline-md text-headline-md text-white font-bold tracking-wider uppercase">FORCE CAPTURE</span>
+<span class="font-label-sm text-label-sm text-primary-fixed uppercase tracking-widest">MANUAL OVERRIDE SNAP</span>
+</div>
+</button>
+<!-- Manual Code Fallback -->
+<button class="flex flex-col items-center justify-center bg-surface-container-low hover:bg-surface-container p-2.5 w-16 h-16 transition-colors group">
+<span class="material-symbols-outlined text-[20px] text-on-surface group-hover:text-secondary transition-colors">keyboard</span>
+<span class="font-label-sm text-label-sm text-outline uppercase mt-0.5">MANUAL</span>
+</button>
+</div>
+<!-- Batch Mode and Safety Footer Bar -->
+<div class="flex items-center justify-between pt-1">
+<div class="flex items-center gap-2">
+<input class="w-4 h-4 rounded-none accent-primary-container bg-surface-container cursor-pointer" id="batchToggle" type="checkbox"/>
+<label class="font-label-sm text-label-sm text-on-surface uppercase tracking-wider cursor-pointer" for="batchToggle">
+          MULTI-PAGE BATCH MODE
+        </label>
+</div>
+<div class="flex items-center gap-1.5 text-outline">
+<span class="material-symbols-outlined text-[14px]">shield</span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider">MOH COMPLIANT VAULT</span>
+</div>
+</div>
+</div>
+</div>
+<script>
+  (function initTacticalScanner() {
+    const torchBtn = document.getElementById('torchBtn');
+    const lensToggle = document.getElementById('lensToggle');
+    const manualCaptureBtn = document.getElementById('manualCaptureBtn');
+
+    if (torchBtn) {
+      let torchOn = true;
+      torchBtn.addEventListener('click', () => {
+        torchOn = !torchOn;
+        torchBtn.innerHTML = torchOn 
+          ? `<span class="material-symbols-outlined text-[16px] text-amber-400">flashlight_on</span><span class="font-label-sm text-label-sm text-amber-400 font-bold tracking-wider">TORCH ON</span>`
+          : `<span class="material-symbols-outlined text-[16px] text-outline">flashlight_off</span><span class="font-label-sm text-label-sm text-outline font-bold tracking-wider">TORCH OFF</span>`;
+      });
+    }
+
+    if (lensToggle) {
+      let isUltraWide = false;
+      lensToggle.addEventListener('click', () => {
+        isUltraWide = !isUltraWide;
+        lensToggle.querySelector('span').innerText = isUltraWide ? '0.5x ULTRA' : '1x WIDE';
+      });
+    }
+
+    if (manualCaptureBtn) {
+      manualCaptureBtn.addEventListener('click', () => {
+        manualCaptureBtn.classList.add('brightness-125');
+        setTimeout(() => {
+          manualCaptureBtn.classList.remove('brightness-125');
+        }, 150);
+      });
+    }
+  })();
+</script></main></body></html>

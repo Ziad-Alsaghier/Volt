@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"tertiary-fixed":"#ffdad5","surface-container-highest":"#353437","on-error-container":"#ffdad6","surface":"#131315","on-secondary-fixed":"#001e2c","on-surface-variant":"#e7bdb7","tertiary-container":"#de211c","on-primary-fixed-variant":"#930007","outline-variant":"#5d3f3b","secondary-fixed-dim":"#7bd0ff","on-primary-fixed":"#410001","tertiary-fixed-dim":"#ffb4aa","surface-bright":"#39393b","on-secondary":"#00354a","on-secondary-container":"#00374d","on-secondary-fixed-variant":"#004c69","secondary-container":"#00a6e0","inverse-surface":"#e5e1e4","surface-container-low":"#1b1b1d","primary-fixed":"#ffdad5","on-tertiary-container":"#fff6f4","tertiary":"#ffb4aa","surface-tint":"#ffb4aa","background":"#131315","on-tertiary-fixed-variant":"#930005","primary-container":"#e01b1b","inverse-on-surface":"#303032","inverse-primary":"#c0000c","primary":"#ffb4aa","surface-container-high":"#2a2a2c","surface-variant":"#353437","secondary-fixed":"#c4e7ff","on-tertiary":"#690003","surface-container":"#1f1f21","on-primary-container":"#fff6f5","on-error":"#690005","error":"#ffb4ab","on-surface":"#e5e1e4","on-tertiary-fixed":"#410001","surface-container-lowest":"#0e0e10","error-container":"#93000a","primary-fixed-dim":"#ffb4aa","surface-dim":"#131315","secondary":"#7bd0ff","outline":"#ae8883","on-primary":"#690003"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"space-xl":"2rem","space-sm":"0.5rem","gutter":"1rem","space-lg":"1.5rem","margin":"1rem","space-xs":"0.25rem","margin-desktop":"2rem","gutter-desktop":"1.5rem","space-md":"1rem"},"fontFamily":{"body-sm":["Inter"],"label-sm":["Barlow Condensed"],"display-lg":["Barlow Condensed"],"body-md":["Inter"],"headline-xl-mobile":["Barlow Condensed"],"label-md":["Barlow Condensed"],"body-lg":["Inter"],"label-lg":["Barlow Condensed"],"display-lg-mobile":["Barlow Condensed"],"headline-lg":["Barlow Condensed"],"headline-xl":["Barlow Condensed"],"headline-md":["Barlow Condensed"]},"fontSize":{"body-sm":["12px",{"lineHeight":"16px","fontWeight":"400"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.08em","fontWeight":"600"}],"display-lg":["56px",{"lineHeight":"60px","letterSpacing":"0.02em","fontWeight":"800"}],"body-md":["14px",{"lineHeight":"20px","fontWeight":"400"}],"headline-xl-mobile":["28px",{"lineHeight":"32px","letterSpacing":"0.01em","fontWeight":"700"}],"label-md":["13px",{"lineHeight":"16px","letterSpacing":"0.06em","fontWeight":"600"}],"body-lg":["16px",{"lineHeight":"24px","fontWeight":"400"}],"label-lg":["15px",{"lineHeight":"18px","letterSpacing":"0.08em","fontWeight":"700"}],"display-lg-mobile":["40px",{"lineHeight":"44px","letterSpacing":"0.02em","fontWeight":"800"}],"headline-lg":["24px",{"lineHeight":"28px","letterSpacing":"0.01em","fontWeight":"700"}],"headline-xl":["36px",{"lineHeight":"40px","letterSpacing":"0.01em","fontWeight":"700"}],"headline-md":["20px",{"lineHeight":"24px","letterSpacing":"0.02em","fontWeight":"600"}]}}}};</script></head><body class="bg-surface text-on-surface font-body-md text-body-md min-h-screen selection:bg-primary-container selection:text-on-primary-container"><aside class="fixed left-0 top-0 bottom-0 w-72 bg-surface-container-lowest z-40 flex flex-col justify-between shadow-[1px_0_0_rgba(224,27,27,0.18)]"><div class="flex flex-col"><div class="h-16 px-space-lg flex items-center justify-between bg-surface-container-lowest shadow-[0_1px_0_rgba(224,27,27,0.15)]"><div class="flex items-center gap-space-sm"><div class="w-9 h-9 bg-primary-container flex items-center justify-center shadow-[0_0_16px_rgba(224,27,27,0.45)]"><span class="material-symbols-outlined text-on-primary-container text-xl">bolt</span></div><div class="flex flex-col"><span class="font-headline-lg text-headline-lg tracking-wider uppercase text-on-surface leading-none">VOLT<span class="text-primary-container">GYM</span></span><span class="font-label-sm text-label-sm uppercase tracking-widest text-outline">High Performance OS</span></div></div><button aria-label="Collapse Navigation" class="text-on-surface-variant hover:text-on-surface p-space-xs transition-colors"><span class="material-symbols-outlined text-lg">menu_open</span></button></div><div class="px-space-md py-space-sm"><div class="px-space-sm py-space-xs font-label-sm text-label-sm text-outline uppercase tracking-wider">Tactical Ops</div></div><nav class="flex flex-col px-space-sm gap-1" data-active-classes="bg-surface-container-high text-on-surface border-l-2 border-primary-container font-label-lg"><a aria-current="page" class="flex items-center gap-space-md px-space-md py-2.5 uppercase transition-all bg-surface-container-high text-on-surface border-l-2 border-primary-container font-label-lg" data-path="dashboard" href="#"><span class="material-symbols-outlined text-lg">dashboard</span>Dashboard</a><a class="flex items-center gap-space-md px-space-md py-2.5 font-label-md text-label-md uppercase text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="front-desk-check-in" href="#"><span class="material-symbols-outlined text-lg">nfc</span>Front Desk Check-in</a><a class="flex items-center gap-space-md px-space-md py-2.5 font-label-md text-label-md uppercase text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="members-directory" href="#"><span class="material-symbols-outlined text-lg">group</span>Members Directory</a><a class="flex items-center gap-space-md px-space-md py-2.5 font-label-md text-label-md uppercase text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="subscriptions" href="#"><span class="material-symbols-outlined text-lg">card_membership</span>Subscriptions</a><a class="flex items-center gap-space-md px-space-md py-2.5 font-label-md text-label-md uppercase text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="plans-and-features" href="#"><span class="material-symbols-outlined text-lg">military_tech</span>Plans &amp; Features</a><a class="flex items-center gap-space-md px-space-md py-2.5 font-label-md text-label-md uppercase text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="freeze-center" href="#"><span class="material-symbols-outlined text-lg">ac_unit</span>Freeze Center</a><a class="flex items-center gap-space-md px-space-md py-2.5 font-label-md text-label-md uppercase text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="attendance-and-heatmap" href="#"><span class="material-symbols-outlined text-lg">grid_view</span>Attendance &amp; Heatmap</a><a class="flex items-center gap-space-md px-space-md py-2.5 font-label-md text-label-md uppercase text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="pos-and-payments" href="#"><span class="material-symbols-outlined text-lg">point_of_sale</span>POS &amp; Payments</a><div class="my-space-xs px-space-sm py-space-xs font-label-sm text-label-sm text-outline uppercase tracking-wider">Governance</div><a class="flex items-center gap-space-md px-space-md py-2.5 font-label-md text-label-md uppercase text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="staff-and-rbac" href="#"><span class="material-symbols-outlined text-lg">badge</span>Staff &amp; RBAC</a><a class="flex items-center gap-space-md px-space-md py-2.5 font-label-md text-label-md uppercase text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="system-settings" href="#"><span class="material-symbols-outlined text-lg">tune</span>System Settings</a></nav></div><div class="p-space-md bg-surface-container-lowest shadow-[0_-1px_0_rgba(224,27,27,0.15)]"><div class="bg-surface-container-low p-space-sm flex items-center justify-between"><div class="flex flex-col"><span class="font-label-sm text-label-sm uppercase text-outline">Terminal ID</span><span class="font-headline-md text-headline-md tracking-wider text-on-surface uppercase">RYD-01</span></div><div class="w-2.5 h-2.5 bg-primary-container shadow-[0_0_8px_rgba(224,27,27,0.8)]"></div></div></div></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-16 bg-surface-container-lowest/95 backdrop-blur-md z-30 shadow-[0_1px_0_rgba(224,27,27,0.18)]"><div class="w-full h-full px-space-lg flex items-center justify-between gap-space-md"><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-xs bg-surface-container-low px-space-sm py-1.5 cursor-pointer hover:bg-surface-container transition-colors"><span class="material-symbols-outlined text-primary-container text-base">location_on</span><span class="font-label-md text-label-md uppercase text-on-surface tracking-wider">Riyadh Flagship - Al Olaya</span><span class="material-symbols-outlined text-outline text-sm">expand_more</span></div><div class="flex items-center gap-space-xs bg-surface-container-low px-space-sm py-1.5"><div class="w-2 h-2 rounded-full bg-secondary-container animate-pulse shadow-[0_0_6px_rgba(0,166,224,0.6)]"></div><span class="font-label-sm text-label-sm uppercase text-on-surface tracking-wider">Online - All Syncs Current</span></div></div><div class="flex-1 max-w-md mx-space-md"><button class="w-full flex items-center justify-between bg-surface-container-low px-space-md py-1.5 text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer group shadow-[inset_0_0_0_1px_rgba(42,42,44,0.8)] hover:shadow-[inset_0_0_0_1px_rgba(224,27,27,0.5)]"><span class="flex items-center gap-space-sm font-body-sm text-body-sm"><span class="material-symbols-outlined text-outline text-base group-hover:text-primary-container transition-colors">search</span>Search command, athlete, RFID...</span><kbd class="font-label-sm text-label-sm bg-surface-container-highest px-1.5 py-0.5 text-on-surface uppercase">Ctrl+K</kbd></button></div><div class="flex items-center gap-space-sm"><button aria-label="Quick Action" class="h-8 px-space-sm bg-primary-container hover:bg-tertiary-container text-on-primary-container font-label-md text-label-md uppercase flex items-center gap-1 transition-all shadow-[0_0_12px_rgba(224,27,27,0.35)]"><span class="material-symbols-outlined text-base">add</span><span>Action</span></button><div class="flex items-center bg-surface-container-low p-0.5"><button aria-label="Dark Mode" class="p-1 text-on-surface hover:text-primary-container transition-colors bg-surface-container-high"><span class="material-symbols-outlined text-sm">dark_mode</span></button><button aria-label="Light Mode" class="p-1 text-on-surface-variant hover:text-on-surface transition-colors"><span class="material-symbols-outlined text-sm">light_mode</span></button><button aria-label="System Mode" class="p-1 text-on-surface-variant hover:text-on-surface transition-colors"><span class="material-symbols-outlined text-sm">desktop_windows</span></button></div><div class="flex items-center gap-space-sm pl-space-xs"><img alt="Profile" class="w-8 h-8 rounded-full object-cover ring-1 ring-primary-container shadow-[0_0_8px_rgba(224,27,27,0.3)]" src="https://lh3.googleusercontent.com/aida/AEtjO1VOgqEA8pQNaHs2pCMJNKWmpsMJwwtUGrNYaXNjPwOrmMh0kImOA2zxi59rl9Mh2poCx-t_DcQSuAhKB5_cl8lwKKmkUFiamrynfc5Sr6Jwh9UvvrwKRJeDQjCsrmRy-f_Xq-hkWyLd4-cjYKOvuIJW64T3iAd8tK-0NQdRCdBVtgyKB00Ln_b32rPi73w4LBaAP6yi74Has0DeLYYM0JqXTmpcrpEQLhnGFfMOX_ayRkp73WmWkqkRDX5sMGS9Qhbt6CsHkws_"/><div class="hidden xl:flex flex-col"><span class="font-label-md text-label-md uppercase text-on-surface leading-tight">Tariq Mansour</span><span class="font-label-sm text-label-sm uppercase text-outline leading-tight">Ops Director</span></div></div></div></div></header><main class="w-full pt-16 bg-surface min-h-screen"><div class="flex flex-col w-full">
+<!-- Subtle Ambient Glow -->
+<div class="relative w-full px-space-md lg:px-space-xl py-space-lg flex flex-col gap-space-lg overflow-hidden">
+<div class="absolute -top-32 right-1/4 w-96 h-96 bg-primary-container/10 rounded-full blur-3xl pointer-events-none"></div>
+<div class="absolute top-1/2 left-0 w-80 h-80 bg-secondary-container/5 rounded-full blur-3xl pointer-events-none"></div>
+<!-- Top Bar / Executive Terminal Header -->
+<div class="flex flex-col md:flex-row items-start md:items-end justify-between gap-space-md">
+<div class="flex flex-col">
+<div class="flex items-center gap-space-sm mb-1">
+<span class="inline-block w-2 h-2 bg-primary-container"></span>
+<span class="font-label-sm text-label-sm uppercase tracking-widest text-primary-container font-semibold">OPS CENTER // COCKPIT ALPHA-1</span>
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">| LAST TELEMETRY: REALTIME</span>
+</div>
+<h1 class="font-headline-xl text-headline-xl uppercase tracking-tight text-on-surface flex items-baseline gap-space-sm">
+          EXECUTIVE COMMAND <span class="font-headline-md text-headline-md text-outline font-normal">RIYADH FLAGSHIP</span>
+</h1>
+</div>
+<!-- Quick Context Control Bar -->
+<div class="flex items-center gap-space-sm bg-surface-container-low px-space-sm py-1 shadow-sm">
+<div class="flex items-center gap-2 px-space-sm py-1 bg-surface-container">
+<span class="inline-block w-1.5 h-1.5 rounded-full bg-secondary-container animate-pulse"></span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface">TURNSTILES: LIVE SYNC</span>
+</div>
+<div class="h-4 w-[1px] bg-surface-container-highest"></div>
+<button class="flex items-center gap-1 px-space-sm py-1 text-on-surface-variant hover:text-on-surface font-label-md text-label-md uppercase transition-colors">
+<span class="material-symbols-outlined text-sm">tune</span> Filter
+        </button>
+<button class="flex items-center gap-1 bg-primary-container px-space-md py-1.5 text-on-primary-container font-label-md text-label-md uppercase tracking-wider hover:bg-tertiary-container transition-all shadow-[0_0_12px_rgba(224,27,27,0.35)]">
+<span class="material-symbols-outlined text-sm">broadcast_on_personal</span> Broadcast Desk
+        </button>
+</div>
+</div>
+<!-- TOP METRIC CARDS (4 KPI TILES) -->
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-space-md">
+<!-- 1. Live Occupancy -->
+<div class="bg-surface-container-low p-space-md relative overflow-hidden group hover:bg-surface-container transition-colors shadow-sm">
+<div class="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-secondary-container to-transparent opacity-80"></div>
+<div class="flex items-center justify-between mb-space-sm">
+<span class="font-label-sm text-label-sm uppercase tracking-widest text-outline">Real-Time Occupancy</span>
+<div class="flex items-center gap-1.5 bg-surface-container px-space-xs py-0.5">
+<span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+<span class="font-label-sm text-label-sm text-emerald-400 font-bold uppercase tracking-wider">LIVE</span>
+</div>
+</div>
+<div class="flex items-baseline gap-2 mb-space-xs">
+<span class="font-headline-xl text-headline-xl font-extrabold text-on-surface tracking-tight">74</span>
+<span class="font-headline-md text-headline-md text-outline uppercase">/ 150 ATHLETES</span>
+</div>
+<div class="flex items-center justify-between text-body-sm font-body-sm text-outline mb-space-sm">
+<span>Current Load: <span class="text-on-surface font-semibold">49.3%</span></span>
+<span>Peak Est: <span class="text-secondary-fixed-dim">18:45 (92%)</span></span>
+</div>
+<!-- Segmented Mechanical Capacity Bar -->
+<div class="grid grid-cols-15 gap-1 h-2 w-full bg-surface-container-lowest p-0.5">
+<div class="h-full bg-secondary-container"></div>
+<div class="h-full bg-secondary-container"></div>
+<div class="h-full bg-secondary-container"></div>
+<div class="h-full bg-secondary-container"></div>
+<div class="h-full bg-secondary-container"></div>
+<div class="h-full bg-secondary-container"></div>
+<div class="h-full bg-secondary-container"></div>
+<div class="h-full bg-surface-container-highest"></div>
+<div class="h-full bg-surface-container-highest"></div>
+<div class="h-full bg-surface-container-highest"></div>
+<div class="h-full bg-surface-container-highest"></div>
+<div class="h-full bg-surface-container-highest"></div>
+<div class="h-full bg-surface-container-highest"></div>
+<div class="h-full bg-surface-container-highest"></div>
+<div class="h-full bg-surface-container-highest"></div>
+</div>
+</div>
+<!-- 2. Active Members -->
+<div class="bg-surface-container-low p-space-md relative overflow-hidden group hover:bg-surface-container transition-colors shadow-sm">
+<div class="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-primary-container to-transparent opacity-80"></div>
+<div class="flex items-center justify-between mb-space-sm">
+<span class="font-label-sm text-label-sm uppercase tracking-widest text-outline">Active Roster</span>
+<span class="material-symbols-outlined text-outline text-base">badge</span>
+</div>
+<div class="flex items-baseline gap-2 mb-space-xs">
+<span class="font-headline-xl text-headline-xl font-extrabold text-on-surface tracking-tight">1,284</span>
+<span class="font-label-md text-label-md px-1.5 py-0.5 bg-emerald-500/10 text-emerald-400 font-bold uppercase tracking-wider">+42 MTD</span>
+</div>
+<div class="flex items-center justify-between font-body-sm text-body-sm text-outline">
+<span>Retention Benchmark</span>
+<span class="font-label-md text-label-md text-on-surface font-bold">94.2%</span>
+</div>
+<div class="w-full bg-surface-container-lowest h-1.5 mt-space-sm overflow-hidden">
+<div class="bg-emerald-400 h-full" style="width: 94.2%"></div>
+</div>
+</div>
+<!-- 3. Revenue (MTD) -->
+<div class="bg-surface-container-low p-space-md relative overflow-hidden group hover:bg-surface-container transition-colors shadow-sm">
+<div class="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-primary-container to-transparent opacity-80"></div>
+<div class="flex items-center justify-between mb-space-sm">
+<span class="font-label-sm text-label-sm uppercase tracking-widest text-outline">Gross Revenue (MTD)</span>
+<span class="font-label-sm text-label-sm text-primary font-bold uppercase tracking-wider">+12.4% VS L/M</span>
+</div>
+<div class="flex items-baseline gap-1 mb-space-xs">
+<span class="font-headline-xl text-headline-xl font-extrabold text-on-surface tracking-tight">$48,250<span class="text-outline text-headline-md">.00</span></span>
+</div>
+<div class="flex items-center justify-between text-body-sm font-body-sm text-outline pt-0.5">
+<span>Renewals: <strong class="text-on-surface">$37,100</strong></span>
+<span>POS/Supps: <strong class="text-on-surface">$11,150</strong></span>
+</div>
+<div class="flex h-1.5 w-full bg-surface-container-lowest mt-space-sm gap-0.5">
+<div class="bg-primary-container h-full" style="width: 77%"></div>
+<div class="bg-tertiary-fixed-dim h-full" style="width: 23%"></div>
+</div>
+</div>
+<!-- 4. Operational Alerts -->
+<div class="bg-surface-container-low p-space-md relative overflow-hidden group hover:bg-surface-container transition-colors shadow-sm">
+<div class="absolute top-0 left-0 right-0 h-[2px] bg-primary-container"></div>
+<div class="flex items-center justify-between mb-space-sm">
+<span class="font-label-sm text-label-sm uppercase tracking-widest text-primary font-bold">Desk Attention Required</span>
+<div class="w-2 h-2 bg-primary-container"></div>
+</div>
+<div class="grid grid-cols-3 gap-space-xs text-center py-1">
+<div class="bg-surface-container-lowest p-2 flex flex-col justify-center">
+<span class="font-headline-md text-headline-md font-bold text-amber-400">14</span>
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Exp. 48h</span>
+</div>
+<div class="bg-surface-container-lowest p-2 flex flex-col justify-center">
+<span class="font-headline-md text-headline-md font-bold text-primary-container">06</span>
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Overdue</span>
+</div>
+<div class="bg-surface-container-lowest p-2 flex flex-col justify-center">
+<span class="font-headline-md text-headline-md font-bold text-secondary-fixed-dim">03</span>
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Freeze Req</span>
+</div>
+</div>
+<div class="mt-space-sm flex items-center justify-between text-body-sm font-body-sm text-outline">
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-sm text-primary-container">warning</span> Total Queue: 23</span>
+<span class="font-label-sm text-label-sm text-primary uppercase cursor-pointer hover:underline">Manage All →</span>
+</div>
+</div>
+</div>
+<!-- MIDDLE SECTION: TELEMETRY BAR & DONUT BREAKDOWN -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg">
+<!-- LEFT (65% / 8 Cols): 24-Hour Turnstile Heatmap Chart -->
+<div class="lg:col-span-8 bg-surface-container-low p-space-lg flex flex-col justify-between shadow-sm relative">
+<div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-space-sm mb-space-md">
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary-container text-base">timelapse</span>
+<h2 class="font-headline-md text-headline-md uppercase tracking-wider text-on-surface">24-Hour Turnstile Velocity &amp; Capacity Thresholds</h2>
+</div>
+<p class="font-body-sm text-body-sm text-outline">Live hourly check-in clusters vs. high-load capacity line (120 athletes threshold)</p>
+</div>
+<div class="flex items-center gap-space-sm">
+<span class="flex items-center gap-1 font-label-sm text-label-sm text-outline uppercase">
+<span class="w-3 h-2 bg-primary-container inline-block"></span> Check-ins
+            </span>
+<span class="flex items-center gap-1 font-label-sm text-label-sm text-outline uppercase">
+<span class="w-3 h-0.5 bg-amber-400 inline-block"></span> High Cap (80%)
+            </span>
+</div>
+</div>
+<!-- SVG Hourly Turnstile Bar Chart -->
+<div class="w-full h-64 relative flex items-end">
+<!-- Background Threshold Line at 80% (height approx 204px of 256px) -->
+<div class="absolute inset-x-0 top-[20%] border-b border-dashed border-amber-400/40 z-10 flex justify-end pr-2 pointer-events-none">
+<span class="font-label-sm text-label-sm text-amber-400 tracking-wider">MAX THRESHOLD (120)</span>
+</div>
+<div class="absolute inset-x-0 top-[50%] border-b border-surface-container-highest/60 z-0"></div>
+<!-- Dynamic SVG Graphic for Crisp Bars -->
+<svg class="w-full h-full overflow-visible" preserveaspectratio="none" viewbox="0 0 720 220">
+<!-- Grid Lines -->
+<line stroke="#2A2A2C" stroke-width="0.75" x1="0" x2="720" y1="50" y2="50"></line>
+<line stroke="#2A2A2C" stroke-width="0.75" x1="0" x2="720" y1="110" y2="110"></line>
+<line stroke="#2A2A2C" stroke-width="0.75" x1="0" x2="720" y1="170" y2="170"></line>
+<!-- Hourly Bars (24 hours) -->
+<!-- 00 to 05: low night volume -->
+<rect fill="#2A2A2C" height="10" width="18" x="8" y="210"></rect>
+<rect fill="#2A2A2C" height="8" width="18" x="38" y="212"></rect>
+<rect fill="#2A2A2C" height="5" width="18" x="68" y="215"></rect>
+<rect fill="#2A2A2C" height="6" width="18" x="98" y="214"></rect>
+<rect fill="#353437" height="20" width="18" x="128" y="200"></rect>
+<rect fill="#5D3F3B" height="45" width="18" x="158" y="175"></rect>
+<!-- 06:00 - 09:00 Morning Peak Rush -->
+<rect fill="#E01B1B" height="110" width="18" x="188" y="110"></rect>
+<rect fill="#E01B1B" height="155" width="18" x="218" y="65"></rect>
+<rect fill="#E01B1B" height="140" width="18" x="248" y="80"></rect>
+<rect fill="#E01B1B" height="95" width="18" x="278" y="125"></rect>
+<!-- 10:00 - 16:00 Midday Normalization -->
+<rect fill="#353437" height="70" width="18" x="308" y="150"></rect>
+<rect fill="#353437" height="60" width="18" x="338" y="160"></rect>
+<rect fill="#5D3F3B" height="80" width="18" x="368" y="140"></rect>
+<rect fill="#353437" height="65" width="18" x="398" y="155"></rect>
+<rect fill="#353437" height="55" width="18" x="428" y="165"></rect>
+<rect fill="#5D3F3B" height="90" width="18" x="458" y="130"></rect>
+<rect fill="#E01B1B" height="115" width="18" x="488" y="105"></rect>
+<!-- 17:00 - 21:00 Evening High Spike (Current Near Peak) -->
+<rect fill="#E01B1B" height="175" width="18" x="518" y="45"></rect>
+<rect fill="#FFB4AA" height="188" width="18" x="548" y="32"></rect> <!-- Current active window glow -->
+<rect fill="#E01B1B" height="165" width="18" x="578" y="55"></rect>
+<rect fill="#E01B1B" height="130" width="18" x="608" y="90"></rect>
+<rect fill="#5D3F3B" height="85" width="18" x="638" y="135"></rect>
+<!-- 22:00 - 23:00 Cool Down -->
+<rect fill="#353437" height="40" width="18" x="668" y="180"></rect>
+<rect fill="#2A2A2C" height="25" width="18" x="698" y="195"></rect>
+</svg>
+</div>
+<!-- Timeline X-Axis Labels -->
+<div class="flex justify-between text-outline font-label-sm text-label-sm uppercase mt-2 pt-2 border-t border-surface-container">
+<span>00:00</span>
+<span>03:00</span>
+<span class="text-primary font-bold">06:00 (Rush)</span>
+<span>09:00</span>
+<span>12:00</span>
+<span>15:00</span>
+<span class="text-primary-container font-extrabold">18:00 (Peak)</span>
+<span>21:00</span>
+<span>23:00</span>
+</div>
+<!-- Telemetry Summary Badges -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-space-sm mt-space-md pt-space-sm border-t border-surface-container-highest">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-outline uppercase">Total Ingress (24h)</span>
+<span class="font-headline-md text-headline-md text-on-surface">1,048 Athlete Swipes</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-outline uppercase">Busiest Hour</span>
+<span class="font-headline-md text-headline-md text-primary font-bold">18:00 - 19:00 (138)</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-outline uppercase">Avg Dwell Duration</span>
+<span class="font-headline-md text-headline-md text-on-surface">71 Minutes</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-outline uppercase">Gate Malfunctions</span>
+<span class="font-headline-md text-headline-md text-emerald-400">0 (Nominal)</span>
+</div>
+</div>
+</div>
+<!-- RIGHT (35% / 4 Cols): Membership Tier Breakdown & Performance Donut -->
+<div class="lg:col-span-4 bg-surface-container-low p-space-lg flex flex-col justify-between shadow-sm">
+<div>
+<div class="flex items-center justify-between mb-space-md">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-base">pie_chart</span>
+<h2 class="font-headline-md text-headline-md uppercase tracking-wider text-on-surface">Tier Distribution</h2>
+</div>
+<span class="font-label-sm text-label-sm bg-surface-container px-2 py-0.5 text-outline uppercase tracking-wider">1,284 Active</span>
+</div>
+<!-- SVG Donut Chart -->
+<div class="relative flex items-center justify-center my-space-sm">
+<svg class="w-48 h-48 transform -rotate-90" viewbox="0 0 120 120">
+<!-- Background Circle -->
+<circle cx="60" cy="60" fill="none" r="46" stroke="#1f1f21" stroke-width="14"></circle>
+<!-- Gold Annual: 44% (Dasharray ~ 289 circumference -> 127.16) -->
+<circle cx="60" cy="60" fill="none" r="46" stroke="#E01B1B" stroke-dasharray="127 289" stroke-dashoffset="0" stroke-width="14"></circle>
+<!-- VIP All-Access: 28% -> 80.9 -->
+<circle cx="60" cy="60" fill="none" r="46" stroke="#00A6E0" stroke-dasharray="81 289" stroke-dashoffset="-127" stroke-width="14"></circle>
+<!-- Off-Peak Morning: 18% -> 52.0 -->
+<circle cx="60" cy="60" fill="none" r="46" stroke="#AE8883" stroke-dasharray="52 289" stroke-dashoffset="-208" stroke-width="14"></circle>
+<!-- 12-Session Punch Pass: 10% -> 28.9 -->
+<circle cx="60" cy="60" fill="none" r="46" stroke="#E7BDB7" stroke-dasharray="29 289" stroke-dashoffset="-260" stroke-width="14"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center">
+<span class="font-headline-xl text-headline-xl font-extrabold text-on-surface leading-none">44%</span>
+<span class="font-label-sm text-label-sm uppercase tracking-widest text-outline">Gold Core</span>
+</div>
+</div>
+<!-- Legend & Breakdown Metrics -->
+<div class="flex flex-col gap-2 mt-space-md">
+<div class="flex items-center justify-between p-1.5 bg-surface-container hover:bg-surface-container-high transition-colors">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 bg-primary-container"></span>
+<span class="font-label-md text-label-md uppercase text-on-surface">Gold Annual</span>
+</div>
+<div class="flex items-center gap-space-sm">
+<span class="font-body-sm text-body-sm text-outline">565 mbrs</span>
+<span class="font-label-md text-label-md font-bold text-on-surface">44%</span>
+</div>
+</div>
+<div class="flex items-center justify-between p-1.5 bg-surface-container hover:bg-surface-container-high transition-colors">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 bg-secondary-container"></span>
+<span class="font-label-md text-label-md uppercase text-on-surface">VIP All-Access Pass</span>
+</div>
+<div class="flex items-center gap-space-sm">
+<span class="font-body-sm text-body-sm text-outline">360 mbrs</span>
+<span class="font-label-md text-label-md font-bold text-secondary-fixed-dim">28%</span>
+</div>
+</div>
+<div class="flex items-center justify-between p-1.5 bg-surface-container hover:bg-surface-container-high transition-colors">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 bg-outline"></span>
+<span class="font-label-md text-label-md uppercase text-on-surface">Off-Peak Dawn Club</span>
+</div>
+<div class="flex items-center gap-space-sm">
+<span class="font-body-sm text-body-sm text-outline">231 mbrs</span>
+<span class="font-label-md text-label-md font-bold text-on-surface">18%</span>
+</div>
+</div>
+<div class="flex items-center justify-between p-1.5 bg-surface-container hover:bg-surface-container-high transition-colors">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 bg-on-surface-variant"></span>
+<span class="font-label-md text-label-md uppercase text-on-surface">12-Punch Athletic Pass</span>
+</div>
+<div class="flex items-center gap-space-sm">
+<span class="font-body-sm text-body-sm text-outline">128 mbrs</span>
+<span class="font-label-md text-label-md font-bold text-on-surface">10%</span>
+</div>
+</div>
+</div>
+</div>
+<div class="mt-space-md pt-space-sm border-t border-surface-container-highest flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Avg Rev / Member (ARPU)</span>
+<span class="font-headline-md text-headline-md text-on-surface font-extrabold">$184.20<span class="text-body-sm text-outline">/mo</span></span>
+</div>
+</div>
+</div>
+<!-- BOTTOM SECTION: URGENT ATTENTION (50%) & FLOOR / CLASS UTILIZATION (50%) -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-space-lg">
+<!-- LEFT (50%): Urgent Front Desk Attention Table -->
+<div class="bg-surface-container-low p-space-lg shadow-sm flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-2.5 h-2.5 bg-primary-container animate-pulse"></div>
+<h2 class="font-headline-md text-headline-md uppercase tracking-wider text-on-surface">Urgent Front Desk Dispatch</h2>
+</div>
+<span class="font-label-sm text-label-sm bg-primary-container/20 text-primary-fixed-dim px-2 py-0.5 uppercase tracking-wider font-semibold">Priority 1 Queue</span>
+</div>
+<p class="font-body-sm text-body-sm text-outline mb-space-md">Athletes on floor or flagged for instant resolution upon turnstile chime.</p>
+<!-- Table Wrapper -->
+<div class="w-full overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container text-outline font-label-sm text-label-sm uppercase tracking-wider">
+<th class="p-2.5">Athlete</th>
+<th class="p-2.5">Flag Condition</th>
+<th class="p-2.5">Balance / Days</th>
+<th class="p-2.5 text-right">Quick Action</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface-container-highest/40 font-body-sm text-body-sm">
+<!-- Member 1: Overdue Installment -->
+<tr class="hover:bg-surface-container transition-colors">
+<td class="p-2.5">
+<div class="flex items-center gap-2">
+<div class="w-7 h-7 bg-surface-container-highest flex items-center justify-center font-label-md text-label-md text-on-surface uppercase">
+                        KA
+                      </div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-md text-label-md uppercase text-on-surface truncate font-bold">Khalid Al-Dosari</span>
+<span class="font-body-sm text-body-sm text-outline text-[11px]">#VG-9081 • RFID #482</span>
+</div>
+</div>
+</td>
+<td class="p-2.5">
+<span class="font-label-sm text-label-sm uppercase px-1.5 py-0.5 bg-primary-container/20 text-primary font-bold">Overdue Installment</span>
+</td>
+<td class="p-2.5 font-label-md text-label-md text-primary font-semibold">
+                    $190.00 Overdue
+                  </td>
+<td class="p-2.5 text-right">
+<button class="bg-primary-container text-on-primary-container px-2 py-1 font-label-sm text-label-sm uppercase tracking-wider hover:bg-tertiary-container transition-colors">
+                      Collect POS
+                    </button>
+</td>
+</tr>
+<!-- Member 2: Expiring 48h -->
+<tr class="hover:bg-surface-container transition-colors">
+<td class="p-2.5">
+<div class="flex items-center gap-2">
+<div class="w-7 h-7 bg-surface-container-highest flex items-center justify-center font-label-md text-label-md text-on-surface uppercase">
+                        SR
+                      </div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-md text-label-md uppercase text-on-surface truncate font-bold">Sultan Al-Rashid</span>
+<span class="font-body-sm text-body-sm text-outline text-[11px]">#VG-4412 • Inside Floor</span>
+</div>
+</div>
+</td>
+<td class="p-2.5">
+<span class="font-label-sm text-label-sm uppercase px-1.5 py-0.5 bg-amber-500/10 text-amber-400 font-bold">Expiring in 28h</span>
+</td>
+<td class="p-2.5 font-label-md text-label-md text-on-surface">
+                    Gold 12-Month
+                  </td>
+<td class="p-2.5 text-right">
+<button class="bg-surface-container-high text-on-surface hover:bg-surface-container-highest px-2 py-1 font-label-sm text-label-sm uppercase tracking-wider transition-colors">
+                      Renew 1-Click
+                    </button>
+</td>
+</tr>
+<!-- Member 3: Pending Medical Freeze -->
+<tr class="hover:bg-surface-container transition-colors">
+<td class="p-2.5">
+<div class="flex items-center gap-2">
+<div class="w-7 h-7 bg-surface-container-highest flex items-center justify-center font-label-md text-label-md text-on-surface uppercase">
+                        FN
+                      </div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-md text-label-md uppercase text-on-surface truncate font-bold">Fahad Noor</span>
+<span class="font-body-sm text-body-sm text-outline text-[11px]">#VG-1029 • App Submission</span>
+</div>
+</div>
+</td>
+<td class="p-2.5">
+<span class="font-label-sm text-label-sm uppercase px-1.5 py-0.5 bg-secondary-container/20 text-secondary font-bold">Medical Freeze Req</span>
+</td>
+<td class="p-2.5 font-label-md text-label-md text-secondary-fixed-dim">
+                    21 Days Claimed
+                  </td>
+<td class="p-2.5 text-right">
+<button class="bg-surface-container-high text-secondary hover:bg-secondary-container hover:text-on-secondary px-2 py-1 font-label-sm text-label-sm uppercase tracking-wider transition-colors">
+                      Review Doc
+                    </button>
+</td>
+</tr>
+<!-- Member 4: Gate Access Flag -->
+<tr class="hover:bg-surface-container transition-colors">
+<td class="p-2.5">
+<div class="flex items-center gap-2">
+<div class="w-7 h-7 bg-surface-container-highest flex items-center justify-center font-label-md text-label-md text-on-surface uppercase">
+                        MZ
+                      </div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-md text-label-md uppercase text-on-surface truncate font-bold">Malak Al-Zahrani</span>
+<span class="font-body-sm text-body-sm text-outline text-[11px]">#VG-8819 • At Reception Desk</span>
+</div>
+</div>
+</td>
+<td class="p-2.5">
+<span class="font-label-sm text-label-sm uppercase px-1.5 py-0.5 bg-primary-container/20 text-primary font-bold">Band Unassigned</span>
+</td>
+<td class="p-2.5 font-label-md text-label-md text-on-surface">
+                    VIP Annual Paid
+                  </td>
+<td class="p-2.5 text-right">
+<button class="bg-primary-container text-on-primary-container px-2 py-1 font-label-sm text-label-sm uppercase tracking-wider hover:bg-tertiary-container transition-colors">
+                      Pair RFID
+                    </button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="mt-space-md pt-space-sm border-t border-surface-container flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Batch Operations Enabled</span>
+<button class="text-primary hover:text-on-surface font-label-md text-label-md uppercase tracking-wider transition-colors flex items-center gap-1">
+            Open Full Desk Terminal <span class="material-symbols-outlined text-sm">arrow_forward</span>
+</button>
+</div>
+</div>
+<!-- RIGHT (50%): Trainer Floor Shift & Studio Class Capacity Gauge -->
+<div class="bg-surface-container-low p-space-lg shadow-sm flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-space-md">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary-container text-base">fitness_center</span>
+<h2 class="font-headline-md text-headline-md uppercase tracking-wider text-on-surface">Floor &amp; Studio Utilization</h2>
+</div>
+<span class="font-label-sm text-label-sm bg-surface-container px-2 py-0.5 text-on-surface uppercase tracking-wider">Shift 02 // Evening</span>
+</div>
+<!-- Component 1: Floor Coaches on Shift (Avatars & Active Clients) -->
+<div class="mb-space-md">
+<div class="flex items-center justify-between mb-space-xs">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Active Floor Coaches (4 on Duty)</span>
+<span class="font-label-sm text-label-sm text-emerald-400 font-bold uppercase">100% Shift Coverage</span>
+</div>
+<div class="grid grid-cols-2 gap-space-sm">
+<!-- Trainer 1 -->
+<div class="bg-surface-container p-space-sm flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 bg-surface-container-highest flex items-center justify-center font-label-md text-label-md text-on-surface font-bold">
+                    MK
+                  </div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md uppercase text-on-surface font-bold">Marko Kralj</span>
+<span class="font-body-sm text-body-sm text-outline text-[11px]">PT: Bench Platform 03</span>
+</div>
+</div>
+<span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+</div>
+<!-- Trainer 2 -->
+<div class="bg-surface-container p-space-sm flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 bg-surface-container-highest flex items-center justify-center font-label-md text-label-md text-on-surface font-bold">
+                    ZA
+                  </div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md uppercase text-on-surface font-bold">Zaid Al-Harbi</span>
+<span class="font-body-sm text-body-sm text-outline text-[11px]">PT: Olympic Racks</span>
+</div>
+</div>
+<span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+</div>
+<!-- Trainer 3 -->
+<div class="bg-surface-container p-space-sm flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 bg-surface-container-highest flex items-center justify-center font-label-md text-label-md text-on-surface font-bold">
+                    EJ
+                  </div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md uppercase text-on-surface font-bold">Elena Jax</span>
+<span class="font-body-sm text-body-sm text-outline text-[11px]">HIIT Studio Lead</span>
+</div>
+</div>
+<span class="w-2 h-2 rounded-full bg-amber-400"></span>
+</div>
+<!-- Trainer 4 -->
+<div class="bg-surface-container p-space-sm flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 bg-surface-container-highest flex items-center justify-center font-label-md text-label-md text-on-surface font-bold">
+                    TA
+                  </div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md uppercase text-on-surface font-bold">Tariq Abboud</span>
+<span class="font-body-sm text-body-sm text-outline text-[11px]">InBody Kiosk Duty</span>
+</div>
+</div>
+<span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+</div>
+</div>
+</div>
+<!-- Component 2: Upcoming Class Utilization Gauge -->
+<div class="bg-surface-container p-space-md mb-space-sm">
+<div class="flex items-center justify-between mb-space-xs">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary-container text-sm">local_fire_department</span>
+<span class="font-label-md text-label-md uppercase text-on-surface font-bold">HIIT HYPERTROPHY // STUDIO A</span>
+</div>
+<span class="font-label-sm text-label-sm text-primary uppercase font-bold">STARTS IN 22 MIN</span>
+</div>
+<div class="flex items-baseline justify-between mb-space-xs">
+<span class="font-headline-md text-headline-md text-on-surface font-extrabold">28 / 30 SLOTS BOOKED <span class="text-body-sm text-outline font-normal">(93.3%)</span></span>
+<span class="font-label-sm text-label-sm text-amber-400 uppercase font-semibold">2 STANDBY WAITLIST</span>
+</div>
+<!-- Segmented Gauge for Studio Class -->
+<div class="w-full bg-surface-container-lowest h-2 overflow-hidden flex gap-0.5 p-0.5">
+<div class="h-full bg-primary-container flex-1"></div>
+<div class="h-full bg-primary-container flex-1"></div>
+<div class="h-full bg-primary-container flex-1"></div>
+<div class="h-full bg-primary-container flex-1"></div>
+<div class="h-full bg-primary-container flex-1"></div>
+<div class="h-full bg-primary-container flex-1"></div>
+<div class="h-full bg-primary-container flex-1"></div>
+<div class="h-full bg-primary-container flex-1"></div>
+<div class="h-full bg-primary-container flex-1"></div>
+<div class="h-full bg-primary-container flex-1"></div>
+<div class="h-full bg-primary-container flex-1"></div>
+<div class="h-full bg-primary-container flex-1"></div>
+<div class="h-full bg-primary-container flex-1"></div>
+<div class="h-full bg-surface-container-highest flex-1"></div>
+</div>
+</div>
+<!-- Component 3: Telemetry Kiosks & Hardware Status -->
+<div class="grid grid-cols-2 gap-space-sm pt-space-xs">
+<div class="bg-surface-container p-space-sm flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm uppercase text-outline">InBody 770 BodyScan</span>
+<span class="font-headline-md text-headline-md text-on-surface">3 In Queue</span>
+</div>
+<span class="font-label-sm text-label-sm text-secondary uppercase font-bold">Online</span>
+</div>
+<div class="bg-surface-container p-space-sm flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm uppercase text-outline">Cryo-Chamber Zone</span>
+<span class="font-headline-md text-headline-md text-on-surface">Idle (-110°C)</span>
+</div>
+<span class="font-label-sm text-label-sm text-emerald-400 uppercase font-bold">Ready</span>
+</div>
+</div>
+</div>
+<div class="mt-space-md pt-space-sm border-t border-surface-container flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Trainer Shift Swap Requests: 0</span>
+<button class="font-label-md text-label-md uppercase tracking-wider text-on-surface hover:text-primary transition-colors">
+            Manage Class Rosters →
+          </button>
+</div>
+</div>
+</div>
+<!-- QUICK SYSTEM ACTION BAR / COCKPIT TACTICAL STRIP -->
+<div class="bg-surface-container-lowest p-space-md flex flex-col md:flex-row items-center justify-between gap-space-md shadow-[0_0_24px_rgba(0,0,0,0.5)]">
+<div class="flex items-center gap-space-md">
+<div class="w-3 h-3 bg-primary-container animate-pulse"></div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm uppercase tracking-widest text-outline">CENTRAL TELEMETRY GATEWAY</span>
+<span class="font-label-md text-label-md uppercase text-on-surface">ALL HARDWARE SYNCED • 0 DELAY ON RFID TURNSTILES • DATABASE COLD-BACKUP: 04:00 AM</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm w-full md:w-auto">
+<button class="flex-1 md:flex-initial px-space-md py-2 bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-label-md text-label-md uppercase tracking-wider transition-colors">
+          Export Audit Log
+        </button>
+<button class="flex-1 md:flex-initial px-space-md py-2 bg-primary-container hover:bg-tertiary-container text-on-primary-container font-label-md text-label-md uppercase tracking-wider transition-all shadow-[0_0_12px_rgba(224,27,27,0.4)]">
+          Manual Override Gate
+        </button>
+</div>
+</div>
+</div>
+</div></main></div></body></html>

@@ -1,0 +1,56 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'singular' => 'Plan',
+    'plural' => 'Plans',
+    'feature_singular' => 'Feature',
+    'feature_plural' => 'Feature Library',
+    'categories' => [
+        'all' => 'All Packages',
+        'ladies' => 'LADIES MEMBERSHIP',
+        'mix' => 'MIX MEMBERSHIP',
+    ],
+    'showcase' => [
+        'tagline' => 'CHARGE YOUR POWER · CHOOSE YOUR TRANSFORMATION',
+        'cards_view' => 'Showcase Cards',
+        'table_view' => 'Table View',
+        'price_label' => 'PRICE',
+        'was_label' => 'WAS',
+        'freezing_label' => 'FREEZING',
+        'gift_label' => 'GIFT',
+        'subscribers' => 'subs',
+        'edit' => 'Edit Package',
+        'subscribe' => 'New Subscription',
+        'footer_ladies' => 'INVEST IN YOURSELF · BECOME UNRECOGNIZABLE',
+        'footer_mix' => 'DISCIPLINE TODAY ⚡ POWER FOREVER',
+    ],
+    'sections' => [
+        'basics' => 'Basics & Duration',
+        'pricing' => 'Pricing & Offers',
+    ],
+    'fields' => [
+        'type' => 'Plan Type',
+        'gender' => 'Gender Restriction',
+        'category' => 'Category (Ladies / Mix)',
+        'badge_label' => 'Ribbon Badge',
+        'is_featured' => 'Featured (Most Popular Glow)',
+        'gift_ar' => 'Gift Text (Arabic)',
+        'gift_en' => 'Gift Text (English)',
+        'duration_value' => 'Duration',
+        'duration_unit' => 'Duration Unit',
+        'sessions_count' => 'Sessions Count',
+        'start_rule' => 'Start Rule',
+        'price' => 'Price',
+        'price_halalas' => 'Price (×100 EGP)',
+        'compare_at_price' => 'Compare-At Price (WAS)',
+        'joining_fee' => 'Joining Fee',
+        'tax_rate' => 'VAT Rate %',
+        'grace_days' => 'Grace Days',
+        'color' => 'Plan Color',
+        'is_active' => 'Active',
+        'freeze_allowed' => 'Allow Freezing on This Plan',
+        'freeze_max_count' => 'Max Freeze Count',
+    ],
+];

@@ -1,0 +1,60 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'singular' => 'تسجيل دخول',
+    'plural' => 'سجل الحضور',
+    'front_desk' => 'كابينة الاستقبال (Check-In)',
+    'scan_terminal' => 'ماسح الدخول السريع (QR / RFID / الجوال)',
+    'live_ready' => 'البوابات متصلة وجاهزة',
+    'scan_placeholder' => 'امسح رمز QR أو أدخل رقم العضوية (#VG-2204) أو الجوال...',
+    'currently_inside' => 'المتواجدون داخل النادي الآن',
+    'active_floor_list' => 'قائمة المتواجدين حالياً',
+    'none_inside' => 'لا يوجد أعضاء مسجلون داخل النادي حالياً.',
+    'days_left' => 'يوم متبقي',
+    'member_not_found' => 'لم يتم العثور على عضو مطابق.',
+    'welcome' => 'أهلاً بك، :name',
+    'throttled' => 'تم تجاوز الحد المسموح لمحاولات المسح، حاول بعد دقيقة.',
+    'invalid_pin' => 'رمز المدير (PIN) غير صحيح.',
+    'override_forbidden' => 'ليس لديك صلاحية التجاوز الإداري.',
+    'override_reason_required' => 'يرجى إدخال سبب التجاوز الإداري.',
+    'manager_pin' => 'رمز المدير (PIN)',
+    'override_reason' => 'سبب التجاوز...',
+    'fields' => [
+        'method' => 'الطريقة',
+        'denial_reason' => 'سبب الرفض',
+        'checked_in_at' => 'وقت الدخول',
+        'checked_out_at' => 'وقت الخروج',
+    ],
+    'actions' => [
+        'check_in' => 'تسجيل دخول',
+        'checkout' => 'تسجيل خروج',
+        'override' => 'تجاوز بصلاحية المدير',
+    ],
+    'warnings' => [
+        'expiring_soon' => 'ينتهي الاشتراك خلال :days أيام.',
+        'balance_due' => 'يوجد رصيد متبقٍ غير مدفوع: :amount ر.س',
+        'grace_period' => 'العضو ضمن فترة السماح بعد انتهاء الاشتراك.',
+        'birthday' => 'اليوم عيد ميلاد العضو!',
+    ],
+    'notifications' => [
+        'checked_out' => 'تم تسجيل الخروج بنجاح.',
+    ],
+    'tabs' => [
+        'overview' => 'نظرة عامة والسجل',
+        'invitation' => 'دعوة ضيف',
+        'freeze' => 'التجميد والمعاينة',
+        'renew_pay' => 'تجديد ودفع',
+        'status' => 'الحظر والحالة',
+    ],
+    'freeze_times_left' => 'المرات المتبقية',
+    'freeze_notes_placeholder' => 'ملاحظات أو رقم الشهادة الطبية (اختياري)...',
+    'freeze_impact_title' => 'معاينة تفاصيل وأثر التجميد (حسب الباقة)',
+    'freeze_eligible' => 'مؤهل للتجميد',
+    'freeze_not_eligible' => 'غير مؤهل — راجع الشروط',
+    'remaining_days_after' => 'الأيام المتبقية بعد التجميد',
+    'remaining_times_after' => 'المرات المتبقية بعد التجميد',
+    'end_date_impact' => 'تمديد تاريخ انتهاء الاشتراك',
+    'medical_proof_hint' => 'هذا السبب يتطلب إرفاق شهادة طبية لتفعيل الإعفاء من الرسوم.',
+];

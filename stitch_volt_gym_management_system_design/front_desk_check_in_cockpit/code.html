@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"tertiary-fixed":"#ffdad5","surface-container-highest":"#353437","on-error-container":"#ffdad6","surface":"#131315","on-secondary-fixed":"#001e2c","on-surface-variant":"#e7bdb7","tertiary-container":"#de211c","on-primary-fixed-variant":"#930007","outline-variant":"#5d3f3b","secondary-fixed-dim":"#7bd0ff","on-primary-fixed":"#410001","tertiary-fixed-dim":"#ffb4aa","surface-bright":"#39393b","on-secondary":"#00354a","on-secondary-container":"#00374d","on-secondary-fixed-variant":"#004c69","secondary-container":"#00a6e0","inverse-surface":"#e5e1e4","surface-container-low":"#1b1b1d","primary-fixed":"#ffdad5","on-tertiary-container":"#fff6f4","tertiary":"#ffb4aa","surface-tint":"#ffb4aa","background":"#131315","on-tertiary-fixed-variant":"#930005","primary-container":"#e01b1b","inverse-on-surface":"#303032","inverse-primary":"#c0000c","primary":"#ffb4aa","surface-container-high":"#2a2a2c","surface-variant":"#353437","secondary-fixed":"#c4e7ff","on-tertiary":"#690003","surface-container":"#1f1f21","on-primary-container":"#fff6f5","on-error":"#690005","error":"#ffb4ab","on-surface":"#e5e1e4","on-tertiary-fixed":"#410001","surface-container-lowest":"#0e0e10","error-container":"#93000a","primary-fixed-dim":"#ffb4aa","surface-dim":"#131315","secondary":"#7bd0ff","outline":"#ae8883","on-primary":"#690003"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"space-xl":"2rem","space-sm":"0.5rem","gutter":"1rem","space-lg":"1.5rem","margin":"1rem","space-xs":"0.25rem","margin-desktop":"2rem","gutter-desktop":"1.5rem","space-md":"1rem"},"fontFamily":{"body-sm":["Inter"],"label-sm":["Barlow Condensed"],"display-lg":["Barlow Condensed"],"body-md":["Inter"],"headline-xl-mobile":["Barlow Condensed"],"label-md":["Barlow Condensed"],"body-lg":["Inter"],"label-lg":["Barlow Condensed"],"display-lg-mobile":["Barlow Condensed"],"headline-lg":["Barlow Condensed"],"headline-xl":["Barlow Condensed"],"headline-md":["Barlow Condensed"]},"fontSize":{"body-sm":["12px",{"lineHeight":"16px","fontWeight":"400"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.08em","fontWeight":"600"}],"display-lg":["56px",{"lineHeight":"60px","letterSpacing":"0.02em","fontWeight":"800"}],"body-md":["14px",{"lineHeight":"20px","fontWeight":"400"}],"headline-xl-mobile":["28px",{"lineHeight":"32px","letterSpacing":"0.01em","fontWeight":"700"}],"label-md":["13px",{"lineHeight":"16px","letterSpacing":"0.06em","fontWeight":"600"}],"body-lg":["16px",{"lineHeight":"24px","fontWeight":"400"}],"label-lg":["15px",{"lineHeight":"18px","letterSpacing":"0.08em","fontWeight":"700"}],"display-lg-mobile":["40px",{"lineHeight":"44px","letterSpacing":"0.02em","fontWeight":"800"}],"headline-lg":["24px",{"lineHeight":"28px","letterSpacing":"0.01em","fontWeight":"700"}],"headline-xl":["36px",{"lineHeight":"40px","letterSpacing":"0.01em","fontWeight":"700"}],"headline-md":["20px",{"lineHeight":"24px","letterSpacing":"0.02em","fontWeight":"600"}]}}}};</script></head><body class="bg-surface text-on-surface font-body-md text-body-md min-h-screen selection:bg-primary-container selection:text-on-primary-container"><aside class="fixed left-0 top-0 bottom-0 w-72 bg-surface-container-lowest z-40 flex flex-col justify-between shadow-[1px_0_0_rgba(224,27,27,0.18)]"><div class="flex flex-col"><div class="h-16 px-space-lg flex items-center justify-between bg-surface-container-lowest shadow-[0_1px_0_rgba(224,27,27,0.15)]"><div class="flex items-center gap-space-sm"><div class="w-9 h-9 bg-primary-container flex items-center justify-center shadow-[0_0_16px_rgba(224,27,27,0.45)]"><span class="material-symbols-outlined text-on-primary-container text-xl">bolt</span></div><div class="flex flex-col"><span class="font-headline-lg text-headline-lg tracking-wider uppercase text-on-surface leading-none">VOLT<span class="text-primary-container">GYM</span></span><span class="font-label-sm text-label-sm uppercase tracking-widest text-outline">High Performance OS</span></div></div><button aria-label="Collapse Navigation" class="text-on-surface-variant hover:text-on-surface p-space-xs transition-colors"><span class="material-symbols-outlined text-lg">menu_open</span></button></div><div class="px-space-md py-space-sm"><div class="px-space-sm py-space-xs font-label-sm text-label-sm text-outline uppercase tracking-wider">Tactical Ops</div></div><nav class="flex flex-col px-space-sm gap-1" data-active-classes="bg-surface-container-high text-on-surface border-l-2 border-primary-container font-label-lg"><a class="flex items-center gap-space-md px-space-md py-2.5 font-label-md text-label-md uppercase text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="dashboard" href="#"><span class="material-symbols-outlined text-lg">dashboard</span>Dashboard</a><a aria-current="page" class="flex items-center gap-space-md px-space-md py-2.5 uppercase transition-all bg-surface-container-high text-on-surface border-l-2 border-primary-container font-label-lg" data-path="front-desk-check-in" href="#"><span class="material-symbols-outlined text-lg">nfc</span>Front Desk Check-in</a><a class="flex items-center gap-space-md px-space-md py-2.5 font-label-md text-label-md uppercase text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="members-directory" href="#"><span class="material-symbols-outlined text-lg">group</span>Members Directory</a><a class="flex items-center gap-space-md px-space-md py-2.5 font-label-md text-label-md uppercase text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="subscriptions" href="#"><span class="material-symbols-outlined text-lg">card_membership</span>Subscriptions</a><a class="flex items-center gap-space-md px-space-md py-2.5 font-label-md text-label-md uppercase text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="plans-and-features" href="#"><span class="material-symbols-outlined text-lg">military_tech</span>Plans &amp; Features</a><a class="flex items-center gap-space-md px-space-md py-2.5 font-label-md text-label-md uppercase text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="freeze-center" href="#"><span class="material-symbols-outlined text-lg">ac_unit</span>Freeze Center</a><a class="flex items-center gap-space-md px-space-md py-2.5 font-label-md text-label-md uppercase text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="attendance-and-heatmap" href="#"><span class="material-symbols-outlined text-lg">grid_view</span>Attendance &amp; Heatmap</a><a class="flex items-center gap-space-md px-space-md py-2.5 font-label-md text-label-md uppercase text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="pos-and-payments" href="#"><span class="material-symbols-outlined text-lg">point_of_sale</span>POS &amp; Payments</a><div class="my-space-xs px-space-sm py-space-xs font-label-sm text-label-sm text-outline uppercase tracking-wider">Governance</div><a class="flex items-center gap-space-md px-space-md py-2.5 font-label-md text-label-md uppercase text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="staff-and-rbac" href="#"><span class="material-symbols-outlined text-lg">badge</span>Staff &amp; RBAC</a><a class="flex items-center gap-space-md px-space-md py-2.5 font-label-md text-label-md uppercase text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="system-settings" href="#"><span class="material-symbols-outlined text-lg">tune</span>System Settings</a></nav></div><div class="p-space-md bg-surface-container-lowest shadow-[0_-1px_0_rgba(224,27,27,0.15)]"><div class="bg-surface-container-low p-space-sm flex items-center justify-between"><div class="flex flex-col"><span class="font-label-sm text-label-sm uppercase text-outline">Terminal ID</span><span class="font-headline-md text-headline-md tracking-wider text-on-surface uppercase">RYD-01</span></div><div class="w-2.5 h-2.5 bg-primary-container shadow-[0_0_8px_rgba(224,27,27,0.8)]"></div></div></div></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-16 bg-surface-container-lowest/95 backdrop-blur-md z-30 shadow-[0_1px_0_rgba(224,27,27,0.18)]"><div class="w-full h-full px-space-lg flex items-center justify-between gap-space-md"><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-xs bg-surface-container-low px-space-sm py-1.5 cursor-pointer hover:bg-surface-container transition-colors"><span class="material-symbols-outlined text-primary-container text-base">location_on</span><span class="font-label-md text-label-md uppercase text-on-surface tracking-wider">Riyadh Flagship - Al Olaya</span><span class="material-symbols-outlined text-outline text-sm">expand_more</span></div><div class="flex items-center gap-space-xs bg-surface-container-low px-space-sm py-1.5"><div class="w-2 h-2 rounded-full bg-secondary-container animate-pulse shadow-[0_0_6px_rgba(0,166,224,0.6)]"></div><span class="font-label-sm text-label-sm uppercase text-on-surface tracking-wider">Online - All Syncs Current</span></div></div><div class="flex-1 max-w-md mx-space-md"><button class="w-full flex items-center justify-between bg-surface-container-low px-space-md py-1.5 text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer group shadow-[inset_0_0_0_1px_rgba(42,42,44,0.8)] hover:shadow-[inset_0_0_0_1px_rgba(224,27,27,0.5)]"><span class="flex items-center gap-space-sm font-body-sm text-body-sm"><span class="material-symbols-outlined text-outline text-base group-hover:text-primary-container transition-colors">search</span>Search command, athlete, RFID...</span><kbd class="font-label-sm text-label-sm bg-surface-container-highest px-1.5 py-0.5 text-on-surface uppercase">Ctrl+K</kbd></button></div><div class="flex items-center gap-space-sm"><button aria-label="Quick Action" class="h-8 px-space-sm bg-primary-container hover:bg-tertiary-container text-on-primary-container font-label-md text-label-md uppercase flex items-center gap-1 transition-all shadow-[0_0_12px_rgba(224,27,27,0.35)]"><span class="material-symbols-outlined text-base">add</span><span>Action</span></button><div class="flex items-center bg-surface-container-low p-0.5"><button aria-label="Dark Mode" class="p-1 text-on-surface hover:text-primary-container transition-colors bg-surface-container-high"><span class="material-symbols-outlined text-sm">dark_mode</span></button><button aria-label="Light Mode" class="p-1 text-on-surface-variant hover:text-on-surface transition-colors"><span class="material-symbols-outlined text-sm">light_mode</span></button><button aria-label="System Mode" class="p-1 text-on-surface-variant hover:text-on-surface transition-colors"><span class="material-symbols-outlined text-sm">desktop_windows</span></button></div><div class="flex items-center gap-space-sm pl-space-xs"><img alt="Profile" class="w-8 h-8 rounded-full object-cover ring-1 ring-primary-container shadow-[0_0_8px_rgba(224,27,27,0.3)]" src="https://lh3.googleusercontent.com/aida/AEtjO1VOgqEA8pQNaHs2pCMJNKWmpsMJwwtUGrNYaXNjPwOrmMh0kImOA2zxi59rl9Mh2poCx-t_DcQSuAhKB5_cl8lwKKmkUFiamrynfc5Sr6Jwh9UvvrwKRJeDQjCsrmRy-f_Xq-hkWyLd4-cjYKOvuIJW64T3iAd8tK-0NQdRCdBVtgyKB00Ln_b32rPi73w4LBaAP6yi74Has0DeLYYM0JqXTmpcrpEQLhnGFfMOX_ayRkp73WmWkqkRDX5sMGS9Qhbt6CsHkws_"/><div class="hidden xl:flex flex-col"><span class="font-label-md text-label-md uppercase text-on-surface leading-tight">Tariq Mansour</span><span class="font-label-sm text-label-sm uppercase text-outline leading-tight">Ops Director</span></div></div></div></div></header><main class="w-full pt-16 bg-surface min-h-screen"><div class="flex flex-col w-full">
+<div class="w-full px-space-lg py-space-md flex flex-col gap-space-md">
+<!-- Top Command & Scanner Bar -->
+<div class="bg-surface-container-low p-space-md shadow-md flex flex-col xl:flex-row items-center justify-between gap-space-md">
+<!-- Input & Scan Engine -->
+<div class="flex-1 w-full flex items-center gap-space-sm">
+<div class="relative flex-1 group">
+<div class="absolute inset-y-0 left-0 pl-space-md flex items-center pointer-events-none text-primary-container">
+<span class="material-symbols-outlined text-xl">sensors</span>
+</div>
+<input class="w-full bg-surface-container-lowest text-on-surface font-label-lg text-label-lg tracking-wider pl-12 pr-28 py-3 outline-none transition-all placeholder:text-outline/60 focus:bg-surface-container-high" id="rfid-search-input" placeholder="SCAN RFID, TAP QR, NFC, PHONE (+966) OR MEMBER ID..." type="text" value="NFC-TAG::0x49FA8102"/>
+<div class="absolute inset-y-0 right-0 pr-space-md flex items-center gap-1.5 pointer-events-none">
+<span class="font-label-sm text-label-sm bg-surface-container-high text-on-surface-variant px-2 py-0.5 tracking-widest">CTRL+F</span>
+<span class="font-label-sm text-label-sm bg-primary-container text-on-primary-container px-2 py-0.5 tracking-wider uppercase font-bold animate-pulse">LIVE</span>
+</div>
+</div>
+</div>
+<!-- Scan Modes Bar & Hardware Telemetry Controls -->
+<div class="flex items-center flex-wrap gap-space-xs w-full xl:w-auto justify-between xl:justify-end">
+<div class="flex items-center bg-surface-container-lowest p-1">
+<button class="px-3 py-1.5 bg-primary-container text-on-primary-container font-label-sm text-label-sm uppercase tracking-wider flex items-center gap-1 shadow-sm">
+<span class="material-symbols-outlined text-sm">nfc</span>
+<span>NFC Tap</span>
+</button>
+<button class="px-3 py-1.5 text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm uppercase tracking-wider flex items-center gap-1 transition-colors">
+<span class="material-symbols-outlined text-sm">qr_code_scanner</span>
+<span>Dynamic QR</span>
+</button>
+<button class="px-3 py-1.5 text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm uppercase tracking-wider flex items-center gap-1 transition-colors">
+<span class="material-symbols-outlined text-sm">dialpad</span>
+<span>PIN / ID</span>
+</button>
+<button class="px-3 py-1.5 text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm uppercase tracking-wider flex items-center gap-1 transition-colors">
+<span class="material-symbols-outlined text-sm">call</span>
+<span>Phone</span>
+</button>
+</div>
+<!-- Telemetry & Feedback Switches -->
+<div class="flex items-center gap-2 bg-surface-container-lowest px-3 py-1.5">
+<button class="flex items-center gap-1.5 text-on-surface hover:text-primary-container transition-colors" id="chime-toggle" onclick="toggleChime()">
+<span class="material-symbols-outlined text-base" id="chime-icon">volume_up</span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider" id="chime-status">Chime ON</span>
+</button>
+<span class="text-surface-container-highest">/</span>
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-secondary-container animate-ping"></span>
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Gate #1 Sync</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Main Operational Split View -->
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-space-lg items-start">
+<!-- Left Panel: Active Verification Gate (60% / col-span-7) -->
+<div class="xl:col-span-7 flex flex-col gap-space-md">
+<!-- Verification Gate Header & Simulation Toggles -->
+<div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-space-sm bg-surface-container-low px-space-md py-space-sm">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary-container text-lg">verified_user</span>
+<span class="font-headline-md text-headline-md tracking-wider uppercase text-on-surface">Verification Gate 01</span>
+</div>
+<!-- Simulation State Selectors -->
+<div class="flex items-center gap-1 bg-surface-container-lowest p-1">
+<button class="px-2.5 py-1 bg-surface-container text-on-surface font-label-sm text-label-sm uppercase tracking-wider transition-all" id="btn-state-approved" onclick="setSimState('approved')">
+<span class="text-secondary-fixed">●</span> Green (Allowed)
+            </button>
+<button class="px-2.5 py-1 text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm uppercase tracking-wider transition-all" id="btn-state-warning" onclick="setSimState('warning')">
+<span class="text-tertiary">▲</span> Amber (Expiring)
+            </button>
+<button class="px-2.5 py-1 text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm uppercase tracking-wider transition-all" id="btn-state-denied" onclick="setSimState('denied')">
+<span class="text-primary-container">■</span> Red (Frozen)
+            </button>
+</div>
+</div>
+<!-- Dynamic Verification Card Canvas -->
+<div class="bg-surface-container p-space-lg flex flex-col gap-space-md shadow-xl transition-all" id="active-gate-card">
+<!-- Gate Banner & Auto-Dismiss Progress Bar -->
+<div class="flex flex-col gap-1.5">
+<div class="bg-surface-container-lowest p-space-sm flex items-center justify-between shadow-sm" id="gate-status-banner">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-2xl text-secondary-fixed" id="gate-status-icon">check_circle</span>
+<div class="flex flex-col">
+<span class="font-display-lg text-headline-xl uppercase tracking-wider text-on-surface leading-none" id="gate-status-title">APPROVED • ENTRY GRANTED</span>
+<span class="font-label-sm text-label-sm uppercase tracking-widest text-outline" id="gate-status-subtitle">TURNSTILE A1 UNLOCKED • OPTICAL SENSOR CLEAR</span>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<div class="text-right">
+<span class="font-label-sm text-label-sm text-outline uppercase block">Auto-dismiss</span>
+<span class="font-headline-md text-headline-md text-on-surface" id="countdown-val">2.8s</span>
+</div>
+<button class="p-1.5 bg-surface-container-high text-on-surface hover:text-primary-container transition-colors" onclick="freezeCardDismiss()" title="Pause countdown">
+<span class="material-symbols-outlined text-base">pause</span>
+</button>
+</div>
+</div>
+<!-- Segmented Progress Bar -->
+<div class="w-full bg-surface-container-lowest h-1.5 overflow-hidden flex gap-0.5">
+<div class="h-full bg-secondary-fixed w-1/4 transition-all duration-300" id="dismiss-bar-1"></div>
+<div class="h-full bg-secondary-fixed w-1/4 transition-all duration-300" id="dismiss-bar-2"></div>
+<div class="h-full bg-secondary-fixed w-1/4 transition-all duration-300" id="dismiss-bar-3"></div>
+<div class="h-full bg-secondary-fixed w-1/4 transition-all duration-300" id="dismiss-bar-4"></div>
+</div>
+</div>
+<!-- Member Profile & Biometrics Grid -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-space-md items-center bg-surface-container-low p-space-md shadow-inner">
+<!-- Member Photo Frame -->
+<div class="md:col-span-4 flex flex-col items-center">
+<div class="relative w-36 h-36 bg-surface-container-lowest p-1 shadow-md">
+<img class="w-full h-full object-cover grayscale contrast-125" data-alt="Editorial athletic portrait of an elite Middle Eastern male athlete in modern obsidian black workout gear, sharp directional gym rim lighting with subtle red volumetric edge light, intense focused expression, high contrast studio athletic photography." id="member-avatar" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD9lYYYcFy9vDkia15LbOedaBltCgkzaS7eOmwIVGDkAOaL2C-wmfI6EZvJ1k-Scm8e-wpeLNyh8is9TwI70ou3jLp1UtKZYcw0YfPUHAxdXxWzsgQEZ7eAYfUGq4YBtyufWm-NKVPPmE_SvP1zN2hnWPblQYRGvqNy9Zwg58Un2kjg3cLOs9XRPxQPNbDzvzyhYwt1AnIcBgefSJ7DDMecpo2D1T56UyMQK_PIAwD-nJvoqWErqgka"/>
+<div class="absolute -bottom-2 -right-2 bg-secondary-fixed text-on-secondary px-2 py-0.5 font-label-sm text-label-sm uppercase tracking-wider font-bold shadow-md" id="avatar-badge">
+                  Active Pro
+                </div>
+</div>
+<span class="font-label-sm text-label-sm text-outline uppercase mt-2 tracking-widest">RFID: #49-FA8-102</span>
+</div>
+<!-- Member Identity & Vital Info -->
+<div class="md:col-span-8 flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm bg-surface-container-high px-2 py-0.5 text-on-surface uppercase tracking-widest font-mono" id="member-badge-id">ID: #VG-8842</span>
+<span class="font-label-sm text-label-sm text-outline uppercase">Last Visit: Today, 07:15 AM</span>
+</div>
+<h2 class="font-display-lg text-display-lg-mobile md:text-headline-xl uppercase tracking-wider text-on-surface leading-none" id="member-name">
+                Tariq Al-Mansoor
+              </h2>
+<div class="flex items-center gap-space-sm text-on-surface-variant font-body-sm text-body-sm">
+<span class="flex items-center gap-1 font-mono"><span class="material-symbols-outlined text-sm">phone_iphone</span> +966 50 123 4567</span>
+<span class="text-surface-container-highest">•</span>
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-sm">mail</span> t.mansoor@voltathletic.sa</span>
+</div>
+<!-- Membership Plan & Telemetry Bar -->
+<div class="mt-space-xs bg-surface-container-lowest p-space-sm flex flex-col gap-1.5 shadow-sm">
+<div class="flex items-center justify-between">
+<span class="font-headline-md text-headline-md text-primary-container uppercase tracking-wider" id="plan-name">Gold Annual Athlete</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider" id="plan-days-tag">142 Days Remaining</span>
+</div>
+<div class="w-full bg-surface-container-high h-2 flex gap-0.5">
+<div class="bg-primary-container h-full w-[61%]" id="plan-progress"></div>
+<div class="bg-surface-container-highest h-full flex-1"></div>
+</div>
+<div class="flex justify-between font-label-sm text-label-sm text-outline uppercase">
+<span>Usage: 224 / 365 Days Logged</span>
+<span>Auto-Renew: Active (MADA •• 9011)</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Access Entitlements Matrix -->
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Zone Entitlements &amp; Hardware Assignments</span>
+<span class="font-label-sm text-label-sm text-secondary-fixed uppercase tracking-wider">Tier 3 Clearances Approved</span>
+</div>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-space-xs">
+<div class="bg-surface-container-low p-space-sm flex flex-col gap-1 shadow-sm" id="entitlement-gym">
+<div class="flex items-center justify-between text-secondary-fixed">
+<span class="material-symbols-outlined text-base">fitness_center</span>
+<span class="font-label-sm text-label-sm font-bold">GRANTED</span>
+</div>
+<span class="font-label-md text-label-md uppercase text-on-surface">Gym Floor</span>
+<span class="font-body-sm text-body-sm text-outline">Turnstile Gate 1 &amp; 2</span>
+</div>
+<div class="bg-surface-container-low p-space-sm flex flex-col gap-1 shadow-sm" id="entitlement-spa">
+<div class="flex items-center justify-between text-secondary-fixed">
+<span class="material-symbols-outlined text-base">hot_tub</span>
+<span class="font-label-sm text-label-sm font-bold">GRANTED</span>
+</div>
+<span class="font-label-md text-label-md uppercase text-on-surface">Hydro &amp; Sauna</span>
+<span class="font-body-sm text-body-sm text-outline">Cryo Lounge Access</span>
+</div>
+<div class="bg-surface-container-low p-space-sm flex flex-col gap-1 shadow-sm" id="entitlement-locker">
+<div class="flex items-center justify-between text-secondary-container">
+<span class="material-symbols-outlined text-base">lock</span>
+<span class="font-label-sm text-label-sm font-bold">ACTIVE</span>
+</div>
+<span class="font-label-md text-label-md uppercase text-on-surface">RFID Locker</span>
+<span class="font-body-sm text-body-sm text-secondary-container font-mono font-bold">Locker #142</span>
+</div>
+<div class="bg-surface-container-low p-space-sm flex flex-col gap-1 shadow-sm" id="entitlement-pt">
+<div class="flex items-center justify-between text-tertiary-fixed">
+<span class="material-symbols-outlined text-base">sports_score</span>
+<span class="font-label-sm text-label-sm font-bold">4 SESSIONS</span>
+</div>
+<span class="font-label-md text-label-md uppercase text-on-surface">Personal Coach</span>
+<span class="font-body-sm text-body-sm text-outline">Coach Rashed N.</span>
+</div>
+</div>
+</div>
+<!-- Dynamic Warning / Denial Action Callout (Hidden in Approved, Shown in Denied/Warning) -->
+<div class="hidden p-space-sm flex items-center justify-between" id="special-action-banner">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-xl" id="special-action-icon">error</span>
+<span class="font-label-md text-label-md uppercase tracking-wider text-on-surface" id="special-action-text">Requires Front Desk Intervention</span>
+</div>
+<button class="px-4 py-1.5 bg-primary-container text-on-primary-container font-label-md text-label-md uppercase tracking-wider font-bold shadow-sm hover:brightness-110 transition-all" id="special-action-btn">
+              Execute Action
+            </button>
+</div>
+<!-- Front Desk Quick Action Dock -->
+<div class="flex flex-col gap-space-xs pt-space-xs">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Concierge Quick Action Dock</span>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-space-xs">
+<button class="bg-surface-container-high hover:bg-surface-container-highest text-on-surface px-3 py-2.5 font-label-md text-label-md uppercase tracking-wider flex items-center justify-center gap-2 transition-all shadow-sm">
+<span class="material-symbols-outlined text-base text-outline">print</span>
+<span>Print Receipt</span>
+</button>
+<button class="bg-surface-container-high hover:bg-surface-container-highest text-on-surface px-3 py-2.5 font-label-md text-label-md uppercase tracking-wider flex items-center justify-center gap-2 transition-all shadow-sm">
+<span class="material-symbols-outlined text-base text-outline">group_add</span>
+<span>Day Pass</span>
+</button>
+<button class="bg-surface-container-high hover:bg-surface-container-highest text-on-surface px-3 py-2.5 font-label-md text-label-md uppercase tracking-wider flex items-center justify-center gap-2 transition-all shadow-sm">
+<span class="material-symbols-outlined text-base text-outline">chat</span>
+<span>WhatsApp Log</span>
+</button>
+<button class="bg-surface-container-lowest hover:bg-primary-container hover:text-on-primary-container text-primary-container px-3 py-2.5 font-label-md text-label-md uppercase tracking-wider flex items-center justify-center gap-2 transition-all shadow-sm group">
+<span class="material-symbols-outlined text-base group-hover:text-on-primary-container">lock_open</span>
+<span>Manual Pass</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Terminal Diagnostic Telemetry Strip -->
+<div class="bg-surface-container-low px-space-md py-space-sm flex flex-wrap items-center justify-between text-outline font-label-sm text-label-sm uppercase tracking-widest gap-2">
+<div class="flex items-center gap-4">
+<span>Latency: <strong class="text-on-surface font-mono">18ms</strong></span>
+<span>Local Cache: <strong class="text-on-surface font-mono">4,120 Profiles</strong></span>
+<span>Turnstile Firmware: <strong class="text-on-surface font-mono">v4.19-REL</strong></span>
+</div>
+<div class="flex items-center gap-2">
+<span class="w-1.5 h-1.5 bg-secondary-fixed"></span>
+<span class="text-on-surface">Emergency Override Master: Active [F8]</span>
+</div>
+</div>
+</div>
+<!-- Right Panel: Live Turnstile Stream & Facility Occupancy (40% / col-span-5) -->
+<div class="xl:col-span-5 flex flex-col gap-space-md">
+<!-- Facility Capacity & Real-Time Telemetry Gauge -->
+<div class="bg-surface-container p-space-md shadow-xl flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary-container text-lg">donut_large</span>
+<span class="font-headline-md text-headline-md uppercase tracking-wider text-on-surface">Facility Load Telemetry</span>
+</div>
+<span class="font-label-sm text-label-sm bg-surface-container-lowest px-2 py-0.5 text-secondary-fixed uppercase tracking-wider">
+              Optimal Flow
+            </span>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-12 gap-space-md items-center bg-surface-container-low p-space-md shadow-sm">
+<!-- Circular Occupancy SVG Visualization -->
+<div class="sm:col-span-5 flex flex-col items-center justify-center relative">
+<svg class="w-32 h-32 -rotate-90" viewbox="0 0 100 100">
+<!-- Background track -->
+<circle class="text-surface-container-highest" cx="50" cy="50" fill="transparent" r="40" stroke="currentColor" stroke-width="9"></circle>
+<!-- Active Meter Arc (49% occupancy = 251.3 * 0.49 = 123.1 stroke-dasharray) -->
+<circle class="text-secondary-fixed" cx="50" cy="50" fill="transparent" r="40" stroke="currentColor" stroke-dasharray="251.3" stroke-dashoffset="128" stroke-linecap="butt" stroke-width="9"></circle>
+<!-- Critical High Load Threshold Marker at 90% (226) -->
+<circle class="text-primary-container" cx="50" cy="50" fill="transparent" r="40" stroke="currentColor" stroke-dasharray="3 248" stroke-dashoffset="-226" stroke-width="9"></circle>
+</svg>
+<!-- Center Metric -->
+<div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+<span class="font-display-lg text-headline-xl uppercase text-on-surface leading-none">49%</span>
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-widest">74 / 150</span>
+</div>
+</div>
+<!-- Breakdown telemetry -->
+<div class="sm:col-span-7 flex flex-col gap-2">
+<div class="flex items-center justify-between text-body-sm">
+<span class="text-outline uppercase font-label-sm text-label-sm">Active Floor Count</span>
+<span class="font-headline-md text-headline-md text-on-surface font-mono">74 Athletes</span>
+</div>
+<div class="flex items-center justify-between text-body-sm">
+<span class="text-outline uppercase font-label-sm text-label-sm">Peak Rush Projection</span>
+<span class="font-label-md text-label-md text-tertiary uppercase font-mono">06:30 PM (94%)</span>
+</div>
+<div class="flex items-center justify-between text-body-sm">
+<span class="text-outline uppercase font-label-sm text-label-sm">Studio A (CrossFit)</span>
+<span class="font-label-md text-label-md text-on-surface font-mono">18 / 20 Full</span>
+</div>
+<!-- Segmented Hardware Bar -->
+<div class="mt-1 flex flex-col gap-1">
+<div class="flex justify-between font-label-sm text-label-sm text-outline uppercase">
+<span>Hardware Segment Load</span>
+<span>Safety Cap: 150</span>
+</div>
+<div class="grid grid-cols-10 gap-1 h-2">
+<div class="bg-secondary-fixed h-full"></div>
+<div class="bg-secondary-fixed h-full"></div>
+<div class="bg-secondary-fixed h-full"></div>
+<div class="bg-secondary-fixed h-full"></div>
+<div class="bg-secondary-fixed h-full"></div>
+<div class="bg-surface-container-highest h-full"></div>
+<div class="bg-surface-container-highest h-full"></div>
+<div class="bg-surface-container-highest h-full"></div>
+<div class="bg-surface-container-highest h-full"></div>
+<div class="bg-surface-container-highest h-full"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Live Turnstile Stream (Last 6 Check-ins) -->
+<div class="bg-surface-container p-space-md shadow-xl flex flex-col gap-space-sm flex-1">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary-container text-lg">stream</span>
+<span class="font-headline-md text-headline-md uppercase tracking-wider text-on-surface">Live Turnstile Stream</span>
+</div>
+<div class="flex items-center gap-1 font-label-sm text-label-sm text-secondary-fixed uppercase">
+<span class="inline-block w-2 h-2 rounded-full bg-secondary-fixed animate-ping"></span>
+<span>Scanning Ready</span>
+</div>
+</div>
+<!-- Scrolling Events Feed -->
+<div class="flex flex-col gap-1.5 overflow-hidden">
+<!-- Event 1 (Current / Most Recent) -->
+<div class="bg-surface-container-low p-space-sm flex items-center justify-between shadow-sm hover:bg-surface-container-high transition-colors">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 bg-surface-container-highest overflow-hidden flex-shrink-0">
+<img class="w-full h-full object-cover" data-alt="Close up athletic portrait of a strong male athlete with intense gaze under dim stadium lighting, high contrast monochromatic obsidian tones with red specular reflections." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCTdCzx5BBzhChWWT9sw2OQNINZfP2p-M55Ntx5N9fvOiB6eyRo6hZpmN2uE3_mUQuVp2fmiNVj5V5EzjzlJCWSufaCA3PU3U6hRC2vJkLw1edosbqqVreHlKJrXgHPA7b_rZB4zVK_Wlt3C3Fa61m65tjj6OG8PwDSOj315DC2FF0uPDClWqG0ckBsZe4xRLYuc3vqNMrNOY9N0PWtATT8EOiH6eGfYtHdWBfebYOhxszBYn6jtQJO"/>
+</div>
+<div class="flex flex-col">
+<span class="font-label-lg text-label-lg uppercase text-on-surface leading-tight">Omar Khalid</span>
+<span class="font-label-sm text-label-sm text-outline uppercase">Tier: Black Diamond Elite</span>
+</div>
+</div>
+<div class="text-right">
+<span class="font-label-sm text-label-sm text-secondary-fixed uppercase font-mono block">10:42:15 AM</span>
+<span class="font-label-sm text-label-sm bg-surface-container-highest text-on-surface px-1.5 py-0.2 uppercase">Gate 01</span>
+</div>
+</div>
+<!-- Event 2 -->
+<div class="bg-surface-container-low p-space-sm flex items-center justify-between shadow-sm hover:bg-surface-container-high transition-colors">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 bg-surface-container-highest overflow-hidden flex-shrink-0">
+<img class="w-full h-full object-cover" data-alt="Dynamic fitness portrait of a determined female athlete with swept back hair, dramatic moody gym gym studio rim lighting, charcoal dark aesthetic with red highlights." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDnAzWucUWSMdgAQmQ4dipRUo_FxHe5fmWS3_8G-7dfcXILzvHW2QTyRMZPStIfd3ytvuD3lh7nMrLbtRab7W5KWBjEcICnDSxZ7uodFtfLVHQAc_jUPE6biFNq3gWFGGNc53IhVWCLgdA62DezT7vjfGubO1tKCrV2ULPN7BSyXUI_Vj8gRGlYF3ZIWSyFZT4G-vHlLtmO9Y7oCOdQShTnFMs3uactgjDqvcZdWNNKUkg_sPkDTt0W"/>
+</div>
+<div class="flex flex-col">
+<span class="font-label-lg text-label-lg uppercase text-on-surface leading-tight">Sarah Mansoor</span>
+<span class="font-label-sm text-label-sm text-outline uppercase">Class: CrossFit WOD 10:45</span>
+</div>
+</div>
+<div class="text-right">
+<span class="font-label-sm text-label-sm text-secondary-fixed uppercase font-mono block">10:41:02 AM</span>
+<span class="font-label-sm text-label-sm bg-surface-container-highest text-on-surface px-1.5 py-0.2 uppercase">Gate 02</span>
+</div>
+</div>
+<!-- Event 3 -->
+<div class="bg-surface-container-low p-space-sm flex items-center justify-between shadow-sm hover:bg-surface-container-high transition-colors">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 bg-surface-container-lowest flex items-center justify-center flex-shrink-0 text-outline">
+<span class="material-symbols-outlined text-lg">badge</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-lg text-label-lg uppercase text-on-surface leading-tight">Fahad Al-Subaie</span>
+<span class="font-label-sm text-label-sm text-outline uppercase">Guest Pass • Sponsor: VG-3910</span>
+</div>
+</div>
+<div class="text-right">
+<span class="font-label-sm text-label-sm text-secondary-fixed uppercase font-mono block">10:39:48 AM</span>
+<span class="font-label-sm text-label-sm bg-surface-container-highest text-on-surface px-1.5 py-0.2 uppercase">Gate 01</span>
+</div>
+</div>
+<!-- Event 4 -->
+<div class="bg-surface-container-low p-space-sm flex items-center justify-between shadow-sm hover:bg-surface-container-high transition-colors">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 bg-surface-container-highest overflow-hidden flex-shrink-0">
+<img class="w-full h-full object-cover" data-alt="Powerful athletic male sprinter in black training top, dramatic low key fitness studio lighting with sharp red edge glow, modern athletic luxury aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAOL121RkPtBhj-6QlFrxm7efD0ZNWWzrewOnw9YlKZ_iTtpT4BNAfNLn6KiCSkrrIUZ3p5pWZOc2tnNVH7v1U8ls6EGEpdYuX8toWPq5wxT6S-AR2XRaGpU68pDF_2HyoE4ZYoHZz8LEXyDvIeTwa9MHx0tKRzhPl6ikTE5ZDQ8oObLsWU29VWKJvVjh893KbU3op0jr_suwYBqx6x2IolNrlBmDp6VhJN4G499sfUawuZoEnVawRs"/>
+</div>
+<div class="flex flex-col">
+<span class="font-label-lg text-label-lg uppercase text-on-surface leading-tight">Zaid Al-Ghamdi</span>
+<span class="font-label-sm text-label-sm text-outline uppercase">Gold Annual Athlete</span>
+</div>
+</div>
+<div class="text-right">
+<span class="font-label-sm text-label-sm text-secondary-fixed uppercase font-mono block">10:36:20 AM</span>
+<span class="font-label-sm text-label-sm bg-surface-container-highest text-on-surface px-1.5 py-0.2 uppercase">Gate 01</span>
+</div>
+</div>
+<!-- Event 5 -->
+<div class="bg-surface-container-low p-space-sm flex items-center justify-between shadow-sm hover:bg-surface-container-high transition-colors">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 bg-surface-container-lowest flex items-center justify-center flex-shrink-0 text-primary-container">
+<span class="material-symbols-outlined text-lg">block</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-lg text-label-lg uppercase text-on-surface leading-tight line-through">Noura Al-Hassan</span>
+<span class="font-label-sm text-label-sm text-primary-container uppercase">DENIED • Balance Past Due</span>
+</div>
+</div>
+<div class="text-right">
+<span class="font-label-sm text-label-sm text-primary-container uppercase font-mono block">10:34:11 AM</span>
+<span class="font-label-sm text-label-sm bg-surface-container-highest text-on-surface px-1.5 py-0.2 uppercase">Gate 02</span>
+</div>
+</div>
+<!-- Event 6 -->
+<div class="bg-surface-container-low p-space-sm flex items-center justify-between shadow-sm hover:bg-surface-container-high transition-colors">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 bg-surface-container-highest overflow-hidden flex-shrink-0">
+<img class="w-full h-full object-cover" data-alt="Athletic female fitness trainer with disciplined gaze, dark tactical fitness wear, moody gymnasium backdrop with sharp red edge lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBQUK-ZPBGAbLF2YfHi197V385zkYH30PEJzDdNgq85N_lyl9UskCjWV8jBxsRg449_dYBKYxOjrnck5Wcv11y70yxiQ04je-6PjM1uvluRLraAxy3xdd7XqguegS1hPvgyUv1OAGc3Y-6eQzBD5x5TzpF6oXwwZRM3WdnRZGFLTVC1z3KucIwrdBjEUXwKdM25H31jVqTiFciRqcvApa5X7XKSE7etr3T_98fXPhIgJL5nBvGcYnpQ"/>
+</div>
+<div class="flex flex-col">
+<span class="font-label-lg text-label-lg uppercase text-on-surface leading-tight">Layla Badr</span>
+<span class="font-label-sm text-label-sm text-outline uppercase">Staff Coach • Strength Ops</span>
+</div>
+</div>
+<div class="text-right">
+<span class="font-label-sm text-label-sm text-secondary-fixed uppercase font-mono block">10:31:05 AM</span>
+<span class="font-label-sm text-label-sm bg-surface-container-highest text-on-surface px-1.5 py-0.2 uppercase">Staff Turnstile</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Shift Drawer & Operational Summary Drawer -->
+<div class="bg-surface-container-low p-space-md shadow-md flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-headline-md text-headline-md uppercase tracking-wider text-on-surface">Reception Shift Telemetry</span>
+<span class="font-label-sm text-label-sm bg-surface-container-high px-2 py-0.5 text-on-surface font-mono">TERM-01</span>
+</div>
+<div class="grid grid-cols-2 gap-space-sm">
+<div class="bg-surface-container-lowest p-space-sm flex flex-col">
+<span class="font-label-sm text-label-sm text-outline uppercase">Active Shift</span>
+<span class="font-label-lg text-label-lg text-on-surface uppercase">Shift A (Morning)</span>
+<span class="font-label-sm text-label-sm text-tertiary uppercase mt-1 font-mono">Handover in 2h 15m</span>
+</div>
+<div class="bg-surface-container-lowest p-space-sm flex flex-col">
+<span class="font-label-sm text-label-sm text-outline uppercase">Drawer Balance</span>
+<span class="font-label-lg text-label-lg text-on-surface uppercase font-mono">SAR 4,850.00</span>
+<span class="font-label-sm text-label-sm text-secondary-fixed uppercase mt-1">Cash In Vault: Balanced</span>
+</div>
+</div>
+<div class="flex items-center justify-between pt-1">
+<button class="w-full bg-surface-container-high hover:bg-surface-container-highest text-on-surface py-2 font-label-md text-label-md uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors">
+<span class="material-symbols-outlined text-sm">point_of_sale</span>
+<span>Drawer Actions &amp; Cash Drop</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script>
+  let countdownSeconds = 2.8;
+  let countdownInterval = null;
+  let chimeMuted = false;
+
+  function runCountdown() {
+    clearInterval(countdownInterval);
+    const countEl = document.getElementById('countdown-val');
+    const bar1 = document.getElementById('dismiss-bar-1');
+    const bar2 = document.getElementById('dismiss-bar-2');
+    const bar3 = document.getElementById('dismiss-bar-3');
+    const bar4 = document.getElementById('dismiss-bar-4');
+    countdownSeconds = 3.0;
+
+    countdownInterval = setInterval(() => {
+      countdownSeconds -= 0.1;
+      if (countdownSeconds <= 0) {
+        countdownSeconds = 0;
+        clearInterval(countdownInterval);
+        if (countEl) countEl.innerText = "0.0s";
+        if (bar4) bar4.style.opacity = '0.2';
+        if (bar3) bar3.style.opacity = '0.2';
+        if (bar2) bar2.style.opacity = '0.2';
+        if (bar1) bar1.style.opacity = '0.2';
+        return;
+      }
+      if (countEl) countEl.innerText = countdownSeconds.toFixed(1) + "s";
+      if (countdownSeconds < 2.25 && bar4) bar4.style.opacity = '0.2';
+      if (countdownSeconds < 1.5 && bar3) bar3.style.opacity = '0.2';
+      if (countdownSeconds < 0.75 && bar2) bar2.style.opacity = '0.2';
+    }, 100);
+  }
+
+  function freezeCardDismiss() {
+    clearInterval(countdownInterval);
+    const countEl = document.getElementById('countdown-val');
+    if (countEl) countEl.innerText = "PAUSED";
+  }
+
+  function toggleChime() {
+    chimeMuted = !chimeMuted;
+    const icon = document.getElementById('chime-icon');
+    const text = document.getElementById('chime-status');
+    if (chimeMuted) {
+      if (icon) icon.innerText = 'volume_off';
+      if (text) text.innerText = 'Chime OFF';
+    } else {
+      if (icon) icon.innerText = 'volume_up';
+      if (text) text.innerText = 'Chime ON';
+    }
+  }
+
+  function setSimState(state) {
+    const banner = document.getElementById('gate-status-banner');
+    const title = document.getElementById('gate-status-title');
+    const sub = document.getElementById('gate-status-subtitle');
+    const icon = document.getElementById('gate-status-icon');
+    const memberName = document.getElementById('member-name');
+    const memberId = document.getElementById('member-badge-id');
+    const planName = document.getElementById('plan-name');
+    const planDays = document.getElementById('plan-days-tag');
+    const planProgress = document.getElementById('plan-progress');
+    const avatarBadge = document.getElementById('avatar-badge');
+    const specialBanner = document.getElementById('special-action-banner');
+    const specialIcon = document.getElementById('special-action-icon');
+    const specialText = document.getElementById('special-action-text');
+    const specialBtn = document.getElementById('special-action-btn');
+
+    const btnApproved = document.getElementById('btn-state-approved');
+    const btnWarning = document.getElementById('btn-state-warning');
+    const btnDenied = document.getElementById('btn-state-denied');
+
+    // Reset tab active styling
+    [btnApproved, btnWarning, btnDenied].forEach(b => {
+      if (b) {
+        b.classList.remove('bg-surface-container', 'text-on-surface');
+        b.classList.add('text-on-surface-variant');
+      }
+    });
+
+    if (state === 'approved') {
+      btnApproved.classList.add('bg-surface-container', 'text-on-surface');
+      title.innerText = "APPROVED • ENTRY GRANTED";
+      title.className = "font-display-lg text-headline-xl uppercase tracking-wider text-on-surface leading-none";
+      sub.innerText = "TURNSTILE A1 UNLOCKED • OPTICAL SENSOR CLEAR";
+      icon.innerText = "check_circle";
+      icon.className = "material-symbols-outlined text-2xl text-secondary-fixed";
+      memberName.innerText = "Tariq Al-Mansoor";
+      memberId.innerText = "ID: #VG-8842";
+      planName.innerText = "Gold Annual Athlete";
+      planDays.innerText = "142 Days Remaining";
+      planProgress.style.width = "61%";
+      avatarBadge.innerText = "Active Pro";
+      avatarBadge.className = "absolute -bottom-2 -right-2 bg-secondary-fixed text-on-secondary px-2 py-0.5 font-label-sm text-label-sm uppercase tracking-wider font-bold shadow-md";
+      specialBanner.classList.add('hidden');
+      runCountdown();
+    } else if (state === 'warning') {
+      btnWarning.classList.add('bg-surface-container', 'text-on-surface');
+      title.innerText = "WARNING • PASS EXPIRING SOON";
+      title.className = "font-display-lg text-headline-xl uppercase tracking-wider text-tertiary leading-none";
+      sub.innerText = "RENEWAL REQUIRED • GRACE ACCESS PERMITTED ONCE TODAY";
+      icon.innerText = "warning";
+      icon.className = "material-symbols-outlined text-2xl text-tertiary";
+      memberName.innerText = "Tariq Al-Mansoor";
+      memberId.innerText = "ID: #VG-8842";
+      planName.innerText = "Gold Annual Athlete";
+      planDays.innerText = "4 Days Remaining!";
+      planProgress.style.width = "97%";
+      avatarBadge.innerText = "Expiring";
+      avatarBadge.className = "absolute -bottom-2 -right-2 bg-tertiary text-on-tertiary px-2 py-0.5 font-label-sm text-label-sm uppercase tracking-wider font-bold shadow-md";
+      specialBanner.classList.remove('hidden');
+      specialBanner.className = "bg-surface-container-lowest p-space-sm flex items-center justify-between shadow-sm";
+      specialIcon.innerText = "schedule";
+      specialIcon.className = "material-symbols-outlined text-xl text-tertiary";
+      specialText.innerText = "Athlete's card will expire in 4 calendar days (Nov 15). Suggest Instant Renewal.";
+      specialBtn.innerText = "Instant Renewal (1-Year)";
+      specialBtn.className = "px-4 py-1.5 bg-tertiary-container text-on-tertiary-container font-label-md text-label-md uppercase tracking-wider font-bold shadow-sm hover:brightness-110 transition-all";
+      runCountdown();
+    } else if (state === 'denied') {
+      btnDenied.classList.add('bg-surface-container', 'text-on-surface');
+      title.innerText = "DENIED • ACCOUNT FROZEN";
+      title.className = "font-display-lg text-headline-xl uppercase tracking-wider text-primary-container leading-none";
+      sub.innerText = "TURNSTILE LOCKED • ACCESS REJECTED AT GATE 01";
+      icon.innerText = "ac_unit";
+      icon.className = "material-symbols-outlined text-2xl text-secondary-container";
+      memberName.innerText = "Tariq Al-Mansoor";
+      memberId.innerText = "ID: #VG-8842";
+      planName.innerText = "Gold Annual Athlete (FROZEN)";
+      planDays.innerText = "Frozen Until Nov 12";
+      planProgress.style.width = "40%";
+      avatarBadge.innerText = "Frozen";
+      avatarBadge.className = "absolute -bottom-2 -right-2 bg-secondary-container text-on-secondary px-2 py-0.5 font-label-sm text-label-sm uppercase tracking-wider font-bold shadow-md";
+      specialBanner.classList.remove('hidden');
+      specialBanner.className = "bg-surface-container-lowest p-space-sm flex items-center justify-between shadow-sm";
+      specialIcon.innerText = "ac_unit";
+      specialIcon.className = "material-symbols-outlined text-xl text-secondary-container";
+      specialText.innerText = "Membership is actively paused for travel until Nov 12. Athlete present at gate.";
+      specialBtn.innerText = "1-Tap Immediate Unfreeze";
+      specialBtn.className = "px-4 py-1.5 bg-secondary-container text-on-secondary-container font-label-md text-label-md uppercase tracking-wider font-bold shadow-sm hover:brightness-110 transition-all";
+      freezeCardDismiss();
+    }
+  }
+
+  // Keyboard accelerator: Ctrl+F to focus RFID field
+  window.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') {
+      e.preventDefault();
+      const input = document.getElementById('rfid-search-input');
+      if (input) {
+        input.focus();
+        input.select();
+      }
+    }
+  });
+
+  // Kickoff auto-dismiss indicator
+  runCountdown();
+</script></main></div></body></html>

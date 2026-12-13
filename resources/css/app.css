@@ -1,0 +1,212 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../views/**/*.blade.php';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ============================================================================
+   Obsidian Kinetic Athletic Luxury — Adaptive Surface Variables
+   Default (:root) = Light Mode Fallback; .dark = Primary Obsidian Dark Canvas
+   ============================================================================ */
+:root {
+    --volt-surface-lowest: #ececef;
+    --volt-surface: #f7f7f8;
+    --volt-surface-low: #ffffff;
+    --volt-surface-container: #f1f1f4;
+    --volt-surface-high: #e4e4e7;
+    --volt-surface-highest: #d4d4d8;
+    --volt-on-surface: #0e0e10;
+    --volt-on-surface-variant: #3f3f46;
+    --volt-outline: #52525b;
+    --volt-border: #e4e4e7;
+}
+
+.dark {
+    --volt-surface-lowest: #0e0e10;
+    --volt-surface: #131315;
+    --volt-surface-low: #1b1b1d;
+    --volt-surface-container: #1f1f21;
+    --volt-surface-high: #2a2a2c;
+    --volt-surface-highest: #353437;
+    --volt-on-surface: #e5e1e4;
+    --volt-on-surface-variant: #e7bdb7;
+    --volt-outline: #ae8883;
+    --volt-border: #2a2a2e;
+}
+
+@theme {
+    /* Adaptive Surface & Text Tokens */
+    --color-surface-lowest: var(--volt-surface-lowest);
+    --color-surface: var(--volt-surface);
+    --color-surface-low: var(--volt-surface-low);
+    --color-surface-container: var(--volt-surface-container);
+    --color-surface-high: var(--volt-surface-high);
+    --color-surface-highest: var(--volt-surface-highest);
+    --color-on-surface: var(--volt-on-surface);
+    --color-on-surface-variant: var(--volt-on-surface-variant);
+    --color-outline: var(--volt-outline);
+    --color-volt-border: var(--volt-border);
+
+    /* Kinetic Brand & Telemetry Accents */
+    --color-primary: #ffb4aa;
+    --color-primary-container: #e01b1b;
+    --color-primary-glow: #ff3b30;
+    --color-on-primary-container: #fff6f5;
+    --color-tertiary-container: #de211c;
+
+    --color-secondary: #7bd0ff;
+    --color-secondary-container: #00a6e0;
+    --color-on-secondary-container: #00374d;
+    --color-secondary-fixed-dim: #7bd0ff;
+
+    --color-success: #22c55e;
+    --color-warning: #f59e0b;
+    --color-danger: #e01b1b;
+
+    /* Typography */
+    --font-display: 'Barlow Condensed', ui-sans-serif, system-ui, sans-serif;
+    --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --font-arabic: 'Cairo', system-ui, -apple-system, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+    /* Spacing Scale */
+    --spacing-space-xs: 0.25rem;
+    --spacing-space-sm: 0.5rem;
+    --spacing-space-md: 1rem;
+    --spacing-space-lg: 1.5rem;
+    --spacing-space-xl: 2rem;
+}
+
+@layer base {
+    html {
+        background-color: var(--volt-surface);
+        color: var(--volt-on-surface);
+        font-family: var(--font-sans);
+    }
+
+    body {
+        margin: 0;
+        overscroll-behavior-y: none;
+    }
+
+    /* Arabic / RTL Typography (Cairo) — no !important so monospace & icon fonts stay intact */
+    :is([dir='rtl'], html[lang='ar'], :lang(ar)) {
+        font-family: var(--font-arabic);
+    }
+
+    :is([dir='rtl'], html[lang='ar'], :lang(ar)) :is(h1, h2, h3, h4, .font-display) {
+        font-family: var(--font-arabic);
+        letter-spacing: 0;
+    }
+
+    :is([dir='rtl'], html[lang='ar'], :lang(ar)) :is(code, pre, kbd, samp) {
+        font-family: var(--font-mono);
+    }
+
+    /* Accessible thin scrollbars (never hidden globally) */
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: var(--volt-surface-highest) var(--volt-surface-lowest);
+    }
+}
+
+@layer utilities {
+    /* Obsidian Kinetic 45-degree chamfered corner */
+    .volt-chamfer {
+        clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
+    }
+
+    [dir='rtl'] .volt-chamfer {
+        clip-path: polygon(8px 0, 100% 0, 100% 100%, 0 100%, 0 8px);
+    }
+
+    /* Kinetic Glows & Bevels */
+    .volt-glow-red {
+        box-shadow: 0 0 16px -2px rgba(224, 27, 27, 0.4);
+    }
+
+    .volt-glow-ice {
+        box-shadow: 0 0 16px -2px rgba(0, 166, 224, 0.3);
+    }
+
+    .volt-bevel {
+        border: 1px solid var(--volt-border);
+    }
+
+    /* Volt Electronic Login Stage Animations (Shared with Member Portal) */
+    .volt-bg-breathe {
+        animation: voltBgBreathe 14s ease-in-out infinite alternate;
+    }
+    .volt-ring-outer {
+        animation: voltSpinSlow 24s linear infinite;
+    }
+    .volt-ring-inner {
+        animation: voltSpinReverse 18s linear infinite;
+    }
+    .volt-crest-float {
+        animation: voltCrestFloat 4.5s ease-in-out infinite;
+    }
+    .volt-plasma-halo {
+        animation: voltPlasmaPulse 3.8s ease-in-out infinite;
+    }
+    .volt-arc-1 {
+        animation: voltArcFlash 3.2s linear infinite;
+    }
+    .volt-arc-2 {
+        animation: voltArcFlash 3.8s linear 1.1s infinite;
+    }
+    .volt-arc-3 {
+        animation: voltArcFlash 4.4s linear 2.2s infinite;
+    }
+    .volt-circuit-pulse {
+        stroke-dasharray: 140 1060;
+        animation: voltCircuitFlow 5.5s linear infinite;
+    }
+    .volt-circuit-delay {
+        animation-delay: 2.2s;
+    }
+    .volt-circuit-vertical {
+        animation-duration: 7s;
+    }
+    .volt-scanline {
+        animation: voltScanline 4.2s ease-in-out infinite;
+    }
+}
+
+@keyframes voltBgBreathe {
+    0% { transform: scale(1.08); opacity: 0.2; }
+    100% { transform: scale(1.16); opacity: 0.34; }
+}
+@keyframes voltSpinSlow {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+@keyframes voltSpinReverse {
+    from { transform: rotate(360deg); }
+    to { transform: rotate(0deg); }
+}
+@keyframes voltCrestFloat {
+    0%, 100% { transform: translateY(0); box-shadow: 0 0 48px -6px rgba(224, 27, 27, 0.72); }
+    50% { transform: translateY(-7px); box-shadow: 0 0 72px -4px rgba(255, 59, 48, 0.92), 0 0 28px -6px rgba(0, 166, 224, 0.45); }
+}
+@keyframes voltPlasmaPulse {
+    0%, 100% { opacity: 0.35; transform: scale(0.95); }
+    50% { opacity: 0.7; transform: scale(1.15); }
+}
+@keyframes voltArcFlash {
+    0%, 84%, 100% { opacity: 0; }
+    86%, 90% { opacity: 1; filter: drop-shadow(0 0 8px #ff3b30); }
+    88% { opacity: 0.25; }
+    93% { opacity: 0.85; }
+}
+@keyframes voltCircuitFlow {
+    0% { stroke-dashoffset: 1200; }
+    100% { stroke-dashoffset: 0; }
+}
+@keyframes voltScanline {
+    0% { top: -25%; opacity: 0; }
+    15%, 85% { opacity: 1; }
+    100% { top: 110%; opacity: 0; }
+}

@@ -1,0 +1,56 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'singular' => 'باقة',
+    'plural' => 'الباقات',
+    'feature_singular' => 'ميزة',
+    'feature_plural' => 'مكتبة المزايا',
+    'categories' => [
+        'all' => 'جميع الباقات',
+        'ladies' => 'باقات السيدات (LADIES)',
+        'mix' => 'باقات الميكس (MIX)',
+    ],
+    'showcase' => [
+        'tagline' => 'اشحن قوّتك · اختر تحوّلك الرياضي',
+        'cards_view' => 'عرض البوستر',
+        'table_view' => 'عرض الجدول',
+        'price_label' => 'السعر',
+        'was_label' => 'بدلاً من',
+        'freezing_label' => 'التجميد (FREEZING)',
+        'gift_label' => 'هدية الباقة (GIFT)',
+        'subscribers' => 'مشترك',
+        'edit' => 'تعديل الباقة',
+        'subscribe' => 'اشتراك جديد',
+        'footer_ladies' => 'استثمر في نفسك · اصنع نسختك الأقوى',
+        'footer_mix' => 'الانضباط اليوم ⚡ القوّة للأبد',
+    ],
+    'sections' => [
+        'basics' => 'البيانات الأساسية والمدة',
+        'pricing' => 'التسعير والعروض',
+    ],
+    'fields' => [
+        'type' => 'نوع الباقة',
+        'gender' => 'الفئة المسموحة',
+        'category' => 'التصنيف (سيدات / ميكس)',
+        'badge_label' => 'شارة الباقة (Badge)',
+        'is_featured' => 'باقة مميزة (الأكثر طلباً)',
+        'gift_ar' => 'هدية الباقة (بالعربية)',
+        'gift_en' => 'هدية الباقة (بالإنجليزية)',
+        'duration_value' => 'المدة',
+        'duration_unit' => 'وحدة المدة',
+        'sessions_count' => 'عدد الجلسات',
+        'start_rule' => 'قاعدة البدء',
+        'price' => 'السعر',
+        'price_halalas' => 'السعر (بالقرش / 100 = 1 ج.م)',
+        'compare_at_price' => 'السعر قبل الخصم (WAS)',
+        'joining_fee' => 'رسوم التسجيل',
+        'tax_rate' => 'نسبة الضريبة %',
+        'grace_days' => 'أيام السماح',
+        'color' => 'لون الباقة',
+        'is_active' => 'نشطة',
+        'freeze_allowed' => 'السماح بتجميد هذه الباقة',
+        'freeze_max_count' => 'أقصى عدد مرات تجميد',
+    ],
+];

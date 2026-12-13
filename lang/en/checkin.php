@@ -1,0 +1,60 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'singular' => 'Check-In',
+    'plural' => 'Attendance Log',
+    'front_desk' => 'Front Desk Check-In',
+    'scan_terminal' => 'Rapid Scan Terminal (QR / RFID / Phone)',
+    'live_ready' => 'Turnstiles Live & Ready',
+    'scan_placeholder' => 'Scan QR or enter Member Code (VG-2204) or Phone...',
+    'currently_inside' => 'Currently Inside Facility',
+    'active_floor_list' => 'Active Floor Roster',
+    'none_inside' => 'No members currently checked in.',
+    'days_left' => 'days left',
+    'member_not_found' => 'No matching member found.',
+    'welcome' => 'Welcome, :name',
+    'throttled' => 'Too many scan attempts. Please wait a moment.',
+    'invalid_pin' => 'Invalid Manager PIN.',
+    'override_forbidden' => 'You do not have permission to perform a manager override.',
+    'override_reason_required' => 'An override reason is required.',
+    'manager_pin' => 'Manager PIN',
+    'override_reason' => 'Override reason...',
+    'fields' => [
+        'method' => 'Method',
+        'denial_reason' => 'Denial Reason',
+        'checked_in_at' => 'Checked In',
+        'checked_out_at' => 'Checked Out',
+    ],
+    'actions' => [
+        'check_in' => 'Check In',
+        'checkout' => 'Check Out',
+        'override' => 'Manager Override',
+    ],
+    'warnings' => [
+        'expiring_soon' => 'Subscription expires in :days days.',
+        'balance_due' => 'Outstanding balance due: :amount SAR',
+        'grace_period' => 'Member is in post-expiry grace period.',
+        'birthday' => 'Member birthday today!',
+    ],
+    'notifications' => [
+        'checked_out' => 'Member checked out successfully.',
+    ],
+    'tabs' => [
+        'overview' => 'Overview & History',
+        'invitation' => 'Guest Invite',
+        'freeze' => 'Freeze & Preview',
+        'renew_pay' => 'Renew & Pay',
+        'status' => 'Block & Status',
+    ],
+    'freeze_times_left' => 'Freezes Remaining',
+    'freeze_notes_placeholder' => 'Notes or medical certificate reference (optional)...',
+    'freeze_impact_title' => 'Live Freeze Policy & Impact Details (Package Quota)',
+    'freeze_eligible' => 'Eligible',
+    'freeze_not_eligible' => 'Not Eligible',
+    'remaining_days_after' => 'Days Left After',
+    'remaining_times_after' => 'Times Left After',
+    'end_date_impact' => 'Subscription End-Date Extension',
+    'medical_proof_hint' => 'This reason qualifies for fee waiver and requires medical proof upload.',
+];

@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"tertiary-fixed":"#ffdad5","surface-container-highest":"#353437","on-error-container":"#ffdad6","surface":"#131315","on-secondary-fixed":"#001e2c","on-surface-variant":"#e7bdb7","tertiary-container":"#de211c","on-primary-fixed-variant":"#930007","outline-variant":"#5d3f3b","secondary-fixed-dim":"#7bd0ff","on-primary-fixed":"#410001","tertiary-fixed-dim":"#ffb4aa","surface-bright":"#39393b","on-secondary":"#00354a","on-secondary-container":"#00374d","on-secondary-fixed-variant":"#004c69","secondary-container":"#00a6e0","inverse-surface":"#e5e1e4","surface-container-low":"#1b1b1d","primary-fixed":"#ffdad5","on-tertiary-container":"#fff6f4","tertiary":"#ffb4aa","surface-tint":"#ffb4aa","background":"#131315","on-tertiary-fixed-variant":"#930005","primary-container":"#e01b1b","inverse-on-surface":"#303032","inverse-primary":"#c0000c","primary":"#ffb4aa","surface-container-high":"#2a2a2c","surface-variant":"#353437","secondary-fixed":"#c4e7ff","on-tertiary":"#690003","surface-container":"#1f1f21","on-primary-container":"#fff6f5","on-error":"#690005","error":"#ffb4ab","on-surface":"#e5e1e4","on-tertiary-fixed":"#410001","surface-container-lowest":"#0e0e10","error-container":"#93000a","primary-fixed-dim":"#ffb4aa","surface-dim":"#131315","secondary":"#7bd0ff","outline":"#ae8883","on-primary":"#690003"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"space-xl":"2rem","space-sm":"0.5rem","gutter":"1rem","space-lg":"1.5rem","margin":"1rem","space-xs":"0.25rem","margin-desktop":"2rem","gutter-desktop":"1.5rem","space-md":"1rem"},"fontFamily":{"body-sm":["Inter"],"label-sm":["Barlow Condensed"],"display-lg":["Barlow Condensed"],"body-md":["Inter"],"headline-xl-mobile":["Barlow Condensed"],"label-md":["Barlow Condensed"],"body-lg":["Inter"],"label-lg":["Barlow Condensed"],"display-lg-mobile":["Barlow Condensed"],"headline-lg":["Barlow Condensed"],"headline-xl":["Barlow Condensed"],"headline-md":["Barlow Condensed"]},"fontSize":{"body-sm":["12px",{"lineHeight":"16px","fontWeight":"400"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.08em","fontWeight":"600"}],"display-lg":["56px",{"lineHeight":"60px","letterSpacing":"0.02em","fontWeight":"800"}],"body-md":["14px",{"lineHeight":"20px","fontWeight":"400"}],"headline-xl-mobile":["28px",{"lineHeight":"32px","letterSpacing":"0.01em","fontWeight":"700"}],"label-md":["13px",{"lineHeight":"16px","letterSpacing":"0.06em","fontWeight":"600"}],"body-lg":["16px",{"lineHeight":"24px","fontWeight":"400"}],"label-lg":["15px",{"lineHeight":"18px","letterSpacing":"0.08em","fontWeight":"700"}],"display-lg-mobile":["40px",{"lineHeight":"44px","letterSpacing":"0.02em","fontWeight":"800"}],"headline-lg":["24px",{"lineHeight":"28px","letterSpacing":"0.01em","fontWeight":"700"}],"headline-xl":["36px",{"lineHeight":"40px","letterSpacing":"0.01em","fontWeight":"700"}],"headline-md":["20px",{"lineHeight":"24px","letterSpacing":"0.02em","fontWeight":"600"}]}}}};</script></head><body class="bg-surface text-on-surface font-body-md text-body-md min-h-screen selection:bg-primary-container selection:text-on-primary-container"><aside class="fixed left-0 top-0 bottom-0 w-72 bg-surface-container-lowest z-40 flex flex-col justify-between shadow-[1px_0_0_rgba(224,27,27,0.18)]"><div class="flex flex-col"><div class="h-16 px-space-lg flex items-center justify-between bg-surface-container-lowest shadow-[0_1px_0_rgba(224,27,27,0.15)]"><div class="flex items-center gap-space-sm"><div class="w-9 h-9 bg-primary-container flex items-center justify-center shadow-[0_0_16px_rgba(224,27,27,0.45)]"><span class="material-symbols-outlined text-on-primary-container text-xl">bolt</span></div><div class="flex flex-col"><span class="font-headline-lg text-headline-lg tracking-wider uppercase text-on-surface leading-none">VOLT<span class="text-primary-container">GYM</span></span><span class="font-label-sm text-label-sm uppercase tracking-widest text-outline">High Performance OS</span></div></div><button aria-label="Collapse Navigation" class="text-on-surface-variant hover:text-on-surface p-space-xs transition-colors"><span class="material-symbols-outlined text-lg">menu_open</span></button></div><div class="px-space-md py-space-sm"><div class="px-space-sm py-space-xs font-label-sm text-label-sm text-outline uppercase tracking-wider">Tactical Ops</div></div><nav class="flex flex-col px-space-sm gap-1" data-active-classes="bg-surface-container-high text-on-surface border-l-2 border-primary-container font-label-lg"><a class="flex items-center gap-space-md px-space-md py-2.5 font-label-md text-label-md uppercase text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="dashboard" href="#"><span class="material-symbols-outlined text-lg">dashboard</span>Dashboard</a><a class="flex items-center gap-space-md px-space-md py-2.5 font-label-md text-label-md uppercase text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="front-desk-check-in" href="#"><span class="material-symbols-outlined text-lg">nfc</span>Front Desk Check-in</a><a class="flex items-center gap-space-md px-space-md py-2.5 font-label-md text-label-md uppercase text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="members-directory" href="#"><span class="material-symbols-outlined text-lg">group</span>Members Directory</a><a class="flex items-center gap-space-md px-space-md py-2.5 font-label-md text-label-md uppercase text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="subscriptions" href="#"><span class="material-symbols-outlined text-lg">card_membership</span>Subscriptions</a><a class="flex items-center gap-space-md px-space-md py-2.5 font-label-md text-label-md uppercase text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="plans-and-features" href="#"><span class="material-symbols-outlined text-lg">military_tech</span>Plans &amp; Features</a><a class="flex items-center gap-space-md px-space-md py-2.5 font-label-md text-label-md uppercase text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="freeze-center" href="#"><span class="material-symbols-outlined text-lg">ac_unit</span>Freeze Center</a><a class="flex items-center gap-space-md px-space-md py-2.5 font-label-md text-label-md uppercase text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="attendance-and-heatmap" href="#"><span class="material-symbols-outlined text-lg">grid_view</span>Attendance &amp; Heatmap</a><a class="flex items-center gap-space-md px-space-md py-2.5 font-label-md text-label-md uppercase text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="pos-and-payments" href="#"><span class="material-symbols-outlined text-lg">point_of_sale</span>POS &amp; Payments</a><div class="my-space-xs px-space-sm py-space-xs font-label-sm text-label-sm text-outline uppercase tracking-wider">Governance</div><a class="flex items-center gap-space-md px-space-md py-2.5 font-label-md text-label-md uppercase text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="staff-and-rbac" href="#"><span class="material-symbols-outlined text-lg">badge</span>Staff &amp; RBAC</a><a class="flex items-center gap-space-md px-space-md py-2.5 font-label-md text-label-md uppercase text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="system-settings" href="#"><span class="material-symbols-outlined text-lg">tune</span>System Settings</a></nav></div><div class="p-space-md bg-surface-container-lowest shadow-[0_-1px_0_rgba(224,27,27,0.15)]"><div class="bg-surface-container-low p-space-sm flex items-center justify-between"><div class="flex flex-col"><span class="font-label-sm text-label-sm uppercase text-outline">Terminal ID</span><span class="font-headline-md text-headline-md tracking-wider text-on-surface uppercase">RYD-01</span></div><div class="w-2.5 h-2.5 bg-primary-container shadow-[0_0_8px_rgba(224,27,27,0.8)]"></div></div></div></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-16 bg-surface-container-lowest/95 backdrop-blur-md z-30 shadow-[0_1px_0_rgba(224,27,27,0.18)]"><div class="w-full h-full px-space-lg flex items-center justify-between gap-space-md"><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-xs bg-surface-container-low px-space-sm py-1.5 cursor-pointer hover:bg-surface-container transition-colors"><span class="material-symbols-outlined text-primary-container text-base">location_on</span><span class="font-label-md text-label-md uppercase text-on-surface tracking-wider">Riyadh Flagship - Al Olaya</span><span class="material-symbols-outlined text-outline text-sm">expand_more</span></div><div class="flex items-center gap-space-xs bg-surface-container-low px-space-sm py-1.5"><div class="w-2 h-2 rounded-full bg-secondary-container animate-pulse shadow-[0_0_6px_rgba(0,166,224,0.6)]"></div><span class="font-label-sm text-label-sm uppercase text-on-surface tracking-wider">Online - All Syncs Current</span></div></div><div class="flex-1 max-w-md mx-space-md"><button class="w-full flex items-center justify-between bg-surface-container-low px-space-md py-1.5 text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer group shadow-[inset_0_0_0_1px_rgba(42,42,44,0.8)] hover:shadow-[inset_0_0_0_1px_rgba(224,27,27,0.5)]"><span class="flex items-center gap-space-sm font-body-sm text-body-sm"><span class="material-symbols-outlined text-outline text-base group-hover:text-primary-container transition-colors">search</span>Search command, athlete, RFID...</span><kbd class="font-label-sm text-label-sm bg-surface-container-highest px-1.5 py-0.5 text-on-surface uppercase">Ctrl+K</kbd></button></div><div class="flex items-center gap-space-sm"><button aria-label="Quick Action" class="h-8 px-space-sm bg-primary-container hover:bg-tertiary-container text-on-primary-container font-label-md text-label-md uppercase flex items-center gap-1 transition-all shadow-[0_0_12px_rgba(224,27,27,0.35)]"><span class="material-symbols-outlined text-base">add</span><span>Action</span></button><div class="flex items-center bg-surface-container-low p-0.5"><button aria-label="Dark Mode" class="p-1 text-on-surface hover:text-primary-container transition-colors bg-surface-container-high"><span class="material-symbols-outlined text-sm">dark_mode</span></button><button aria-label="Light Mode" class="p-1 text-on-surface-variant hover:text-on-surface transition-colors"><span class="material-symbols-outlined text-sm">light_mode</span></button><button aria-label="System Mode" class="p-1 text-on-surface-variant hover:text-on-surface transition-colors"><span class="material-symbols-outlined text-sm">desktop_windows</span></button></div><div class="flex items-center gap-space-sm pl-space-xs"><img alt="Profile" class="w-8 h-8 rounded-full object-cover ring-1 ring-primary-container shadow-[0_0_8px_rgba(224,27,27,0.3)]" src="https://lh3.googleusercontent.com/aida/AEtjO1VOgqEA8pQNaHs2pCMJNKWmpsMJwwtUGrNYaXNjPwOrmMh0kImOA2zxi59rl9Mh2poCx-t_DcQSuAhKB5_cl8lwKKmkUFiamrynfc5Sr6Jwh9UvvrwKRJeDQjCsrmRy-f_Xq-hkWyLd4-cjYKOvuIJW64T3iAd8tK-0NQdRCdBVtgyKB00Ln_b32rPi73w4LBaAP6yi74Has0DeLYYM0JqXTmpcrpEQLhnGFfMOX_ayRkp73WmWkqkRDX5sMGS9Qhbt6CsHkws_"/><div class="hidden xl:flex flex-col"><span class="font-label-md text-label-md uppercase text-on-surface leading-tight">Tariq Mansour</span><span class="font-label-sm text-label-sm uppercase text-outline leading-tight">Ops Director</span></div></div></div></div></header><main class="w-full pt-16 bg-surface min-h-screen"><div class="flex flex-col w-full">
+<!-- Command Header & Breadcrumb -->
+<div class="w-full bg-surface-container-lowest px-space-lg py-space-md shadow-sm">
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Operations Command</span>
+<span class="text-outline text-xs">/</span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Freeze Center</span>
+<span class="text-outline text-xs">/</span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary">Queue Management</span>
+</div>
+<div class="flex items-center gap-space-md flex-wrap">
+<h1 class="font-headline-xl text-headline-xl uppercase tracking-wider text-on-surface flex items-center gap-space-sm">
+            Freeze Center: Pending Requests &amp; Waivers
+          </h1>
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-primary-container/15 text-primary text-label-sm font-label-sm uppercase tracking-widest shadow-sm">
+<span class="w-2 h-2 bg-primary-container animate-pulse shadow-sm"></span>
+            3 Waiver Exceptions Require Ops Clearance • Auto-Audit Logged
+          </div>
+</div>
+</div>
+<!-- Quick Export & Global Triggers -->
+<div class="flex items-center gap-space-sm self-start lg:self-center">
+<button class="h-9 px-space-md bg-surface-container-high hover:bg-surface-variant text-on-surface font-label-md text-label-md uppercase tracking-wider flex items-center gap-2 transition-all shadow-sm" id="exportBtn">
+<span class="material-symbols-outlined text-base text-outline">ios_share</span>
+<span>Export Queue</span>
+</button>
+<button class="h-9 px-space-md bg-surface-container hover:bg-surface-container-high text-secondary font-label-md text-label-md uppercase tracking-wider flex items-center gap-2 transition-all shadow-sm">
+<span class="material-symbols-outlined text-base">rule</span>
+<span>Audit Policy Matrix</span>
+</button>
+</div>
+</div>
+<!-- Navigation Tabs Strip -->
+<div class="flex items-center gap-1 mt-space-lg overflow-x-auto">
+<button class="px-space-md py-2.5 font-label-md text-label-md uppercase tracking-wider text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-all flex items-center gap-2 whitespace-nowrap">
+<span>Active Timers &amp; Resumptions</span>
+<span class="px-1.5 py-0.5 text-label-sm font-label-sm bg-surface-container-high text-on-surface-variant">18</span>
+</button>
+<button class="px-space-md py-2.5 font-label-md text-label-md uppercase tracking-wider bg-surface-container-high text-on-surface flex items-center gap-2 shadow-sm whitespace-nowrap relative">
+<span class="w-2 h-2 bg-secondary"></span>
+<span class="text-on-surface font-label-lg text-label-lg">Pending Requests &amp; Waivers</span>
+<span class="px-2 py-0.5 text-label-sm font-label-sm bg-primary-container text-on-primary-container shadow-sm animate-pulse">3</span>
+</button>
+<button class="px-space-md py-2.5 font-label-md text-label-md uppercase tracking-wider text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-all flex items-center gap-2 whitespace-nowrap">
+<span>Scheduled Upcoming</span>
+<span class="px-1.5 py-0.5 text-label-sm font-label-sm bg-surface-container-high text-on-surface-variant">7</span>
+</button>
+<button class="px-space-md py-2.5 font-label-md text-label-md uppercase tracking-wider text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-all flex items-center gap-2 whitespace-nowrap">
+<span>Historical Audit Archive</span>
+<span class="px-1.5 py-0.5 text-label-sm font-label-sm bg-surface-container-high text-on-surface-variant">412</span>
+</button>
+<button class="px-space-md py-2.5 font-label-md text-label-md uppercase tracking-wider text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-all flex items-center gap-2 whitespace-nowrap">
+<span>Policy &amp; Governance Engine</span>
+<span class="material-symbols-outlined text-sm text-outline">verified_user</span>
+</button>
+</div>
+</div>
+<!-- Operational Metrics Ticker (4 Columns) -->
+<div class="px-space-lg py-space-md">
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-space-md">
+<!-- KPI 1 -->
+<div class="bg-surface-container-low p-space-md flex flex-col justify-between shadow-sm relative overflow-hidden group">
+<div class="absolute top-0 right-0 w-24 h-24 bg-primary-container/5 rounded-full blur-xl pointer-events-none"></div>
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Pending Waiver Queue</span>
+<span class="material-symbols-outlined text-primary-container text-xl">pending_actions</span>
+</div>
+<div class="my-space-sm flex items-baseline gap-space-sm">
+<span class="font-display-lg text-display-lg text-on-surface leading-none">03</span>
+<span class="font-label-md text-label-md uppercase text-secondary">Requests Active</span>
+</div>
+<div class="flex items-center justify-between text-body-sm font-body-sm text-on-surface-variant pt-2 bg-surface-container-lowest/50 px-2 py-1">
+<span>45 Net Days Preserved</span>
+<span class="text-outline">2 Medical • 1 Travel</span>
+</div>
+</div>
+<!-- KPI 2 -->
+<div class="bg-surface-container-low p-space-md flex flex-col justify-between shadow-sm relative overflow-hidden group">
+<div class="absolute top-0 right-0 w-24 h-24 bg-secondary/5 rounded-full blur-xl pointer-events-none"></div>
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Waiver Exemption Value</span>
+<span class="material-symbols-outlined text-secondary text-xl">medical_services</span>
+</div>
+<div class="my-space-sm flex items-baseline gap-space-sm">
+<span class="font-display-lg text-display-lg text-secondary leading-none">SAR 450</span>
+<span class="font-label-md text-label-md uppercase text-outline">Waived Fees</span>
+</div>
+<div class="flex items-center justify-between text-body-sm font-body-sm text-on-surface-variant pt-2 bg-surface-container-lowest/50 px-2 py-1">
+<span>SAR 150 Standard Fee × 3</span>
+<span class="text-secondary font-label-sm text-label-sm uppercase">Orthopedic Svc</span>
+</div>
+</div>
+<!-- KPI 3 -->
+<div class="bg-surface-container-low p-space-md flex flex-col justify-between shadow-sm relative overflow-hidden group">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Extended Contract Impact</span>
+<span class="material-symbols-outlined text-on-surface-variant text-xl">event_repeat</span>
+</div>
+<div class="my-space-sm flex items-baseline gap-space-sm">
+<span class="font-display-lg text-display-lg text-on-surface leading-none">SAR 4,920</span>
+<span class="font-label-md text-label-md uppercase text-outline">Valuation</span>
+</div>
+<div class="flex items-center justify-between text-body-sm font-body-sm text-on-surface-variant pt-2 bg-surface-container-lowest/50 px-2 py-1">
+<span>Deferred Liability Reserve</span>
+<span class="text-outline">+45 Total Membership Days</span>
+</div>
+</div>
+<!-- KPI 4 -->
+<div class="bg-surface-container-low p-space-md flex flex-col justify-between shadow-sm relative overflow-hidden group">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">SLA / Ops Turnaround</span>
+<span class="material-symbols-outlined text-tertiary-fixed text-xl">timer</span>
+</div>
+<div class="my-space-sm flex items-baseline gap-space-sm">
+<span class="font-display-lg text-display-lg text-primary leading-none">4.2h</span>
+<span class="font-label-md text-label-md uppercase text-outline">Target: &lt;12h</span>
+</div>
+<div class="flex items-center justify-between text-body-sm font-body-sm text-on-surface-variant pt-2 bg-surface-container-lowest/50 px-2 py-1">
+<span class="text-tertiary-fixed flex items-center gap-1 font-label-sm text-label-sm uppercase">
+<span class="w-1.5 h-1.5 bg-tertiary-fixed rounded-full animate-ping"></span>
+            1 Reaching 24h Threshold
+          </span>
+<span class="text-outline">Riyadh Ops</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Persistent Dynamic Batch Action HUD / Sign-off Strip -->
+<div class="px-space-lg pb-space-sm">
+<div class="bg-surface-container-high shadow-xl p-space-md flex flex-col xl:flex-row xl:items-center justify-between gap-space-md relative overflow-hidden transition-all duration-300" id="batchHud">
+<div class="flex items-start sm:items-center gap-space-md">
+<div class="w-12 h-12 bg-primary-container flex items-center justify-center text-on-primary-container shadow-md flex-shrink-0">
+<span class="material-symbols-outlined text-2xl font-bold">bolt</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="font-headline-md text-headline-md uppercase tracking-wider text-on-surface" id="selectedCountText">2 REQUESTS SELECTED FOR BATCH REVIEW</span>
+<span class="px-2 py-0.5 bg-secondary/10 text-secondary text-label-sm font-label-sm uppercase tracking-wider">Turnstiles Auto-Lock Linked</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5" id="batchSummaryText">
+            Zaid Al-Harbi (14D Rehab) + Dr. Yasser Al-Mutawa (21D Surgical) • SAR 300.00 Waived Fee Total • +35 Days Total Contract Extension
+          </p>
+</div>
+</div>
+<div class="flex items-center gap-space-sm flex-wrap sm:flex-nowrap">
+<button class="h-10 px-space-md bg-surface-container hover:bg-surface-bright text-on-surface-variant font-label-md text-label-md uppercase tracking-wider transition-colors shadow-sm" id="clearSelectionBtn">
+          Clear Selection
+        </button>
+<button class="h-10 px-space-md bg-surface-container-low hover:bg-surface-container text-error font-label-md text-label-md uppercase tracking-wider flex items-center gap-1.5 transition-colors shadow-sm" id="batchRejectBtn">
+<span class="material-symbols-outlined text-base">block</span>
+<span>Batch Reject</span>
+</button>
+<button class="h-10 px-space-lg bg-primary-container hover:bg-tertiary-container text-on-primary-container font-label-lg text-label-lg uppercase tracking-wider flex items-center gap-2 shadow-[0_0_20px_rgba(224,27,27,0.45)] transition-all active:scale-[0.98]" id="bulkApproveBtn">
+<span class="material-symbols-outlined text-lg">verified</span>
+<span>Confirm Bulk Approval (Sign-Off)</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Main Content Workspace (Split Grid: 8 Cols Requests Queue / 4 Cols Policy & Simulation Dock) -->
+<div class="px-space-lg py-space-sm pb-space-xl">
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-space-lg">
+<!-- LEFT WORKSPACE: High-Precision Requests Queue (8 Cols) -->
+<div class="xl:col-span-8 flex flex-col gap-space-md">
+<!-- Queue Filter & Command Header -->
+<div class="flex items-center justify-between bg-surface-container-low px-space-md py-space-sm shadow-sm">
+<div class="flex items-center gap-space-sm">
+<span class="font-label-md text-label-md uppercase tracking-wider text-outline">Queue Priority:</span>
+<span class="font-label-md text-label-md uppercase tracking-wider text-on-surface">Critical Medical Waivers (2) &amp; Expiring SLA (1)</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-label-sm uppercase text-outline">Filter Category:</span>
+<button class="px-2 py-0.5 text-label-sm font-label-sm uppercase bg-surface-container-high text-on-surface">All (3)</button>
+<button class="px-2 py-0.5 text-label-sm font-label-sm uppercase bg-surface-container text-outline hover:text-on-surface">Medical (2)</button>
+<button class="px-2 py-0.5 text-label-sm font-label-sm uppercase bg-surface-container text-outline hover:text-on-surface">Travel (1)</button>
+</div>
+</div>
+<!-- REQUEST CARD 1: ZAID AL-HARBI (Checked / Medical Exemption) -->
+<div class="request-card bg-surface-container-low p-space-md transition-all shadow-md relative overflow-hidden" data-days="14" data-fee="150" data-id="VG-2204" data-name="Zaid Al-Harbi" data-waived="true">
+<div class="absolute top-0 left-0 bottom-0 w-1.5 bg-secondary"></div>
+<div class="flex flex-col gap-space-md">
+<!-- Header Row with Checkbox, Athlete Dossier & Type -->
+<div class="flex flex-col sm:flex-row sm:items-start justify-between gap-space-sm pl-2">
+<div class="flex items-start gap-space-sm">
+<!-- Mechanical Custom Checkbox -->
+<div class="pt-0.5">
+<input checked="" class="request-checkbox w-5 h-5 accent-primary-container cursor-pointer bg-surface-container-lowest" id="check-2204" type="checkbox"/>
+</div>
+<!-- Avatar & Identifier -->
+<div class="relative">
+<img class="w-12 h-12 object-cover bg-surface-container-highest shadow-sm" data-alt="Athletic high-contrast portrait of Zaid Al-Harbi, a 30-year-old middle eastern powerlifter with short dark hair in front of an obsidian gym training studio backdrop with dramatic red and cool white rim lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDI-k-G8fU7BdQ3aNRvyIS96gJ7Hu5Wcfy0k_SiyvaM1WoAtoX2IjvZSdD3E3wj0bpRzaPvB6F_ajzbeM44t9Tsv-RSxoqyXDPgImXmuQqqIrc-4O9FBZBUJ5yXgkRbU8FlBaIt1OrHuq3FYQ3N_qM3zyYtFLphbyi8MTTFAiF3SvzRPNbMIZnLlT-VOzW9QzYQ4T06G72QNO_D9AkGMgGcnxIZl999FC2AIvrpLmEOTFr9x3hVYkXK"/>
+<span class="absolute -bottom-1 -right-1 px-1 text-label-sm font-label-sm bg-surface-container-lowest text-primary uppercase">GOLD</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="font-headline-md text-headline-md uppercase tracking-wider text-on-surface">Zaid Al-Harbi</span>
+<span class="font-label-sm text-label-sm text-outline uppercase">#VG-2204</span>
+<span class="px-2 py-0.5 bg-surface-container-high text-on-surface text-label-sm font-label-sm uppercase tracking-widest">Gold Annual (365D)</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1 mt-0.5">
+<span class="material-symbols-outlined text-sm text-outline">location_on</span>
+                    Riyadh Flagship (Al Olaya) • Active Check-ins: 142 Sessions This Year
+                  </span>
+</div>
+</div>
+<!-- Request Badge & Timestamp -->
+<div class="flex sm:flex-col items-end justify-between sm:justify-start gap-1">
+<span class="px-2.5 py-1 bg-secondary/15 text-secondary font-label-sm text-label-sm uppercase tracking-wider flex items-center gap-1 shadow-sm">
+<span class="material-symbols-outlined text-sm">health_and_safety</span>
+                  Medical / Post-Surgical Rehab
+                </span>
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Submitted 3.5h Ago</span>
+</div>
+</div>
+<!-- Operational Grid Specifications -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-space-sm pl-2 pt-2 bg-surface-container-lowest/60 p-space-sm">
+<!-- Duration Requested -->
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm uppercase text-outline">Requested Freeze Period</span>
+<span class="font-headline-md text-headline-md text-secondary uppercase tracking-wider">14 Calendar Days</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Oct 24, 2026 → Nov 07, 2026</span>
+</div>
+<!-- Attached Evidence / Document -->
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm uppercase text-outline">Medical Proof Attachment</span>
+<div class="flex items-center gap-1.5 mt-0.5">
+<span class="material-symbols-outlined text-secondary text-lg">description</span>
+<button class="text-on-surface font-label-md text-label-md uppercase tracking-wider hover:text-secondary hover:underline truncate text-left" onclick="openDocModal('MRI_KNEE_SCAN_HABIB.PDF', 'Dr. Sulaiman Al-Habib Orthopedics', 'SHA256: 8f9b...a19c Verified Dr. Signature')">
+                    MRI_KNEE_SCAN_HABIB.PDF
+                  </button>
+</div>
+<span class="font-body-sm text-body-sm text-outline">2.4 MB • Dr. Sulaiman Al-Habib Svc</span>
+</div>
+<!-- Annual Quota Track -->
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm uppercase text-outline">Annual Freeze Quota</span>
+<span class="font-label-lg text-label-lg text-on-surface uppercase tracking-wider">14D / 30D Used</span>
+<div class="w-full bg-surface-container-high h-1.5 mt-1 overflow-hidden">
+<div class="bg-secondary h-full" style="width: 46%;"></div>
+</div>
+<span class="font-body-sm text-body-sm text-outline mt-0.5">Incident 1 of 2 Allowed</span>
+</div>
+<!-- Financial Waiver Settlement -->
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm uppercase text-outline">Surcharge &amp; Fee Status</span>
+<div class="flex items-center gap-1.5">
+<span class="font-label-lg text-label-lg text-on-surface-variant line-through text-outline">SAR 150</span>
+<span class="font-label-lg text-label-lg text-secondary uppercase font-bold">SAR 0.00 Waived</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Expiry pushes to Dec 01, 2026</span>
+</div>
+</div>
+<!-- Action Controls Row -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm pl-2 pt-1">
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-label-sm uppercase text-outline">Gate Clearance Effect:</span>
+<span class="font-label-sm text-label-sm text-on-surface uppercase bg-surface-container px-2 py-0.5">NFC #8819 Toggled Inactive at 00:00 AST</span>
+</div>
+<div class="flex items-center gap-2">
+<button class="h-8 px-space-sm bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md uppercase tracking-wider transition-colors shadow-sm" onclick="inspectAthlete('VG-2204')">
+                  Dossier
+                </button>
+<button class="h-8 px-space-sm bg-surface-container-low hover:bg-surface-container text-error font-label-md text-label-md uppercase tracking-wider transition-colors shadow-sm" onclick="rejectWithReason('VG-2204')">
+                  Reject
+                </button>
+<button class="h-8 px-space-md bg-secondary hover:bg-secondary-fixed text-on-secondary font-label-md text-label-md uppercase tracking-wider font-bold transition-all shadow-sm" onclick="approveSingle('VG-2204', 'Zaid Al-Harbi')">
+                  Approve (Waiver Clear)
+                </button>
+</div>
+</div>
+</div>
+</div>
+<!-- REQUEST CARD 2: DR. YASSER AL-MUTAWA (Checked / Rotator Cuff Surgery) -->
+<div class="request-card bg-surface-container-low p-space-md transition-all shadow-md relative overflow-hidden" data-days="21" data-fee="150" data-id="VG-4419" data-name="Dr. Yasser Al-Mutawa" data-waived="true">
+<div class="absolute top-0 left-0 bottom-0 w-1.5 bg-secondary"></div>
+<div class="flex flex-col gap-space-md">
+<!-- Header Row -->
+<div class="flex flex-col sm:flex-row sm:items-start justify-between gap-space-sm pl-2">
+<div class="flex items-start gap-space-sm">
+<!-- Checkbox -->
+<div class="pt-0.5">
+<input checked="" class="request-checkbox w-5 h-5 accent-primary-container cursor-pointer bg-surface-container-lowest" id="check-4419" type="checkbox"/>
+</div>
+<!-- Avatar & Identifier -->
+<div class="relative">
+<img class="w-12 h-12 object-cover bg-surface-container-highest shadow-sm" data-alt="Athletic studio portrait of Dr. Yasser Al-Mutawa, an adult male physician and crossfit athlete, looking focused with subtle sweat glisten against a moody dark carbon fiber gym background with soft ice-blue illumination." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA87kpI03kPjFywNWNWIWFXV2msBBecknKcjND79Gj2ksYwIZipytnmDoAM_xTXvbN5pu6NRd_jhO85aLS5f-naFx8_I72-xo0keqrVVdlNKmCwohmJAsMNV7k7rxJnuwugMnJRufn_mwd7WmJZD_UjpiFB0jJsb3jTDxJhUnKkmwLTWnGbKjIr0St8QerMqvXDuM0hN5I0ZsfF9-l9ps8D-wh3L2S4719HN__q6QIhE6C_-z9VOowL"/>
+<span class="absolute -bottom-1 -right-1 px-1 text-label-sm font-label-sm bg-surface-container-lowest text-secondary uppercase">VIP</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="font-headline-md text-headline-md uppercase tracking-wider text-on-surface">Dr. Yasser Al-Mutawa</span>
+<span class="font-label-sm text-label-sm text-outline uppercase">#VG-4419</span>
+<span class="px-2 py-0.5 bg-surface-container-high text-on-surface text-label-sm font-label-sm uppercase tracking-widest">VIP All-Access Pass</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1 mt-0.5">
+<span class="material-symbols-outlined text-sm text-outline">location_on</span>
+                    Al Olaya • Private Locker #142 Assigned • Towel / Spa Tier
+                  </span>
+</div>
+</div>
+<!-- Request Badge & Timestamp -->
+<div class="flex sm:flex-col items-end justify-between sm:justify-start gap-1">
+<span class="px-2.5 py-1 bg-secondary/15 text-secondary font-label-sm text-label-sm uppercase tracking-wider flex items-center gap-1 shadow-sm">
+<span class="material-symbols-outlined text-sm">healing</span>
+                  Injury / Shoulder Rotator Repair
+                </span>
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Submitted 5.1h Ago</span>
+</div>
+</div>
+<!-- Operational Grid Specifications -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-space-sm pl-2 pt-2 bg-surface-container-lowest/60 p-space-sm">
+<!-- Duration Requested -->
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm uppercase text-outline">Requested Freeze Period</span>
+<span class="font-headline-md text-headline-md text-secondary uppercase tracking-wider">21 Calendar Days</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Oct 28, 2026 → Nov 18, 2026</span>
+</div>
+<!-- Attached Evidence / Document -->
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm uppercase text-outline">Medical Proof Attachment</span>
+<div class="flex items-center gap-1.5 mt-0.5">
+<span class="material-symbols-outlined text-secondary text-lg">attach_file</span>
+<button class="text-on-surface font-label-md text-label-md uppercase tracking-wider hover:text-secondary hover:underline truncate text-left" onclick="openDocModal('AL_HAMMADI_SURGERY_RELEASE.PDF', 'Al Hammadi Hospital Surgical Wing', 'Signed Dr. Khaled Basheer MD')">
+                    AL_HAMMADI_SURGERY_RELEASE.PDF
+                  </button>
+</div>
+<span class="font-body-sm text-body-sm text-outline">3.1 MB • Attending Surgeon Stamp OK</span>
+</div>
+<!-- Annual Quota Track -->
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm uppercase text-outline">Annual Freeze Quota</span>
+<span class="font-label-lg text-label-lg text-on-surface uppercase tracking-wider">21D / 30D Used</span>
+<div class="w-full bg-surface-container-high h-1.5 mt-1 overflow-hidden">
+<div class="bg-secondary h-full" style="width: 70%;"></div>
+</div>
+<span class="font-body-sm text-body-sm text-outline mt-0.5">Incident 1 of 2 • Quota Compliant</span>
+</div>
+<!-- Financial Waiver Settlement -->
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm uppercase text-outline">Surcharge &amp; Fee Status</span>
+<div class="flex items-center gap-1.5">
+<span class="font-label-lg text-label-lg text-on-surface-variant line-through text-outline">SAR 150</span>
+<span class="font-label-lg text-label-lg text-secondary uppercase font-bold">SAR 0.00 Waived</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Contract pushed +21 active days</span>
+</div>
+</div>
+<!-- Action Controls Row -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm pl-2 pt-1">
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-label-sm uppercase text-outline">Special Asset Action:</span>
+<span class="font-label-sm text-label-sm text-on-surface uppercase bg-surface-container px-2 py-0.5">Locker #142 Preserved Reserved Status</span>
+</div>
+<div class="flex items-center gap-2">
+<button class="h-8 px-space-sm bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md uppercase tracking-wider transition-colors shadow-sm" onclick="inspectAthlete('VG-4419')">
+                  Dossier
+                </button>
+<button class="h-8 px-space-sm bg-surface-container-low hover:bg-surface-container text-error font-label-md text-label-md uppercase tracking-wider transition-colors shadow-sm" onclick="rejectWithReason('VG-4419')">
+                  Reject
+                </button>
+<button class="h-8 px-space-md bg-secondary hover:bg-secondary-fixed text-on-secondary font-label-md text-label-md uppercase tracking-wider font-bold transition-all shadow-sm" onclick="approveSingle('VG-4419', 'Dr. Yasser Al-Mutawa')">
+                  Approve (Waiver Clear)
+                </button>
+</div>
+</div>
+</div>
+</div>
+<!-- REQUEST CARD 3: KHALID AL-DOSARI (Unchecked / Non-Medical Travel Fee Standard) -->
+<div class="request-card bg-surface-container-low p-space-md transition-all shadow-md relative overflow-hidden" data-days="7" data-fee="150" data-id="VG-9081" data-name="Khalid Al-Dosari" data-waived="false">
+<div class="absolute top-0 left-0 bottom-0 w-1.5 bg-primary-container"></div>
+<div class="flex flex-col gap-space-md">
+<!-- Header Row -->
+<div class="flex flex-col sm:flex-row sm:items-start justify-between gap-space-sm pl-2">
+<div class="flex items-start gap-space-sm">
+<!-- Checkbox -->
+<div class="pt-0.5">
+<input class="request-checkbox w-5 h-5 accent-primary-container cursor-pointer bg-surface-container-lowest" id="check-9081" type="checkbox"/>
+</div>
+<!-- Avatar & Identifier -->
+<div class="relative">
+<img class="w-12 h-12 object-cover bg-surface-container-highest shadow-sm" data-alt="Athletic sharp portrait of Khalid Al-Dosari, 38-year-old executive member wearing premium athletic apparel inside a sleek modern black gym lounge in Riyadh, subtle amber warm light tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCEXcuZLVs3Dlqe0ApJTxBi6PlMQiHm0N5vDLD9P15I13Ah9_bXmGPKXTUDLjnNDFq8MhBGaD9lJvC0fku_AmyWtneIUojFcwV-YEhkEOvxEiOp_z0o3LX47fVjxpVP6klQuHiXsg3PL2MXY51uvcdA_QkmTWgBH-KiuVXtZDjSdCmzjt0KoiyM0iy7xdbVuZfcbNCO1o2X5DdPstXsznHk33Q3J-ozgsfYWba9Ar9kf4zml2WdevEo"/>
+<span class="absolute -bottom-1 -right-1 px-1 text-label-sm font-label-sm bg-surface-container-lowest text-primary uppercase">VIP</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="font-headline-md text-headline-md uppercase tracking-wider text-on-surface">Khalid Al-Dosari</span>
+<span class="font-label-sm text-label-sm text-outline uppercase">#VG-9081</span>
+<span class="px-2 py-0.5 bg-surface-container-high text-on-surface text-label-sm font-label-sm uppercase tracking-widest">VIP All-Access</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1 mt-0.5">
+<span class="material-symbols-outlined text-sm text-outline">location_on</span>
+                    Riyadh Flagship • Private Locker #88 • Frequent Traveller
+                  </span>
+</div>
+</div>
+<!-- Request Badge & Timestamp (SLA Amber Alert) -->
+<div class="flex sm:flex-col items-end justify-between sm:justify-start gap-1">
+<span class="px-2.5 py-1 bg-surface-container-highest text-on-surface font-label-sm text-label-sm uppercase tracking-wider flex items-center gap-1 shadow-sm">
+<span class="material-symbols-outlined text-sm text-outline">flight_takeoff</span>
+                  Business Relocation / Travel
+                </span>
+<span class="font-label-sm text-label-sm text-tertiary-fixed font-bold uppercase tracking-wider flex items-center gap-1">
+<span class="w-1.5 h-1.5 bg-tertiary-fixed rounded-full animate-ping"></span>
+                  Submitted 19.4h Ago (SLA Alert)
+                </span>
+</div>
+</div>
+<!-- Operational Grid Specifications -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-space-sm pl-2 pt-2 bg-surface-container-lowest/60 p-space-sm">
+<!-- Duration Requested -->
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm uppercase text-outline">Requested Freeze Period</span>
+<span class="font-headline-md text-headline-md text-on-surface uppercase tracking-wider">07 Calendar Days</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Nov 01, 2026 → Nov 08, 2026</span>
+</div>
+<!-- Attached Evidence / Document -->
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm uppercase text-outline">Travel Document Attachment</span>
+<div class="flex items-center gap-1.5 mt-0.5">
+<span class="material-symbols-outlined text-outline text-lg">airplane_ticket</span>
+<button class="text-on-surface font-label-md text-label-md uppercase tracking-wider hover:text-primary hover:underline truncate text-left" onclick="openDocModal('SV102_BOARDING_PASS_LONDON.PDF', 'Saudia Airlines SV102 Flight Manifest', 'E-Ticket Booking Ref: SV-77192-LON')">
+                    SV102_BOARDING_PASS_LONDON.PDF
+                  </button>
+</div>
+<span class="font-body-sm text-body-sm text-outline">1.1 MB • Travel Itinerary</span>
+</div>
+<!-- Annual Quota Track -->
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm uppercase text-outline">Annual Freeze Quota</span>
+<span class="font-label-lg text-label-lg text-on-surface uppercase tracking-wider">07D / 30D (Incident 2/2)</span>
+<div class="w-full bg-surface-container-high h-1.5 mt-1 overflow-hidden">
+<div class="bg-primary-container h-full" style="width: 100%;"></div>
+</div>
+<span class="font-body-sm text-body-sm text-error mt-0.5">Final Allowed Freeze Incident</span>
+</div>
+<!-- Financial Surcharge Status -->
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm uppercase text-outline">Surcharge &amp; Fee Status</span>
+<div class="flex items-center gap-1.5">
+<span class="font-label-lg text-label-lg text-primary-container uppercase font-bold">SAR 150.00 DUE</span>
+<span class="text-label-sm font-label-sm bg-primary-container/20 text-primary px-1">Mada POS</span>
+</div>
+<span class="font-body-sm text-body-sm text-outline">Auto-charge card on sign-off</span>
+</div>
+</div>
+<!-- Action Controls Row -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm pl-2 pt-1">
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-label-sm uppercase text-outline">Accounting Ledger Note:</span>
+<span class="font-label-sm text-label-sm text-on-surface uppercase bg-surface-container px-2 py-0.5">Admin surcharge applied • Non-waivable travel category</span>
+</div>
+<div class="flex items-center gap-2">
+<button class="h-8 px-space-sm bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface font-label-md text-label-md uppercase tracking-wider transition-colors shadow-sm" onclick="requestAdditionalProof('VG-9081')">
+                  Request Proof
+                </button>
+<button class="h-8 px-space-sm bg-surface-container-low hover:bg-surface-container text-error font-label-md text-label-md uppercase tracking-wider transition-colors shadow-sm" onclick="rejectWithReason('VG-9081')">
+                  Reject
+                </button>
+<button class="h-8 px-space-md bg-primary-container hover:bg-tertiary-container text-on-primary-container font-label-md text-label-md uppercase tracking-wider font-bold transition-all shadow-sm" onclick="approveWithCharge('VG-9081', 'Khalid Al-Dosari', 150)">
+                  Approve (Charge SAR 150)
+                </button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- RIGHT WORKSPACE: Operations Intelligence & Simulation Dock (4 Cols) -->
+<div class="xl:col-span-4 flex flex-col gap-space-md">
+<!-- Live Batch Execution Simulation Card -->
+<div class="bg-surface-container-low p-space-md shadow-md">
+<div class="flex items-center justify-between pb-space-sm bg-surface-container-lowest/40 p-2">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary-container">science</span>
+<span class="font-headline-md text-headline-md uppercase tracking-wider text-on-surface">Batch Simulation</span>
+</div>
+<span class="font-label-sm text-label-sm uppercase text-secondary">Pre-Flight Check</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-space-sm">
+            Executing <strong class="text-on-surface uppercase">"Bulk Approve"</strong> will trigger the following automated cluster sequence across physical access, telemetry, and accounting:
+          </p>
+<div class="mt-space-md flex flex-col gap-space-sm">
+<div class="flex items-start gap-2.5 p-2 bg-surface-container-lowest">
+<span class="material-symbols-outlined text-primary-container text-lg mt-0.5">no_meeting_room</span>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md uppercase text-on-surface tracking-wider">Access Control Gate Toggle</span>
+<span class="font-body-sm text-body-sm text-outline">Turnstile tags for Zaid Al-Harbi &amp; Dr. Yasser set to [DENIED - FROZEN] on effective dates.</span>
+</div>
+</div>
+<div class="flex items-start gap-2.5 p-2 bg-surface-container-lowest">
+<span class="material-symbols-outlined text-secondary text-lg mt-0.5">lock_clock</span>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md uppercase text-on-surface tracking-wider">Auxiliary Amenity Lock</span>
+<span class="font-body-sm text-body-sm text-outline">Locker #142 retained in reserved state; towel &amp; private lounge pass access paused.</span>
+</div>
+</div>
+<div class="flex items-start gap-2.5 p-2 bg-surface-container-lowest">
+<span class="material-symbols-outlined text-on-surface text-lg mt-0.5">chat_bubble</span>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md uppercase text-on-surface tracking-wider">Automated Bilingual Dispatch</span>
+<span class="font-body-sm text-body-sm text-outline">Bilingual WhatsApp &amp; SMS confirmation dispatched immediately with resumption countdown.</span>
+</div>
+</div>
+<div class="flex items-start gap-2.5 p-2 bg-surface-container-lowest">
+<span class="material-symbols-outlined text-secondary text-lg mt-0.5">signature</span>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md uppercase text-on-surface tracking-wider">Ops Director Cryptographic Seal</span>
+<span class="font-body-sm text-body-sm text-outline">Committed by Tariq Mansoor (Ops Director) with tamper-evident audit ID: <span class="font-mono text-xs text-on-surface">#AU-9921-OPS</span></span>
+</div>
+</div>
+</div>
+<div class="mt-space-md pt-space-sm bg-surface-container-lowest/80 p-space-sm">
+<div class="flex items-center justify-between text-body-sm font-body-sm">
+<span class="text-outline">Calculated Fee Exemption:</span>
+<span class="text-secondary font-label-lg text-label-lg uppercase">SAR 300.00 (100% Waived)</span>
+</div>
+<div class="flex items-center justify-between text-body-sm font-body-sm mt-1">
+<span class="text-outline">Turnstile Gate Latency:</span>
+<span class="text-on-surface font-label-md text-label-md uppercase">&lt; 40ms via Local MQTT</span>
+</div>
+</div>
+</div>
+<!-- Policy Matrix Reference -->
+<div class="bg-surface-container-low p-space-md shadow-md">
+<div class="flex items-center justify-between pb-space-sm bg-surface-container-lowest/40 p-2">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary">verified_user</span>
+<span class="font-headline-md text-headline-md uppercase tracking-wider text-on-surface">Waiver Exemption Matrix</span>
+</div>
+<span class="font-label-sm text-label-sm uppercase text-outline">Riyadh By-Laws</span>
+</div>
+<div class="flex flex-col gap-2 mt-space-sm font-body-sm text-body-sm">
+<div class="p-2 bg-surface-container-lowest flex items-start justify-between gap-2">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md uppercase text-secondary">Medical / Surgery Rehab</span>
+<span class="text-outline">Requires stamped hospital report • Max 60D</span>
+</div>
+<span class="font-label-sm text-label-sm uppercase bg-secondary/15 text-secondary px-2 py-0.5">100% Waived</span>
+</div>
+<div class="p-2 bg-surface-container-lowest flex items-start justify-between gap-2">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md uppercase text-on-surface">Military / Diplomatic Tour</span>
+<span class="text-outline">Requires deployment orders • Max 90D</span>
+</div>
+<span class="font-label-sm text-label-sm uppercase bg-surface-container-high text-on-surface px-2 py-0.5">100% Waived</span>
+</div>
+<div class="p-2 bg-surface-container-lowest flex items-start justify-between gap-2">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md uppercase text-on-surface">Personal / Work Relocation</span>
+<span class="text-outline">Valid flight booking • Max 30D per year</span>
+</div>
+<span class="font-label-sm text-label-sm uppercase bg-primary-container/20 text-primary-container px-2 py-0.5">SAR 150 Fee</span>
+</div>
+</div>
+</div>
+<!-- SLA Watch / Urgent Escalation Card -->
+<div class="bg-surface-container-low p-space-md shadow-md">
+<div class="flex items-center justify-between pb-space-sm bg-surface-container-lowest/40 p-2">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">warning</span>
+<span class="font-headline-md text-headline-md uppercase tracking-wider text-on-surface">SLA Watch &amp; Escalation</span>
+</div>
+<span class="font-label-sm text-label-sm text-primary uppercase animate-pulse">4.6h Remaining</span>
+</div>
+<div class="mt-space-sm flex flex-col gap-2">
+<div class="p-2 bg-surface-container-lowest">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md uppercase text-on-surface">#VG-9081 Khalid Al-Dosari</span>
+<span class="text-label-sm font-label-sm uppercase text-primary">19h 24m elapsed</span>
+</div>
+<p class="font-body-sm text-body-sm text-outline mt-1">
+                Approaching 24h operational compliance threshold. Flagged for automatic escalation to General Manager if unattended by 18:00 AST.
+              </p>
+</div>
+<div class="grid grid-cols-2 gap-2 mt-1">
+<button class="h-8 px-2 bg-surface-container hover:bg-surface-container-high text-on-surface font-label-sm text-label-sm uppercase tracking-wider transition-colors shadow-sm flex items-center justify-center gap-1" onclick="sendAthleteReminder('VG-9081')">
+<span class="material-symbols-outlined text-xs text-outline">sms</span>
+<span>Send SMS Nudge</span>
+</button>
+<button class="h-8 px-2 bg-surface-container-high hover:bg-surface-variant text-primary font-label-sm text-label-sm uppercase tracking-wider transition-colors shadow-sm flex items-center justify-center gap-1" onclick="escalateToGM('VG-9081')">
+<span class="material-symbols-outlined text-xs">priority_high</span>
+<span>Escalate to GM</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Document Inspection Modal Dialog -->
+<div class="fixed inset-0 z-50 hidden bg-surface-container-lowest/90 backdrop-blur-md flex items-center justify-center p-space-md" id="docModal">
+<div class="bg-surface-container-low max-w-2xl w-full p-space-lg shadow-2xl relative">
+<div class="flex items-center justify-between pb-space-md bg-surface-container-lowest/60 p-space-sm">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-secondary text-2xl">verified</span>
+<div class="flex flex-col">
+<span class="font-headline-md text-headline-md uppercase tracking-wider text-on-surface" id="modalFileName">MRI_KNEE_SCAN_HABIB.PDF</span>
+<span class="font-label-sm text-label-sm text-secondary uppercase" id="modalIssuer">Verified Digital Signature</span>
+</div>
+</div>
+<button class="text-on-surface-variant hover:text-on-surface p-1" onclick="closeDocModal()">
+<span class="material-symbols-outlined text-2xl">close</span>
+</button>
+</div>
+<!-- Document Mock Preview Area -->
+<div class="my-space-md bg-surface-container-lowest p-space-md flex flex-col items-center justify-center min-h-[260px] text-center">
+<span class="material-symbols-outlined text-6xl text-secondary mb-space-sm">article</span>
+<span class="font-headline-md text-headline-md uppercase text-on-surface" id="modalDocTitle">Orthopedic Surgical Release Order</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant max-w-md mt-1" id="modalDocMeta">
+          Dr. Sulaiman Al-Habib Medical Group • Patient ID: SA-991204 • Clinical Recommendation: 14 Days Total Physical Rest with zero heavy load bearing.
+        </p>
+<div class="mt-space-md flex items-center gap-2">
+<span class="px-2 py-1 bg-secondary/10 text-secondary text-label-sm font-label-sm uppercase tracking-wider">
+            SHA256: 8f9b42c98e12019a
+          </span>
+<span class="px-2 py-1 bg-surface-container-high text-on-surface text-label-sm font-label-sm uppercase tracking-wider">
+            Verified Ministry Stamp
+          </span>
+</div>
+</div>
+<div class="flex items-center justify-between pt-space-sm">
+<span class="font-label-sm text-label-sm uppercase text-outline">Verified by Riyadh Central Ops Telemetry</span>
+<div class="flex items-center gap-space-sm">
+<button class="h-9 px-space-md bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md uppercase tracking-wider shadow-sm" onclick="closeDocModal()">
+            Close Viewer
+          </button>
+<a class="h-9 px-space-md bg-secondary text-on-secondary font-label-md text-label-md uppercase tracking-wider flex items-center gap-1.5 shadow-sm" href="#" onclick="alert('Downloading high-res scan package...'); return false;">
+<span class="material-symbols-outlined text-base">download</span>
+<span>Download Certified PDF</span>
+</a>
+</div>
+</div>
+</div>
+</div>
+<!-- Toast Notification Overlay -->
+<div class="fixed bottom-6 right-6 z-50 hidden bg-surface-container-high px-space-lg py-space-md shadow-2xl flex items-center gap-space-md transition-all duration-300" id="toastNotification">
+<div class="w-8 h-8 bg-secondary flex items-center justify-center text-on-secondary flex-shrink-0" id="toastIconContainer">
+<span class="material-symbols-outlined text-lg" id="toastIcon">check_circle</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-md text-headline-md uppercase tracking-wider text-on-surface" id="toastTitle">System Committed</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant" id="toastMessage">Action successfully processed.</span>
+</div>
+</div>
+</div>
+<!-- Client-side Interactive Logic -->
+<script>
+  function showToast(title, message, isError = false) {
+    const toast = document.getElementById('toastNotification');
+    const toastTitle = document.getElementById('toastTitle');
+    const toastMessage = document.getElementById('toastMessage');
+    const toastIcon = document.getElementById('toastIcon');
+    const iconContainer = document.getElementById('toastIconContainer');
+
+    toastTitle.textContent = title;
+    toastMessage.textContent = message;
+
+    if (isError) {
+      iconContainer.className = 'w-8 h-8 bg-primary-container flex items-center justify-center text-on-primary-container flex-shrink-0';
+      toastIcon.textContent = 'error';
+    } else {
+      iconContainer.className = 'w-8 h-8 bg-secondary flex items-center justify-center text-on-secondary flex-shrink-0';
+      toastIcon.textContent = 'verified';
+    }
+
+    toast.classList.remove('hidden');
+    setTimeout(() => {
+      toast.classList.add('hidden');
+    }, 4000);
+  }
+
+  function updateBatchHUD() {
+    const checkedBoxes = document.querySelectorAll('.request-checkbox:checked');
+    const count = checkedBoxes.length;
+    const hud = document.getElementById('batchHud');
+    const countText = document.getElementById('selectedCountText');
+    const summaryText = document.getElementById('batchSummaryText');
+
+    let totalDays = 0;
+    let totalWaived = 0;
+    const names = [];
+
+    checkedBoxes.forEach(box => {
+      const card = box.closest('.request-card');
+      if (card) {
+        const days = parseInt(card.dataset.days, 10) || 0;
+        const fee = parseFloat(card.dataset.fee) || 0;
+        const waived = card.dataset.waived === 'true';
+        const name = card.dataset.name;
+
+        totalDays += days;
+        if (waived) totalWaived += fee;
+        names.push(name);
+      }
+    });
+
+    countText.textContent = `${count} REQUEST${count === 1 ? '' : 'S'} SELECTED FOR BATCH REVIEW`;
+    
+    if (count > 0) {
+      summaryText.textContent = `${names.join(' + ')} • SAR ${totalWaived.toFixed(2)} Waived Fees • +${totalDays} Days Total Contract Extension`;
+      hud.style.opacity = '1';
+    } else {
+      summaryText.textContent = 'No requests selected. Choose requests from the queue below to execute batch sign-off.';
+      hud.style.opacity = '0.6';
+    }
+  }
+
+  // Checkbox change handlers
+  document.querySelectorAll('.request-checkbox').forEach(box => {
+    box.addEventListener('change', updateBatchHUD);
+  });
+
+  // Bulk Approve trigger
+  document.getElementById('bulkApproveBtn').addEventListener('click', () => {
+    const checkedBoxes = document.querySelectorAll('.request-checkbox:checked');
+    if (checkedBoxes.length === 0) {
+      showToast('Selection Empty', 'Please select at least one freeze waiver request to approve.', true);
+      return;
+    }
+
+    const count = checkedBoxes.length;
+    checkedBoxes.forEach(box => {
+      const card = box.closest('.request-card');
+      if (card) {
+        card.style.opacity = '0.35';
+        card.style.pointerEvents = 'none';
+        const approveBtn = card.querySelector('button[onclick*="approve"]');
+        if (approveBtn) {
+          approveBtn.textContent = 'SIGNED & LOGGED';
+          approveBtn.className = 'h-8 px-space-md bg-surface-container-highest text-outline font-label-md text-label-md uppercase tracking-wider';
+        }
+      }
+    });
+
+    showToast('Batch Clear Complete', `Successfully approved and stamped ${count} waiver exceptions. Turnstiles synchronized via MQTT.`);
+    setTimeout(updateBatchHUD, 500);
+  });
+
+  // Batch Reject trigger
+  document.getElementById('batchRejectBtn').addEventListener('click', () => {
+    const checkedBoxes = document.querySelectorAll('.request-checkbox:checked');
+    if (checkedBoxes.length === 0) {
+      showToast('Selection Empty', 'Select requests to reject.', true);
+      return;
+    }
+    const reason = prompt('Please enter operational rejection justification code (e.g. INSUFFICIENT_HOSPITAL_PROOF / QUOTA_EXCEEDED):', 'MEDICAL_DOCUMENT_UNVERIFIED');
+    if (reason) {
+      checkedBoxes.forEach(box => {
+        const card = box.closest('.request-card');
+        if (card) {
+          card.style.opacity = '0.2';
+          card.style.pointerEvents = 'none';
+        }
+      });
+      showToast('Requests Rejected', `Marked ${checkedBoxes.length} requests as REJECTED (${reason}). Member notifications triggered.`, true);
+    }
+  });
+
+  // Clear Selection
+  document.getElementById('clearSelectionBtn').addEventListener('click', () => {
+    document.querySelectorAll('.request-checkbox').forEach(box => {
+      box.checked = false;
+    });
+    updateBatchHUD();
+    showToast('Selection Cleared', 'All queue checkboxes reset.');
+  });
+
+  // Document modal handling
+  function openDocModal(fileName, issuer, meta) {
+    document.getElementById('modalFileName').textContent = fileName;
+    document.getElementById('modalIssuer').textContent = issuer;
+    document.getElementById('modalDocMeta').textContent = meta;
+    document.getElementById('docModal').classList.remove('hidden');
+  }
+
+  function closeDocModal() {
+    document.getElementById('docModal').classList.add('hidden');
+  }
+
+  function approveSingle(id, name) {
+    const card = document.querySelector(`.request-card[data-id="${id}"]`);
+    if (card) {
+      card.style.opacity = '0.4';
+      card.style.pointerEvents = 'none';
+    }
+    showToast('Waiver Approved', `Cleared ${name} (#${id}). Fee waival of SAR 150 logged.`);
+  }
+
+  function approveWithCharge(id, name, amount) {
+    const card = document.querySelector(`.request-card[data-id="${id}"]`);
+    if (card) {
+      card.style.opacity = '0.4';
+      card.style.pointerEvents = 'none';
+    }
+    showToast('Payment Settled & Approved', `Processed SAR ${amount}.00 via Mada token for ${name}. Contract extended 7 days.`);
+  }
+
+  function rejectWithReason(id) {
+    const reason = prompt(`Enter rejection reason for request #${id}:`, 'Non-compliant documentation');
+    if (reason) {
+      const card = document.querySelector(`.request-card[data-id="${id}"]`);
+      if (card) {
+        card.style.opacity = '0.2';
+        card.style.pointerEvents = 'none';
+      }
+      showToast('Request Rejected', `Case #${id} declined. Reason logged to member dossier: ${reason}`, true);
+    }
+  }
+
+  function inspectAthlete(id) {
+    showToast('Athlete Dossier', `Navigating to complete telemetry dossier for athlete #${id}...`);
+  }
+
+  function requestAdditionalProof(id) {
+    showToast('Proof Requested', `Encrypted portal link sent to athlete #${id} via WhatsApp for supplementary itinerary proof.`);
+  }
+
+  function sendAthleteReminder(id) {
+    showToast('SMS Dispatched', `Automated SLA reminder pushed to member #${id}.`);
+  }
+
+  function escalateToGM(id) {
+    showToast('Escalated', `Case #${id} elevated to General Manager priority queue. Priority alert active.`);
+  }
+
+  document.getElementById('exportBtn').addEventListener('click', () => {
+    showToast('Export Generated', 'Pending queue data snapshot prepared in CSV & Signed PDF format.');
+  });
+
+  // Initialize HUD on mount
+  updateBatchHUD();
+</script></main></div></body></html>
