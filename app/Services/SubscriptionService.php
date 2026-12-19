@@ -11,8 +11,11 @@ use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Enums\StartRule;
 use App\Enums\SubscriptionStatus;
+use App\Events\PaymentRecorded;
 use App\Events\SubscriptionCancelled;
 use App\Events\SubscriptionCreated;
+use App\Events\SubscriptionExtended;
+use App\Events\SubscriptionStatusChanged;
 use App\Models\Freeze;
 use App\Models\Member;
 use App\Models\Payment;
@@ -92,7 +95,7 @@ class SubscriptionService
             ]);
 
             if ($paidHalalas > 0) {
-                Payment::query()->create([
+                $initialPayment = Payment::query()->create([
                     'subscription_id' => $subscription->id,
                     'member_id' => $member->id,
                     'branch_id' => $subscription->branch_id,
@@ -103,6 +106,8 @@ class SubscriptionService
                     'paid_at' => now(),
                     'received_by' => $options['created_by'] ?? auth()->id(),
                 ]);
+
+                event(new PaymentRecorded($initialPayment));
             }
 
             if ($status === SubscriptionStatus::Active && $member->status !== MemberStatus::Blocked) {
@@ -170,54 +175,68 @@ class SubscriptionService
                 'ends_at' => $base->addDays($days),
             ]);
 
+            event(new SubscriptionExtended($locked, $days));
+
             return $this->syncStatus($locked->fresh('plan'));
         }, attempts: 3);
     }
 
     public function syncStatus(Subscription $subscription): Subscription
     {
-        if (in_array($subscription->status, [SubscriptionStatus::Cancelled, SubscriptionStatus::Frozen, SubscriptionStatus::PendingPayment], true)) {
-            return $subscription;
-        }
+        return DB::transaction(function () use ($subscription): Subscription {
+            $locked = Subscription::query()->with('plan')->whereKey($subscription->id)->lockForUpdate()->firstOrFail();
 
-        $now = now();
-
-        if ($subscription->status === SubscriptionStatus::Queued) {
-            if ($subscription->starts_at !== null && $subscription->starts_at->lte($now)) {
-                $subscription->update(['status' => SubscriptionStatus::Active]);
-                $this->resyncMemberStatus($subscription->member_id);
-            } else {
-                return $subscription;
+            if (in_array($locked->status, [SubscriptionStatus::Cancelled, SubscriptionStatus::Frozen, SubscriptionStatus::PendingPayment], true)) {
+                return $locked;
             }
-        }
 
-        $expiringDays = (int) config('volt-subscription.expiring_soon_days', 7);
-        $graceDays = (int) ($subscription->plan?->grace_days ?? config('volt-subscription.grace_period_days', 3));
+            $now = now();
 
-        if ($subscription->ends_at === null) {
-            return $subscription;
-        }
+            if ($locked->status === SubscriptionStatus::Queued) {
+                if ($locked->starts_at !== null && $locked->starts_at->lte($now)) {
+                    $previous = $locked->status;
+                    $locked->update(['status' => SubscriptionStatus::Active]);
+                    event(new SubscriptionStatusChanged($locked, $previous, SubscriptionStatus::Active));
+                    $this->resyncMemberStatus($locked->member_id);
+                } else {
+                    return $locked;
+                }
+            }
 
-        $newStatus = match (true) {
-            $subscription->ends_at->copy()->addDays($graceDays)->isPast() => SubscriptionStatus::Expired,
-            $subscription->ends_at->isPast() => SubscriptionStatus::Grace,
-            $subscription->ends_at->lte($now->copy()->addDays($expiringDays)) => SubscriptionStatus::ExpiringSoon,
-            default => SubscriptionStatus::Active,
-        };
+            $expiringDays = (int) config('volt-subscription.expiring_soon_days', 7);
+            $graceDays = (int) ($locked->plan?->grace_days ?? config('volt-subscription.grace_period_days', 3));
 
-        if ($subscription->status !== $newStatus) {
-            $subscription->update(['status' => $newStatus]);
-        }
+            if ($locked->ends_at === null) {
+                return $locked;
+            }
 
-        $this->resyncMemberStatus($subscription->member_id);
+            $newStatus = match (true) {
+                $locked->ends_at->copy()->addDays($graceDays)->isPast() => SubscriptionStatus::Expired,
+                $locked->ends_at->isPast() => SubscriptionStatus::Grace,
+                $locked->ends_at->lte($now->copy()->addDays($expiringDays)) => SubscriptionStatus::ExpiringSoon,
+                default => SubscriptionStatus::Active,
+            };
 
-        return $subscription->refresh();
+            if ($locked->status !== $newStatus) {
+                $previousStatus = $locked->status;
+                $locked->update(['status' => $newStatus]);
+                event(new SubscriptionStatusChanged($locked, $previousStatus, $newStatus));
+            }
+
+            $this->resyncMemberStatus($locked->member_id);
+
+            return $locked->refresh();
+        }, attempts: 3);
     }
 
-    private function resyncMemberStatus(int $memberId): void
+    public function resyncMemberStatus(int $memberId, bool $forceUnblock = false): void
     {
         $member = Member::query()->whereKey($memberId)->lockForUpdate()->first();
-        if ($member === null || in_array($member->status, [MemberStatus::Blocked, MemberStatus::Archived], true)) {
+        if ($member === null || $member->status === MemberStatus::Archived) {
+            return;
+        }
+
+        if (! $forceUnblock && $member->status === MemberStatus::Blocked) {
             return;
         }
 

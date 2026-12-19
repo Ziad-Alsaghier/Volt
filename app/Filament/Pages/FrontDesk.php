@@ -14,6 +14,7 @@ use App\Enums\PaymentMethod;
 use App\Models\Branch;
 use App\Models\CheckIn;
 use App\Models\Freeze;
+use App\Models\GuestInvitation;
 use App\Models\GymClass;
 use App\Models\Member;
 use App\Models\MemberAddon;
@@ -133,7 +134,7 @@ class FrontDesk extends Page
     {
         $user = auth()->user();
 
-        return $user !== null && ($user->hasAnyRole(['Super Admin', 'Owner', 'Branch Manager', 'Receptionist']) || $user->can('checkins.create'));
+        return $user !== null && ($user->isOwnerOrSuperAdmin() || $user->can('front_desk.view') || $user->can('checkins.create'));
     }
 
     public function mount(): void
@@ -212,6 +213,8 @@ class FrontDesk extends Page
             return;
         }
 
+        $this->authorize('create', GuestInvitation::class);
+
         $this->validate([
             'guestName' => ['required', 'string', 'min:2', 'max:150'],
             'guestPhone' => ['required', 'string', 'min:7', 'max:30'],
@@ -242,6 +245,8 @@ class FrontDesk extends Page
 
             return;
         }
+
+        $this->authorize('create', Freeze::class);
 
         $this->validate([
             'freezeStartsAt' => ['required', 'date'],
@@ -361,7 +366,8 @@ class FrontDesk extends Page
         $this->authorize('update', $member);
 
         if ($member->status === MemberStatus::Blocked) {
-            $member->update(['status' => MemberStatus::Active, 'blocked_reason' => null]);
+            $member->update(['blocked_reason' => null]);
+            app(SubscriptionService::class)->resyncMemberStatus($member->id, forceUnblock: true);
             Notification::make()->title(__('members.profile.notifications.unblocked'))->success()->send();
 
             return;
@@ -376,7 +382,7 @@ class FrontDesk extends Page
     public function overrideEntry(CheckInService $checkInService): void
     {
         $user = auth()->user();
-        if ($user === null || ! ($user->hasAnyRole(['Super Admin', 'Owner', 'Branch Manager']) || $user->can('checkins.override'))) {
+        if ($user === null || ! ($user->isOwnerOrSuperAdmin() || $user->can('checkins.override') || $user->can('front_desk.override'))) {
             Notification::make()->title(__('checkin.override_forbidden'))->danger()->send();
 
             return;
@@ -422,7 +428,7 @@ class FrontDesk extends Page
         $user = auth()->user();
         $query = CheckIn::query()->whereKey($checkInId);
 
-        if ($user !== null && ! $user->hasAnyRole(['Super Admin', 'Owner'])) {
+        if ($user !== null && ! $user->canViewAllBranches()) {
             $query->where('branch_id', $this->branchId);
         }
 
@@ -534,7 +540,18 @@ class FrontDesk extends Page
 
     public function openAddonHistory(int $memberAddonId): void
     {
-        $this->selectedHistoryAddonId = $memberAddonId;
+        $member = $this->scannedMember;
+        if ($member === null) {
+            return;
+        }
+
+        $addon = MemberAddon::query()
+            ->where('member_id', $member->id)
+            ->where('branch_id', $this->branchId)
+            ->findOrFail($memberAddonId);
+
+        $this->authorize('view', $addon);
+        $this->selectedHistoryAddonId = $addon->id;
         $this->activeTab = 'addons';
     }
 

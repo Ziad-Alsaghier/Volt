@@ -11,11 +11,13 @@ use App\Filament\Resources\Subscriptions\Pages\ViewSubscription;
 use App\Filament\Resources\Subscriptions\Schemas\SubscriptionForm;
 use App\Filament\Resources\Subscriptions\Tables\SubscriptionsTable;
 use App\Models\Subscription;
+use App\Support\VoltDataScope;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use UnitEnum;
 
 class SubscriptionResource extends Resource
@@ -49,6 +51,11 @@ class SubscriptionResource extends Resource
     public static function table(Table $table): Table
     {
         return SubscriptionsTable::configure($table);
+    }
+
+    public static function getEloquentQuery(): Builder
+    {
+        return VoltDataScope::apply(parent::getEloquentQuery(), 'subscriptions', ['sales_owner_id', 'created_by']);
     }
 
     public static function getPages(): array

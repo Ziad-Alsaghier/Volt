@@ -1382,3 +1382,41 @@ body {
     margin: 0.6rem 0;
 }
 
+/* =========================================================================
+   VOLT GYM — CLEAN PRINT / PDF REPORT LAYOUT
+   ========================================================================= */
+@media print {
+    aside.fi-sidebar,
+    .fi-topbar,
+    .volt-floating-dock,
+    .volt-no-print,
+    .fi-no {
+        display: none !important;
+    }
+
+    body,
+    .fi-main,
+    .volt-print-surface {
+        background: #ffffff !important;
+        color: #111827 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+
+    .volt-glass {
+        background: #ffffff !important;
+        color: #111827 !important;
+        border: 1px solid #e5e7eb !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+    }
+
+    .volt-reveal {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+}
+
+

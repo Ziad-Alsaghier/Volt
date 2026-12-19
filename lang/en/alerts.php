@@ -24,4 +24,10 @@ return [
     'addon_low_balance' => 'Low balance alert: :remaining session(s) left on :code',
     'addon_reversed' => 'Session deduction reversed on :code',
     'addon_cancelled' => 'Member add-on cancelled (:code)',
+    'subscription_status_changed' => 'Subscription status for :code changed from :from to :to',
+    'subscription_extended' => 'Subscription for :code extended by :days days',
+    'cash_register_closed' => 'Cash register shift closed',
+    'cash_variance' => 'Count variance: :amount',
+    'invoice_paid' => 'Invoice :no marked as paid',
+    'offer_approved' => 'Offer :no approved',
 ];

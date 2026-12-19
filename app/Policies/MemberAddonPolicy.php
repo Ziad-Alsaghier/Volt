@@ -15,21 +15,39 @@ class MemberAddonPolicy extends BaseVoltPolicy
         return 'member_addons';
     }
 
+    protected function ownerColumns(): array
+    {
+        return ['trainer_id', 'created_by'];
+    }
+
     public function deduct(User $user, Model $record): bool
     {
-        return ($user->hasAnyRole(['Super Admin', 'Owner', 'Branch Manager', 'Receptionist', 'Trainer']) || $user->can('member_addons.deduct'))
-            && $this->sameBranchOrGlobal($user, $record);
+        return ($user->isOwnerOrSuperAdmin() || $user->can('member_addons.deduct'))
+            && $this->sameBranchOrGlobal($user, $record)
+            && $this->sameOwnerOrElevated($user, $record);
     }
 
     public function reverse(User $user, Model $record): bool
     {
-        return ($user->hasAnyRole(['Super Admin', 'Owner', 'Branch Manager']) || $user->can('member_addons.reverse'))
+        return ($user->isOwnerOrSuperAdmin() || $user->can('member_addons.reverse'))
+            && $this->sameBranchOrGlobal($user, $record);
+    }
+
+    public function renew(User $user, Model $record): bool
+    {
+        return ($user->isOwnerOrSuperAdmin() || $user->can('member_addons.renew'))
+            && $this->sameBranchOrGlobal($user, $record);
+    }
+
+    public function cancel(User $user, Model $record): bool
+    {
+        return ($user->isOwnerOrSuperAdmin() || $user->can('member_addons.cancel'))
             && $this->sameBranchOrGlobal($user, $record);
     }
 
     /**
      * Receptionist may return a session deducted TODAY without a manager PIN.
-     * Any older deduction requires a manager/owner role (or manager PIN verification).
+     * Any older deduction requires explicit `member_addons.reverse` (or manager PIN verification).
      */
     public function reverseUsageWithoutPin(User $user, Model $record, MemberAddonUsage $usage): bool
     {
@@ -37,18 +55,15 @@ class MemberAddonPolicy extends BaseVoltPolicy
             return false;
         }
 
-        if ($user->hasAnyRole(['Super Admin', 'Owner', 'Branch Manager']) || $user->can('member_addons.reverse')) {
+        if ($user->isOwnerOrSuperAdmin() || $user->can('member_addons.reverse')) {
             return true;
         }
 
-        return ($user->hasRole('Receptionist') || $user->can('member_addons.deduct'))
+        return $user->can('member_addons.deduct')
             && $usage->used_at !== null
             && $usage->used_at->isToday();
     }
 
-    /**
-     * Whether the user is allowed to attempt a session return (either directly or via manager PIN).
-     */
     public function canInitiateReturn(User $user, Model $record): bool
     {
         return $this->reverse($user, $record) || $this->deduct($user, $record);

@@ -1,3 +1,5 @@
+import './volt-character-3d';
+
 /**
  * Volt Obsidian Kinetic — Interactive UI Controller
  * Handles Dark/Light/System theme switching, RTL/LTR preview toggle,

@@ -24,4 +24,10 @@ return [
     'addon_low_balance' => 'تنبيه رصيد منخفض: متبقي :remaining حصة في الإضافة :code',
     'addon_reversed' => 'تم التراجع عن خصم حصة وإعادة الرصيد (:code)',
     'addon_cancelled' => 'تم إلغاء إضافة العضو (:code)',
+    'subscription_status_changed' => 'تغيّرت حالة اشتراك :code من :from إلى :to',
+    'subscription_extended' => 'تم تمديد اشتراك :code بمقدار :days يوماً',
+    'cash_register_closed' => 'تم إغلاق وردية الصندوق',
+    'cash_variance' => 'فرق الجرد: :amount',
+    'invoice_paid' => 'تم سداد الفاتورة رقم :no',
+    'offer_approved' => 'تم اعتماد عرض السعر رقم :no',
 ];

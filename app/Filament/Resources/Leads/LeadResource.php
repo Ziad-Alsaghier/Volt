@@ -12,11 +12,13 @@ use App\Filament\Resources\Leads\Pages\ViewLead;
 use App\Filament\Resources\Leads\Schemas\LeadForm;
 use App\Filament\Resources\Leads\Tables\LeadsTable;
 use App\Models\Lead;
+use App\Support\VoltDataScope;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use UnitEnum;
 
 class LeadResource extends Resource
@@ -44,9 +46,20 @@ class LeadResource extends Resource
 
     public static function getNavigationBadge(): ?string
     {
-        $unassigned = Lead::query()->whereNull('owner_id')->count();
+        $user = auth()->user();
+        if ($user === null || (! $user->isOwnerOrSuperAdmin() && ! $user->can('leads.assign'))) {
+            return null;
+        }
+
+        $query = VoltDataScope::apply(Lead::query()->whereNull('owner_id'), 'leads', ['owner_id', 'created_by']);
+        $unassigned = $query->count();
 
         return $unassigned > 0 ? (string) $unassigned : null;
+    }
+
+    public static function getEloquentQuery(): Builder
+    {
+        return VoltDataScope::apply(parent::getEloquentQuery(), 'leads', ['owner_id', 'created_by']);
     }
 
     public static function form(Schema $schema): Schema

@@ -26,6 +26,12 @@ Route::get('/volt/locale/{locale}', function (Request $request, string $locale) 
 
 // Authenticated Executive Operations Dashboard (Obsidian Kinetic Blade Shell)
 Route::middleware(['auth'])->get('/volt/dashboard', function () {
+    $user = auth()->user();
+    abort_unless(
+        $user !== null && ($user->hasAnyRole(['Super Admin', 'Owner', 'Branch Manager']) || $user->can('reports.view')),
+        403,
+    );
+
     return view('volt.dashboard', [
         'hourlyVelocity' => [
             ['height' => 10, 'color' => '#2A2A2C'],

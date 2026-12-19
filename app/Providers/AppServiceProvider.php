@@ -123,11 +123,16 @@ class AppServiceProvider extends ServiceProvider
             Gate::policy($model, $policy);
         }
 
-        // Super Admin / Owner bypass via Spatie role (except AuditLog mutation which is always forbidden)
+        // Super Admin / Owner bypass via Spatie role (except AuditLog immutability & UserPolicy concealment/self-delete guards)
         Gate::before(function (User $user, string $ability, array $arguments = []): ?bool {
             $firstArg = $arguments[0] ?? null;
-            if (($firstArg === AuditLog::class || $firstArg instanceof AuditLog) && in_array($ability, ['create', 'update', 'delete'], true)) {
+            if (($firstArg === AuditLog::class || $firstArg instanceof AuditLog)
+                && in_array($ability, ['create', 'update', 'delete', 'forceDelete', 'restore', 'deleteAny', 'forceDeleteAny'], true)) {
                 return false;
+            }
+
+            if ($firstArg === User::class || $firstArg instanceof User || $firstArg === Role::class || $firstArg instanceof Role) {
+                return null;
             }
 
             if ($user->hasRole('Super Admin') || $user->hasRole('Owner')) {

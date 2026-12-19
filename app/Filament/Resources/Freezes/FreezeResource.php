@@ -10,11 +10,13 @@ use App\Filament\Resources\Freezes\Pages\ListFreezes;
 use App\Filament\Resources\Freezes\Schemas\FreezeForm;
 use App\Filament\Resources\Freezes\Tables\FreezesTable;
 use App\Models\Freeze;
+use App\Support\VoltDataScope;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use UnitEnum;
 
 class FreezeResource extends Resource
@@ -48,6 +50,11 @@ class FreezeResource extends Resource
     public static function table(Table $table): Table
     {
         return FreezesTable::configure($table);
+    }
+
+    public static function getEloquentQuery(): Builder
+    {
+        return VoltDataScope::apply(parent::getEloquentQuery(), 'freezes', ['approved_by']);
     }
 
     public static function getPages(): array

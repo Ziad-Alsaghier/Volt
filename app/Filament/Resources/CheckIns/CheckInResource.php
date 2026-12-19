@@ -7,10 +7,12 @@ namespace App\Filament\Resources\CheckIns;
 use App\Filament\Resources\CheckIns\Pages\ListCheckIns;
 use App\Filament\Resources\CheckIns\Tables\CheckInsTable;
 use App\Models\CheckIn;
+use App\Support\VoltDataScope;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use UnitEnum;
 
 class CheckInResource extends Resource
@@ -39,6 +41,11 @@ class CheckInResource extends Resource
     public static function canCreate(): bool
     {
         return false;
+    }
+
+    public static function getEloquentQuery(): Builder
+    {
+        return VoltDataScope::apply(parent::getEloquentQuery(), 'checkins');
     }
 
     public static function table(Table $table): Table

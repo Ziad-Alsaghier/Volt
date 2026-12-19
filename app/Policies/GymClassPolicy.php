@@ -10,4 +10,9 @@ class GymClassPolicy extends BaseVoltPolicy
     {
         return 'classes';
     }
+
+    protected function ownerColumns(): array
+    {
+        return ['trainer_id'];
+    }
 }

@@ -44,6 +44,7 @@ class PaymentsTable
                     ->button()
                     ->size('xs')
                     ->color('success')
+                    ->authorize(fn (Payment $record): bool => auth()->user()?->can('update', $record) === true)
                     ->requiresConfirmation()
                     ->visible(fn (Payment $record): bool => $record->status === PaymentStatus::Pending)
                     ->action(function (Payment $record, PaymentService $service): void {
@@ -64,6 +65,7 @@ class PaymentsTable
                         ->label(__('enums.payment_status.refunded'))
                         ->icon('heroicon-o-arrow-uturn-left')
                         ->color('danger')
+                        ->authorize(fn (Payment $record): bool => auth()->user()?->can('update', $record) === true)
                         ->requiresConfirmation()
                         ->visible(fn (Payment $record): bool => $record->status === PaymentStatus::Paid)
                         ->action(function (Payment $record, PaymentService $service): void {

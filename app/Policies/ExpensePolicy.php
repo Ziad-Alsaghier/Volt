@@ -10,4 +10,9 @@ class ExpensePolicy extends BaseVoltPolicy
     {
         return 'expenses';
     }
+
+    protected function ownerColumns(): array
+    {
+        return ['recorded_by'];
+    }
 }

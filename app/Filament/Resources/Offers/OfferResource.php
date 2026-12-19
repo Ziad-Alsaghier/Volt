@@ -6,6 +6,7 @@ namespace App\Filament\Resources\Offers;
 
 use App\Enums\NavGroup;
 use App\Enums\OfferStatus;
+use App\Events\OfferApproved;
 use App\Filament\Resources\Leads\LeadResource;
 use App\Filament\Resources\Offers\Pages\CreateOffer;
 use App\Filament\Resources\Offers\Pages\EditOffer;
@@ -14,6 +15,7 @@ use App\Models\Branch;
 use App\Models\Lead;
 use App\Models\Offer;
 use App\Models\Plan;
+use App\Support\VoltDataScope;
 use App\Support\VoltLexicalEditor;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -32,6 +34,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 use UnitEnum;
 
 class OfferResource extends Resource
@@ -116,10 +119,27 @@ class OfferResource extends Resource
                     ->button()
                     ->size('xs')
                     ->color('success')
+                    ->authorize(fn (Offer $record): bool => auth()->user()?->can('approve', $record) === true)
                     ->visible(fn (Offer $record): bool => $record->status === OfferStatus::PendingApproval)
                     ->action(function (Offer $record): void {
-                        $record->update(['status' => OfferStatus::Approved, 'approved_by' => auth()->id(), 'approved_at' => now()]);
-                        Notification::make()->title(__('crm.messages.offer_approved'))->success()->send();
+                        $approved = DB::transaction(function () use ($record): bool {
+                            $locked = Offer::query()->whereKey($record->id)->lockForUpdate()->firstOrFail();
+                            if ($locked->status !== OfferStatus::PendingApproval) {
+                                return false;
+                            }
+                            $locked->update([
+                                'status' => OfferStatus::Approved,
+                                'approved_by' => auth()->id(),
+                                'approved_at' => now(),
+                            ]);
+                            event(new OfferApproved($locked));
+
+                            return true;
+                        }, attempts: 3);
+
+                        if ($approved) {
+                            Notification::make()->title(__('crm.messages.offer_approved'))->success()->send();
+                        }
                     }),
                 ActionGroup::make([
                     Action::make('view_lead')
@@ -130,6 +150,11 @@ class OfferResource extends Resource
                     DeleteAction::make(),
                 ]),
             ]);
+    }
+
+    public static function getEloquentQuery(): Builder
+    {
+        return VoltDataScope::apply(parent::getEloquentQuery(), 'offers', ['created_by']);
     }
 
     public static function getPages(): array

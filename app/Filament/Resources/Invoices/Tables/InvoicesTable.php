@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\Invoices\Tables;
 
+use App\Events\InvoicePaid;
 use App\Models\Invoice;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -37,6 +38,7 @@ class InvoicesTable
                     ->button()
                     ->size('xs')
                     ->color('success')
+                    ->authorize(fn (Invoice $record): bool => auth()->user()?->can('update', $record) === true)
                     ->requiresConfirmation()
                     ->visible(fn (Invoice $record): bool => $record->paid_halalas < $record->total_halalas)
                     ->action(function (Invoice $record): void {
@@ -49,6 +51,8 @@ class InvoicesTable
                                 'paid_halalas' => $locked->total_halalas,
                                 'status' => 'paid',
                             ]);
+
+                            event(new InvoicePaid($locked));
                         }, attempts: 3);
                         Notification::make()->title(__('payments.messages.recorded'))->success()->send();
                     }),

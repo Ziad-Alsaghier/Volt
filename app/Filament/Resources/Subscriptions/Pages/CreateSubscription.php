@@ -124,7 +124,9 @@ class CreateSubscription extends CreateRecord
                 ]);
             }
 
-            $subscription->member()->update(['status' => MemberStatus::Active->value]);
+            $subscription->member()
+                ->whereNotIn('status', [MemberStatus::Blocked->value, MemberStatus::Archived->value])
+                ->update(['status' => MemberStatus::Active->value]);
 
             if ($this->bundledAddonIds !== []) {
                 $addonService = app(MemberAddonService::class);

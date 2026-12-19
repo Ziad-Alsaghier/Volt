@@ -10,11 +10,13 @@ use App\Filament\Resources\CashRegisters\Pages\ListCashRegisters;
 use App\Filament\Resources\CashRegisters\Schemas\CashRegisterForm;
 use App\Filament\Resources\CashRegisters\Tables\CashRegistersTable;
 use App\Models\CashRegister;
+use App\Support\VoltDataScope;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use UnitEnum;
 
 class CashRegisterResource extends Resource
@@ -48,6 +50,11 @@ class CashRegisterResource extends Resource
     public static function table(Table $table): Table
     {
         return CashRegistersTable::configure($table);
+    }
+
+    public static function getEloquentQuery(): Builder
+    {
+        return VoltDataScope::apply(parent::getEloquentQuery(), 'cash_registers', ['opened_by', 'closed_by']);
     }
 
     public static function getPages(): array

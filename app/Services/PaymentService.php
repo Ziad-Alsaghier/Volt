@@ -198,6 +198,7 @@ class PaymentService
     {
         $totalPaid = (int) Payment::query()
             ->where('subscription_id', $subscription->id)
+            ->whereNull('member_addon_id')
             ->where('status', PaymentStatus::Paid)
             ->sum('amount_halalas');
 
@@ -214,7 +215,9 @@ class PaymentService
                 : SubscriptionStatus::Active;
 
             if ($updates['status'] === SubscriptionStatus::Active) {
-                $subscription->member()->update(['status' => MemberStatus::Active]);
+                $subscription->member()
+                    ->whereNotIn('status', [MemberStatus::Blocked->value, MemberStatus::Archived->value])
+                    ->update(['status' => MemberStatus::Active]);
             }
         }
 

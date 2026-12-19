@@ -5,15 +5,21 @@ declare(strict_types=1);
 namespace App\Listeners;
 
 use App\Enums\CheckInStatus;
+use App\Events\CashRegisterClosed;
 use App\Events\CheckInCompleted;
 use App\Events\FreezeStateChanged;
 use App\Events\GuestInvitationRedeemed;
+use App\Events\InvoicePaid;
 use App\Events\LeadConverted;
 use App\Events\MemberAddonChanged;
+use App\Events\OfferApproved;
 use App\Events\PaymentRecorded;
 use App\Events\PaymentRefunded;
 use App\Events\SubscriptionCancelled;
 use App\Events\SubscriptionCreated;
+use App\Events\SubscriptionExpiringSoon;
+use App\Events\SubscriptionExtended;
+use App\Events\SubscriptionStatusChanged;
 use App\Jobs\ProcessDomainAlertJob;
 use App\Services\DashboardCacheInvalidator;
 use App\Services\OccupancyService;
@@ -28,7 +34,7 @@ class VoltDomainEventSubscriber
 
     public function handleSubscriptionCreated(SubscriptionCreated $event): void
     {
-        $sub = $event->subscription;
+        $sub = $event->subscription->loadMissing('member');
         $this->cacheInvalidator->forgetAll($sub->branch_id);
 
         ProcessDomainAlertJob::dispatch(
@@ -41,7 +47,7 @@ class VoltDomainEventSubscriber
 
     public function handleSubscriptionCancelled(SubscriptionCancelled $event): void
     {
-        $sub = $event->subscription;
+        $sub = $event->subscription->loadMissing('member');
         $this->cacheInvalidator->forgetAll($sub->branch_id);
 
         ProcessDomainAlertJob::dispatch(
@@ -190,10 +196,88 @@ class VoltDomainEventSubscriber
         );
     }
 
+    public function handleSubscriptionStatusChanged(SubscriptionStatusChanged $event): void
+    {
+        $sub = $event->subscription->loadMissing('member');
+        $this->cacheInvalidator->forgetAll($sub->branch_id);
+
+        ProcessDomainAlertJob::dispatch(
+            branchId: $sub->branch_id,
+            title: __('alerts.subscription_status_changed', [
+                'code' => $sub->member?->member_code ?? '#'.$sub->member_id,
+                'from' => $event->fromStatus->getLabel(),
+                'to' => $event->toStatus->getLabel(),
+            ]),
+            level: $event->toStatus->value === 'expired' ? 'warning' : 'info',
+        );
+    }
+
+    public function handleSubscriptionExtended(SubscriptionExtended $event): void
+    {
+        $sub = $event->subscription->loadMissing('member');
+        $this->cacheInvalidator->forgetAll($sub->branch_id);
+
+        ProcessDomainAlertJob::dispatch(
+            branchId: $sub->branch_id,
+            title: __('alerts.subscription_extended', [
+                'code' => $sub->member?->member_code ?? '#'.$sub->member_id,
+                'days' => $event->daysAdded,
+            ]),
+            level: 'success',
+        );
+    }
+
+    public function handleSubscriptionExpiringSoon(SubscriptionExpiringSoon $event): void
+    {
+        $this->cacheInvalidator->forgetAll($event->subscription->branch_id);
+    }
+
+    public function handleCashRegisterClosed(CashRegisterClosed $event): void
+    {
+        $reg = $event->cashRegister;
+        $this->cacheInvalidator->forgetAll($reg->branch_id);
+
+        ProcessDomainAlertJob::dispatch(
+            branchId: $reg->branch_id,
+            title: __('alerts.cash_register_closed'),
+            body: __('alerts.cash_variance', [
+                'amount' => number_format($event->varianceHalalas / 100, 2).' '.config('volt.currency_symbol', 'ج.م'),
+            ]),
+            level: $event->varianceHalalas === 0 ? 'success' : 'warning',
+            roles: ['Super Admin', 'Owner', 'Branch Manager', 'Accountant'],
+        );
+    }
+
+    public function handleInvoicePaid(InvoicePaid $event): void
+    {
+        $inv = $event->invoice;
+        $this->cacheInvalidator->forgetAll($inv->branch_id);
+
+        ProcessDomainAlertJob::dispatch(
+            branchId: $inv->branch_id,
+            title: __('alerts.invoice_paid', ['no' => $inv->invoice_no]),
+            level: 'success',
+            roles: ['Super Admin', 'Owner', 'Branch Manager', 'Accountant'],
+        );
+    }
+
+    public function handleOfferApproved(OfferApproved $event): void
+    {
+        $offer = $event->offer;
+        ProcessDomainAlertJob::dispatch(
+            branchId: $offer->branch_id,
+            title: __('alerts.offer_approved', ['no' => $offer->number]),
+            level: 'success',
+        );
+    }
+
     public function subscribe(Dispatcher $events): void
     {
         $events->listen(SubscriptionCreated::class, [self::class, 'handleSubscriptionCreated']);
         $events->listen(SubscriptionCancelled::class, [self::class, 'handleSubscriptionCancelled']);
+        $events->listen(SubscriptionStatusChanged::class, [self::class, 'handleSubscriptionStatusChanged']);
+        $events->listen(SubscriptionExtended::class, [self::class, 'handleSubscriptionExtended']);
+        $events->listen(SubscriptionExpiringSoon::class, [self::class, 'handleSubscriptionExpiringSoon']);
         $events->listen(PaymentRecorded::class, [self::class, 'handlePaymentRecorded']);
         $events->listen(PaymentRefunded::class, [self::class, 'handlePaymentRefunded']);
         $events->listen(FreezeStateChanged::class, [self::class, 'handleFreezeStateChanged']);
@@ -201,5 +285,8 @@ class VoltDomainEventSubscriber
         $events->listen(GuestInvitationRedeemed::class, [self::class, 'handleGuestInvitationRedeemed']);
         $events->listen(LeadConverted::class, [self::class, 'handleLeadConverted']);
         $events->listen(MemberAddonChanged::class, [self::class, 'handleMemberAddonChanged']);
+        $events->listen(CashRegisterClosed::class, [self::class, 'handleCashRegisterClosed']);
+        $events->listen(InvoicePaid::class, [self::class, 'handleInvoicePaid']);
+        $events->listen(OfferApproved::class, [self::class, 'handleOfferApproved']);
     }
 }

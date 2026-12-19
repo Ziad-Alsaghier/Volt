@@ -16,7 +16,7 @@ class GymClassForm
     {
         return $schema->components([
             Select::make('branch_id')->relationship('branch', 'code')->required(),
-            Select::make('trainer_id')->relationship('trainer', 'name')->searchable()->preload(),
+            Select::make('trainer_id')->relationship('trainer', 'name', fn ($query) => $query->excludeSupport())->searchable()->preload(),
             TextInput::make('name.ar')->label(__('members.fields.name_ar'))->required(),
             TextInput::make('name.en')->label(__('members.fields.name_en'))->required(),
             Select::make('day_of_week')

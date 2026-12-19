@@ -36,6 +36,13 @@ class CheckInService
         ?string $overrideReason = null,
     ): CheckInResult {
         $needle = trim($identifier);
+        if ($needle === '') {
+            return new CheckInResult(
+                status: CheckInStatus::Denied,
+                reasons: [DenialReason::NoSubscription],
+                message: __('checkin.member_not_found'),
+            );
+        }
         $nationalIdHash = hash_hmac('sha256', $needle, (string) config('app.key'));
 
         $memberId = Member::query()
@@ -138,8 +145,9 @@ class CheckInService
                     $reasons[] = DenialReason::OverdueInstallment;
                 }
 
-                // Non-blocking warnings
-                if ($subscription->status === SubscriptionStatus::ExpiringSoon || ($subscription->ends_at !== null && $subscription->daysRemaining() <= 7)) {
+                // Non-blocking warnings (only on active/expiring-soon subscriptions)
+                if (in_array($subscription->status, [SubscriptionStatus::Active, SubscriptionStatus::ExpiringSoon], true)
+                    && ($subscription->status === SubscriptionStatus::ExpiringSoon || ($subscription->ends_at !== null && $subscription->daysRemaining() <= 7))) {
                     $warnings[] = __('checkin.warnings.expiring_soon', ['days' => $subscription->daysRemaining()]);
                 }
 

@@ -10,6 +10,7 @@ use App\Enums\MemberStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Events\MemberAddonChanged;
+use App\Events\PaymentRecorded;
 use App\Models\Addon;
 use App\Models\Member;
 use App\Models\MemberAddon;
@@ -143,7 +144,7 @@ class MemberAddonService
             ]);
 
             if ($paidHalalas > 0) {
-                Payment::query()->create([
+                $initialPayment = Payment::query()->create([
                     'subscription_id' => $subscriptionId,
                     'member_addon_id' => $memberAddon->id,
                     'member_id' => $lockedMember->id,
@@ -155,6 +156,8 @@ class MemberAddonService
                     'paid_at' => now(),
                     'received_by' => $options['created_by'] ?? auth()->id(),
                 ]);
+
+                event(new PaymentRecorded($initialPayment));
             }
 
             $eventAction = ($options['is_renewal'] ?? false) ? 'renewed' : 'purchased';
@@ -422,7 +425,11 @@ class MemberAddonService
             ->where('subscription_id', $subscription->id)
             ->where('status', MemberAddonStatus::Active)
             ->lockForUpdate()
-            ->update(['status' => MemberAddonStatus::Frozen]);
+            ->get()
+            ->each(function (MemberAddon $addon): void {
+                $addon->update(['status' => MemberAddonStatus::Frozen]);
+                event(new MemberAddonChanged($addon, 'frozen', $addon->remainingSessions()));
+            });
     }
 
     public function unfreezeForSubscription(Subscription $subscription, int $daysFrozen): void

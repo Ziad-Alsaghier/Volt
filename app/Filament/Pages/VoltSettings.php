@@ -111,7 +111,7 @@ class VoltSettings extends Page
     {
         $user = auth()->user();
 
-        return $user !== null && ($user->hasAnyRole(['Super Admin', 'Owner', 'Branch Manager']) || $user->can('settings.update'));
+        return $user !== null && ($user->isOwnerOrSuperAdmin() || $user->can('settings.view') || $user->can('settings.update'));
     }
 
     public function setTab(string $tab): void
@@ -180,7 +180,8 @@ class VoltSettings extends Page
 
     public function save(SettingsService $settings): void
     {
-        abort_unless(static::canAccess(), 403);
+        $user = auth()->user();
+        abort_unless($user !== null && ($user->isOwnerOrSuperAdmin() || $user->can('settings.update')), 403);
 
         $this->validate([
             'brandName' => ['required', 'string', 'max:80'],

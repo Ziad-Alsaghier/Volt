@@ -6,6 +6,7 @@ namespace App\Filament\Resources\CashRegisters\Tables;
 
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
+use App\Events\CashRegisterClosed;
 use App\Models\CashRegister;
 use App\Models\Payment;
 use Filament\Actions\Action;
@@ -43,6 +44,7 @@ class CashRegistersTable
                     ->button()
                     ->size('xs')
                     ->color('primary')
+                    ->authorize(fn (CashRegister $record): bool => auth()->user()?->can('update', $record) === true)
                     ->visible(fn (CashRegister $record): bool => $record->status === 'open')
                     ->schema([
                         TextInput::make('counted_cash_halalas')
@@ -69,14 +71,17 @@ class CashRegistersTable
                             $expected = $locked->opening_cash_halalas + $cashSales;
                             $counted = max(0, (int) $data['counted_cash_halalas']);
 
+                            $variance = $counted - $expected;
                             $locked->update([
                                 'closed_by' => auth()->id(),
                                 'closed_at' => now(),
                                 'expected_cash_halalas' => $expected,
                                 'counted_cash_halalas' => $counted,
-                                'variance_halalas' => $counted - $expected,
+                                'variance_halalas' => $variance,
                                 'status' => 'closed',
                             ]);
+
+                            event(new CashRegisterClosed($locked, $variance));
 
                             return true;
                         }, attempts: 3);

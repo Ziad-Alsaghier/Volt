@@ -7,6 +7,8 @@ namespace App\Jobs;
 use App\Services\VoltNotifier;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class ProcessDomainAlertJob implements ShouldQueue
 {
@@ -17,6 +19,8 @@ class ProcessDomainAlertJob implements ShouldQueue
     /** @var list<int> */
     public array $backoff = [5, 15, 30];
 
+    public int $timeout = 30;
+
     /**
      * @param  list<string>  $roles
      */
@@ -26,7 +30,10 @@ class ProcessDomainAlertJob implements ShouldQueue
         public readonly ?string $body = null,
         public readonly string $level = 'info',
         public readonly array $roles = ['Super Admin', 'Owner', 'Branch Manager'],
-    ) {}
+    ) {
+        $this->onQueue('notifications');
+        $this->afterCommit();
+    }
 
     public function handle(VoltNotifier $notifier): void
     {
@@ -37,5 +44,15 @@ class ProcessDomainAlertJob implements ShouldQueue
             level: $this->level,
             roles: $this->roles,
         );
+    }
+
+    public function failed(Throwable $exception): void
+    {
+        Log::error('ProcessDomainAlertJob failed', [
+            'branch_id' => $this->branchId,
+            'title' => $this->title,
+            'level' => $this->level,
+            'error' => $exception->getMessage(),
+        ]);
     }
 }

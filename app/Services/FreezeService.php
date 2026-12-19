@@ -6,7 +6,6 @@ namespace App\Services;
 
 use App\DTOs\FreezeImpact;
 use App\Enums\FreezeStatus;
-use App\Enums\MemberStatus;
 use App\Enums\SubscriptionStatus;
 use App\Events\FreezeStateChanged;
 use App\Models\Freeze;
@@ -291,7 +290,7 @@ class FreezeService
     private function activateLocked(Freeze $freeze, Subscription $subscription): void
     {
         $subscription->update(['status' => SubscriptionStatus::Frozen]);
-        $subscription->member()->update(['status' => MemberStatus::Frozen]);
+        $this->subscriptionService->resyncMemberStatus($subscription->member_id);
         $this->memberAddonService->freezeForSubscription($subscription);
     }
 }

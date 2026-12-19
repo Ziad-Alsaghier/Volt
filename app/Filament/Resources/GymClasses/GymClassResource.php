@@ -10,11 +10,13 @@ use App\Filament\Resources\GymClasses\Pages\ListGymClasses;
 use App\Filament\Resources\GymClasses\Schemas\GymClassForm;
 use App\Filament\Resources\GymClasses\Tables\GymClassesTable;
 use App\Models\GymClass;
+use App\Support\VoltDataScope;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use UnitEnum;
 
 class GymClassResource extends Resource
@@ -48,6 +50,11 @@ class GymClassResource extends Resource
     public static function table(Table $table): Table
     {
         return GymClassesTable::configure($table);
+    }
+
+    public static function getEloquentQuery(): Builder
+    {
+        return VoltDataScope::apply(parent::getEloquentQuery(), 'classes', ['trainer_id']);
     }
 
     public static function getPages(): array

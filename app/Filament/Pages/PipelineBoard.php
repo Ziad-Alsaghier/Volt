@@ -80,8 +80,17 @@ class PipelineBoard extends Page
         return __('crm.pages.pipeline_board');
     }
 
+    public static function canAccess(): bool
+    {
+        $user = auth()->user();
+
+        return $user !== null && ($user->isOwnerOrSuperAdmin() || $user->can('pipeline_board.view'));
+    }
+
     public function mount(): void
     {
+        abort_unless(static::canAccess(), 403);
+
         $default = Pipeline::query()->where('is_active', true)->orderByDesc('is_default')->first();
         $this->pipelineId = $default?->id;
     }

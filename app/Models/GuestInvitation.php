@@ -53,7 +53,7 @@ class GuestInvitation extends Model
             }
 
             if (blank($invitation->code)) {
-                $invitation->code = 'INV-'.strtoupper(Str::random(6));
+                $invitation->code = 'GST-'.strtoupper(Str::random(6));
             }
         });
     }

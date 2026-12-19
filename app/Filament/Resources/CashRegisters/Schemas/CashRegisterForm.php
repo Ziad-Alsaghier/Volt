@@ -16,7 +16,12 @@ class CashRegisterForm
     {
         return $schema->components([
             Select::make('branch_id')->relationship('branch', 'code')->required(),
-            Select::make('opened_by')->relationship('opener', 'name')->default(fn () => auth()->id())->required(),
+            Select::make('opened_by')
+                ->relationship('opener', 'name', fn ($query) => $query->excludeSupport())
+                ->default(fn () => auth()->id())
+                ->disabled()
+                ->dehydrated()
+                ->required(),
             DateTimePicker::make('opened_at')->default(now())->required(),
             TextInput::make('opening_cash_halalas')->numeric()->default(0)->required()->helperText('100 = 1.00 SAR'),
             TextInput::make('expected_cash_halalas')->numeric()->default(0),

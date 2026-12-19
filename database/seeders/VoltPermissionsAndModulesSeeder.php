@@ -17,89 +17,31 @@ use App\Models\Invoice;
 use App\Models\Member;
 use App\Models\NotificationTemplate;
 use App\Models\User;
+use App\Support\VoltPermissionRegistry;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 
 class VoltPermissionsAndModulesSeeder extends Seeder
 {
     public function run(): void
     {
-        // 1. Granular RBAC Permissions Matrix
-        $modules = [
-            'members', 'member_addons', 'member_notes', 'subscriptions', 'freezes', 'invitations', 'payments', 'checkins',
-            'plans', 'branches', 'expenses', 'cash_registers', 'classes', 'roles',
-        ];
-        $actions = ['view', 'create', 'update', 'delete'];
+        // 1. Canonical Granular RBAC Permissions Matrix (Single Source of Truth)
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
 
-        $allPermissions = [
-            'checkins.override', 'settings.update', 'reports.view', 'audit_logs.view',
-            'member_addons.deduct', 'member_addons.reverse',
-        ];
-        foreach ($modules as $module) {
-            foreach ($actions as $action) {
-                $allPermissions[] = "{$module}.{$action}";
-            }
-        }
-
+        $allPermissions = VoltPermissionRegistry::allPermissionNames();
         foreach ($allPermissions as $perm) {
             Permission::firstOrCreate(['name' => $perm, 'guard_name' => 'web']);
         }
 
-        // Assign least-privilege permissions per role
-        $roleMatrix = [
-            'Super Admin' => $allPermissions,
-            'Owner' => $allPermissions,
-            'Branch Manager' => [
-                'members.view', 'members.create', 'members.update',
-                'member_addons.view', 'member_addons.create', 'member_addons.update', 'member_addons.delete', 'member_addons.deduct', 'member_addons.reverse',
-                'member_notes.view', 'member_notes.create', 'member_notes.update', 'member_notes.delete',
-                'subscriptions.view', 'subscriptions.create', 'subscriptions.update',
-                'freezes.view', 'freezes.create', 'freezes.update',
-                'invitations.view', 'invitations.create', 'invitations.update',
-                'payments.view', 'payments.create',
-                'checkins.view', 'checkins.create', 'checkins.update', 'checkins.override',
-                'plans.view', 'expenses.view', 'expenses.create',
-                'cash_registers.view', 'cash_registers.create', 'cash_registers.update',
-                'classes.view', 'classes.create', 'classes.update',
-                'reports.view', 'settings.update', 'audit_logs.view',
-            ],
-            'Receptionist' => [
-                'members.view', 'members.create', 'members.update',
-                'member_addons.view', 'member_addons.create', 'member_addons.deduct',
-                'member_notes.view', 'member_notes.create',
-                'subscriptions.view', 'subscriptions.create',
-                'freezes.view', 'freezes.create',
-                'invitations.view', 'invitations.create', 'invitations.update',
-                'payments.view', 'payments.create',
-                'checkins.view', 'checkins.create', 'checkins.update',
-                'plans.view', 'classes.view',
-                'cash_registers.view', 'cash_registers.create',
-            ],
-            'Accountant' => [
-                'members.view', 'member_addons.view', 'subscriptions.view',
-                'payments.view', 'payments.create', 'payments.update',
-                'expenses.view', 'expenses.create', 'expenses.update', 'expenses.delete',
-                'cash_registers.view', 'cash_registers.update',
-                'reports.view',
-            ],
-            'Trainer' => [
-                'members.view', 'member_addons.view', 'member_addons.deduct',
-                'member_notes.view', 'member_notes.create', 'member_notes.update',
-                'classes.view', 'classes.create', 'classes.update',
-            ],
-            'Sales' => [
-                'members.view', 'members.create', 'members.update',
-                'member_addons.view', 'member_addons.create',
-                'subscriptions.view', 'subscriptions.create',
-                'plans.view',
-            ],
-        ];
-
-        foreach ($roleMatrix as $roleName => $perms) {
-            $role = Role::firstOrCreate(['name' => $roleName, 'guard_name' => 'web']);
+        foreach (VoltPermissionRegistry::roleMatrices() as $roleName => $perms) {
+            $role = Role::query()->where('name', $roleName)->where('guard_name', 'web')->first()
+                ?? Role::query()->create(['name' => $roleName, 'guard_name' => 'web']);
             $role->syncPermissions($perms);
         }
+
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
 
         $riyadh = Branch::query()->where('code', 'RYD-01')->first();
         $manager = User::query()->where('email', 'manager@voltgym.test')->first();

@@ -31,19 +31,31 @@ class VoltDashboard extends BaseDashboard
         }
     }
 
+    public static function canAccess(): bool
+    {
+        $user = auth()->user();
+
+        return $user !== null && ($user->isOwnerOrSuperAdmin() || $user->can('dashboard.view') || $user->roles()->exists());
+    }
+
     /**
      * @return array<string, mixed>
      */
     protected function getViewData(): array
     {
         $user = auth()->user();
+        $canViewAllBranches = $user !== null && ($user->canViewAllBranches() || $user->can('dashboard.view_all_branches'));
         $effectiveBranchId = $this->branchId !== '' ? (int) $this->branchId : null;
 
-        // Non-executive staff stay scoped to their assigned branch
-        if ($user && ! $user->hasAnyRole(['Super Admin', 'Owner']) && $user->branch_id) {
-            $effectiveBranchId = (int) $user->branch_id;
+        // Non-executive staff stay scoped to their assigned branch (fail-closed if branchless)
+        if ($user !== null && ! $canViewAllBranches) {
+            $effectiveBranchId = $user->branch_id !== null ? (int) $user->branch_id : -1;
         }
 
-        return app(DashboardAnalyticsService::class)->build($this->period, $effectiveBranchId);
+        $data = app(DashboardAnalyticsService::class)->build($this->period, $effectiveBranchId);
+        $data['canViewFinancials'] = $user !== null && ($user->isOwnerOrSuperAdmin() || $user->can('dashboard.view_financials'));
+        $data['canSelectAllBranches'] = $canViewAllBranches;
+
+        return $data;
     }
 }

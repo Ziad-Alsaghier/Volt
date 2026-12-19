@@ -8,6 +8,7 @@ use App\Enums\CheckInMethod;
 use App\Enums\MemberStatus;
 use App\Models\Member;
 use App\Services\CheckInService;
+use App\Services\SubscriptionService;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
@@ -88,14 +89,20 @@ class MembersTable
                         ->label(fn (Member $record): string => $record->status === MemberStatus::Blocked ? __('members.profile.actions.unblock') : __('members.profile.actions.block'))
                         ->icon(fn (Member $record): string => $record->status === MemberStatus::Blocked ? 'heroicon-o-lock-open' : 'heroicon-o-lock-closed')
                         ->color(fn (Member $record): string => $record->status === MemberStatus::Blocked ? 'success' : 'danger')
+                        ->authorize(fn (Member $record): bool => auth()->user()?->can('update', $record) === true)
                         ->requiresConfirmation()
-                        ->action(function (Member $record): void {
-                            $isBlocked = $record->status === MemberStatus::Blocked;
-                            $record->update([
-                                'status' => $isBlocked ? MemberStatus::Active : MemberStatus::Blocked,
-                                'blocked_reason' => $isBlocked ? null : 'Blocked from members table',
-                            ]);
-                            Notification::make()->title($isBlocked ? __('members.profile.messages.unblocked') : __('members.profile.messages.blocked'))->success()->send();
+                        ->action(function (Member $record, SubscriptionService $subService): void {
+                            if ($record->status === MemberStatus::Blocked) {
+                                $record->update(['blocked_reason' => null]);
+                                $subService->resyncMemberStatus($record->id, forceUnblock: true);
+                                Notification::make()->title(__('members.profile.notifications.unblocked'))->success()->send();
+                            } else {
+                                $record->update([
+                                    'status' => MemberStatus::Blocked,
+                                    'blocked_reason' => 'Blocked from members table',
+                                ]);
+                                Notification::make()->title(__('members.profile.notifications.blocked'))->warning()->send();
+                            }
                         }),
                     DeleteAction::make(),
                 ]),

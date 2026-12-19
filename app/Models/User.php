@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\Gender;
 use App\Traits\Auditable;
 use App\Traits\HasBranchScope;
 use App\Traits\HasMediaCollections;
@@ -35,6 +36,7 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
         'name',
         'email',
         'phone',
+        'gender',
         'password',
         'manager_pin_hash',
         'preferred_locale',
@@ -57,6 +59,7 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_active' => 'boolean',
+            'gender' => Gender::class,
             'app_authentication_secret' => 'encrypted',
             'app_authentication_recovery_codes' => 'encrypted:array',
         ];
@@ -72,6 +75,55 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
         $supportEmail = config('zetech.support_admin.email');
 
         return filled($supportEmail) && strcasecmp($this->email, (string) $supportEmail) === 0;
+    }
+
+    public function isSuperAdmin(): bool
+    {
+        return $this->hasRole('Super Admin');
+    }
+
+    public function isOwner(): bool
+    {
+        return $this->hasRole('Owner');
+    }
+
+    public function isOwnerOrSuperAdmin(): bool
+    {
+        return $this->hasAnyRole(['Super Admin', 'Owner']);
+    }
+
+    /**
+     * Master cross-branch check: respects both executive roles and explicit `branches.view_all` permission.
+     */
+    public function canViewAllBranches(): bool
+    {
+        return $this->isOwnerOrSuperAdmin() || $this->can('branches.view_all');
+    }
+
+    /**
+     * Resolve effective visibility scope for a module: 'all' | 'branch' | 'own' | 'none'.
+     * Fail-closed: if user has no explicit scope permission, defaults to 'none' (or 'branch' only when explicitly granted).
+     */
+    public function resolveModuleScope(string $module): string
+    {
+        if ($this->isOwnerOrSuperAdmin() || $this->can("{$module}.view_all")) {
+            return 'all';
+        }
+
+        if ($this->can("{$module}.view_branch")) {
+            return 'branch';
+        }
+
+        if ($this->can("{$module}.view_own")) {
+            return 'own';
+        }
+
+        // Backwards compatibility for legacy roles that only have `.view`
+        if ($this->can("{$module}.view")) {
+            return $this->canViewAllBranches() ? 'all' : 'branch';
+        }
+
+        return 'none';
     }
 
     public function scopeExcludeSupport(Builder $query): Builder

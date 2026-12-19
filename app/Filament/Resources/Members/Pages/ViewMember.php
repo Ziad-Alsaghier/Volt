@@ -259,7 +259,8 @@ class ViewMember extends ViewRecord
                     /** @var Member $member */
                     $member = $this->getRecord();
                     if ($member->status === MemberStatus::Blocked) {
-                        $member->update(['status' => MemberStatus::Active, 'blocked_reason' => null]);
+                        $member->update(['blocked_reason' => null]);
+                        app(SubscriptionService::class)->resyncMemberStatus($member->id, forceUnblock: true);
                         Notification::make()->title(__('members.profile.notifications.unblocked'))->success()->send();
                     } else {
                         $member->update(['status' => MemberStatus::Blocked, 'blocked_reason' => $data['blocked_reason']]);

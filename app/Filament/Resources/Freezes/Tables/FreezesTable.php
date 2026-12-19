@@ -44,16 +44,22 @@ class FreezesTable
                     ->label(__('freeze.actions.approve'))
                     ->icon('heroicon-o-check-circle')
                     ->color('success')
+                    ->authorize(fn (Freeze $record): bool => auth()->user()?->can('update', $record) === true)
                     ->requiresConfirmation()
                     ->visible(fn (Freeze $record): bool => $record->status === FreezeStatus::Pending)
                     ->action(function (Freeze $record, FreezeService $service): void {
-                        $service->approve($record);
-                        Notification::make()->title(__('freeze.notifications.approved'))->success()->send();
+                        try {
+                            $service->approve($record);
+                            Notification::make()->title(__('freeze.notifications.approved'))->success()->send();
+                        } catch (\InvalidArgumentException $e) {
+                            Notification::make()->title($e->getMessage())->danger()->send();
+                        }
                     }),
                 Action::make('reject')
                     ->label(__('freeze.actions.reject'))
                     ->icon('heroicon-o-x-circle')
                     ->color('danger')
+                    ->authorize(fn (Freeze $record): bool => auth()->user()?->can('update', $record) === true)
                     ->requiresConfirmation()
                     ->visible(fn (Freeze $record): bool => $record->status === FreezeStatus::Pending)
                     ->action(function (Freeze $record, FreezeService $service): void {
@@ -64,6 +70,7 @@ class FreezesTable
                     ->label(__('freeze.actions.unfreeze'))
                     ->icon('heroicon-o-bolt')
                     ->color('info')
+                    ->authorize(fn (Freeze $record): bool => auth()->user()?->can('update', $record) === true)
                     ->requiresConfirmation()
                     ->visible(fn (Freeze $record): bool => $record->status === FreezeStatus::Active)
                     ->action(function (Freeze $record, FreezeService $service): void {

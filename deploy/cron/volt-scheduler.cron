@@ -1,0 +1,3 @@
+# VOLT GYM — Laravel Scheduler Cron Entry
+# Install via: crontab -e -u www-data
+* * * * * cd /home/user/vhosts/volt && php artisan schedule:run >> /dev/null 2>&1

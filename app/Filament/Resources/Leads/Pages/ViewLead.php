@@ -7,6 +7,7 @@ namespace App\Filament\Resources\Leads\Pages;
 use App\Enums\LeadActivityType;
 use App\Enums\OfferStatus;
 use App\Enums\PaymentMethod;
+use App\Events\OfferApproved;
 use App\Filament\Resources\Leads\LeadResource;
 use App\Filament\Resources\Members\MemberResource;
 use App\Models\Lead;
@@ -27,6 +28,7 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
+use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
 class ViewLead extends ViewRecord
@@ -53,22 +55,30 @@ class ViewLead extends ViewRecord
     {
         $user = auth()->user();
         abort_unless(
-            $user !== null && ($user->hasAnyRole(['Super Admin', 'Owner', 'Branch Manager', 'Sales Manager']) || $user->can('offers.approve')),
+            $user !== null && ($user->isOwnerOrSuperAdmin() || $user->can('offers.approve')),
             403,
         );
 
-        $offer = Offer::query()->where('lead_id', $this->getLead()->id)->findOrFail($offerId);
-        if (! in_array($offer->status, [OfferStatus::PendingApproval, OfferStatus::Draft], true)) {
+        $offer = DB::transaction(function () use ($offerId, $user): ?Offer {
+            $locked = Offer::query()->where('lead_id', $this->getLead()->id)->whereKey($offerId)->lockForUpdate()->firstOrFail();
+            if (! in_array($locked->status, [OfferStatus::PendingApproval, OfferStatus::Draft], true)) {
+                return null;
+            }
+            $locked->update([
+                'status' => OfferStatus::Approved,
+                'approved_by' => $user->id,
+                'approved_at' => now(),
+            ]);
+            event(new OfferApproved($locked));
+
+            return $locked;
+        }, attempts: 3);
+
+        if ($offer === null) {
             Notification::make()->title(__('crm.errors.offer_not_approvable'))->warning()->send();
 
             return;
         }
-
-        $offer->update([
-            'status' => OfferStatus::Approved,
-            'approved_by' => $user->id,
-            'approved_at' => now(),
-        ]);
         $this->record->refresh();
         Notification::make()->title(__('crm.messages.offer_approved'))->success()->send();
     }
@@ -77,7 +87,7 @@ class ViewLead extends ViewRecord
     {
         $user = auth()->user();
         abort_unless(
-            $user !== null && ($user->hasAnyRole(['Super Admin', 'Owner', 'Branch Manager', 'Sales Manager', 'Sales Rep']) || $user->can('leads.update')),
+            $user !== null && ($user->isOwnerOrSuperAdmin() || $user->can('leads.update')),
             403,
         );
 
@@ -215,7 +225,7 @@ class ViewLead extends ViewRecord
                     $pct = max(0.0, min(50.0, (float) ($data['discount_percent'] ?? 0)));
                     $discountHalalas = (int) round($plan->price_halalas * ($pct / 100));
                     $totalHalalas = max(0, $plan->price_halalas - $discountHalalas);
-                    $needsApproval = $pct > 5 && ! auth()->user()?->hasAnyRole(['Super Admin', 'Owner', 'Sales Manager']);
+                    $needsApproval = $pct > 5 && ! (auth()->user()?->isOwnerOrSuperAdmin() || auth()->user()?->can('offers.approve'));
 
                     Offer::query()->create([
                         'lead_id' => $lead->id,
@@ -254,7 +264,7 @@ class ViewLead extends ViewRecord
                     TextInput::make('reason')->label(__('crm.fields.reason'))->maxLength(255),
                 ])
                 ->action(function (array $data, LeadService $service): void {
-                    $service->reassignOwner($this->getLead(), User::query()->find((int) $data['owner_id']), auth()->user(), $data['reason'] ?? null);
+                    $service->reassignOwner($this->getLead(), User::query()->excludeSupport()->find((int) $data['owner_id']), auth()->user(), $data['reason'] ?? null);
                     $this->record->refresh();
                     Notification::make()->title(__('crm.messages.reassigned'))->success()->send();
                 }),

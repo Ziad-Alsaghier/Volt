@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\Users\Schemas;
 
+use App\Enums\Gender;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -17,13 +18,24 @@ class UserForm
             TextInput::make('name')->required()->maxLength(150),
             TextInput::make('email')->email()->required()->unique(ignoreRecord: true),
             TextInput::make('phone')->tel()->maxLength(30),
+            Select::make('gender')
+                ->label(__('character3d.stats.gender'))
+                ->options(Gender::class)
+                ->default(Gender::Male)
+                ->required(),
             Select::make('branch_id')->relationship('branch', 'code')->searchable()->preload(),
             Select::make('roles')
-                ->relationship('roles', 'name')
+                ->relationship(
+                    name: 'roles',
+                    titleAttribute: 'name',
+                    modifyQueryUsing: fn ($query) => auth()->user()?->isSuperAdmin()
+                        ? $query
+                        : $query->where('name', '!=', 'Super Admin'),
+                )
                 ->multiple()
                 ->preload()
-                ->disabled(fn (): bool => ! auth()->user()?->hasAnyRole(['Super Admin', 'Owner']))
-                ->dehydrated(fn (): bool => (bool) auth()->user()?->hasAnyRole(['Super Admin', 'Owner'])),
+                ->disabled(fn (): bool => ! (auth()->user()?->isOwnerOrSuperAdmin() || auth()->user()?->can('users.assign_roles')))
+                ->dehydrated(fn (): bool => (bool) (auth()->user()?->isOwnerOrSuperAdmin() || auth()->user()?->can('users.assign_roles'))),
             TextInput::make('password')
                 ->password()
                 ->revealable()

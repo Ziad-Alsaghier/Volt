@@ -13,6 +13,7 @@ use App\Filament\Resources\Members\RelationManagers\MemberAddonsRelationManager;
 use App\Models\MemberAddon;
 use App\Services\MemberAddonService;
 use App\Services\PaymentService;
+use App\Support\VoltDataScope;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -49,6 +50,11 @@ class MemberAddonResource extends Resource
     public static function getPluralModelLabel(): string
     {
         return __('addons.member_addon_plural');
+    }
+
+    public static function getEloquentQuery(): Builder
+    {
+        return VoltDataScope::apply(parent::getEloquentQuery(), 'member_addons', ['trainer_id', 'created_by']);
     }
 
     public static function table(Table $table): Table
