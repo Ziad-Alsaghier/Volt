@@ -54,8 +54,12 @@ abstract class BaseVoltPolicy
 
         $recordBranchId = $record->getAttribute('branch_id');
 
-        if ($recordBranchId === null || $user->branch_id === null) {
+        if ($recordBranchId === null) {
             return true;
+        }
+
+        if ($user->branch_id === null) {
+            return false;
         }
 
         return (int) $user->branch_id === (int) $recordBranchId;

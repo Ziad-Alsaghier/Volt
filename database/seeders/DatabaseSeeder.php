@@ -13,6 +13,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             VoltDemoSeeder::class,
             VoltPermissionsAndModulesSeeder::class,
+            VoltCrmDemoSeeder::class,
         ]);
     }
 }

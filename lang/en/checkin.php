@@ -43,6 +43,7 @@ return [
     ],
     'tabs' => [
         'overview' => 'Overview & History',
+        'addons' => 'Add-ons & History',
         'invitation' => 'Guest Invite',
         'freeze' => 'Freeze & Preview',
         'renew_pay' => 'Renew & Pay',

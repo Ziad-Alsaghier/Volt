@@ -40,4 +40,10 @@ return [
         'extended' => 'Subscription extended by :days days.',
         'cancelled' => 'Subscription cancelled and recorded in audit log.',
     ],
+    'errors' => [
+        'invalid_discount' => 'Discount must be between zero and the plan gross total.',
+        'cancel_reason_required' => 'Cancellation reason is required.',
+        'invalid_extend_days' => 'Extension days must be between 1 and 365.',
+        'cannot_extend_cancelled' => 'A cancelled subscription cannot be extended.',
+    ],
 ];

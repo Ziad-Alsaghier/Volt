@@ -4,10 +4,20 @@ declare(strict_types=1);
 
 return [
     'groups' => [
+        'overview' => 'Overview',
         'front_desk' => 'Front Desk',
+        'sales_crm' => 'Sales & CRM',
+        'tasks' => 'Tasks',
+        'sales_management' => 'Sales Management',
+        'commissions' => 'Commissions',
+        'membership' => 'Membership',
         'members' => 'Members & Subscriptions',
+        'catalog' => 'Catalog & Offers',
         'plans' => 'Plans & Features',
         'finance' => 'Finance & Payments',
+        'retention' => 'Retention & Engagement',
+        'insights' => 'Insights & Reports',
+        'administration' => 'Administration',
         'governance' => 'Governance & Settings',
     ],
     'resources' => [

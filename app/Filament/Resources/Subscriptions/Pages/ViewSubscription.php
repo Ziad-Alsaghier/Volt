@@ -24,7 +24,6 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
-use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
 class ViewSubscription extends ViewRecord
@@ -50,6 +49,7 @@ class ViewSubscription extends ViewRecord
                     TextInput::make('amount_egp')
                         ->label(__('subscriptions.fields.paid_egp'))
                         ->numeric()
+                        ->minValue(0.01)
                         ->step('0.01')
                         ->default(fn (): float => round($this->getSubscription()->balance_halalas / 100, 2))
                         ->required(),
@@ -63,16 +63,20 @@ class ViewSubscription extends ViewRecord
                         ->maxLength(120),
                 ])
                 ->action(function (array $data): void {
-                    $sub = $this->getSubscription();
-                    app(PaymentService::class)->record(
-                        subscription: $sub,
-                        amountHalalas: (int) round(((float) $data['amount_egp']) * 100),
-                        method: PaymentMethod::from((string) $data['method']),
-                        reference: $data['reference'] ?? null,
-                        receivedBy: auth()->user(),
-                    );
-                    $this->record->refresh();
-                    Notification::make()->title(__('payments.messages.recorded'))->success()->send();
+                    try {
+                        $sub = $this->getSubscription();
+                        app(PaymentService::class)->record(
+                            subscription: $sub,
+                            amountHalalas: (int) round(((float) $data['amount_egp']) * 100),
+                            method: PaymentMethod::from((string) $data['method']),
+                            reference: $data['reference'] ?? null,
+                            receivedBy: auth()->user(),
+                        );
+                        $this->record->refresh();
+                        Notification::make()->title(__('payments.messages.recorded'))->success()->send();
+                    } catch (InvalidArgumentException $e) {
+                        Notification::make()->title($e->getMessage())->danger()->send();
+                    }
                 }),
 
             Action::make('issueInvitation')
@@ -90,7 +94,6 @@ class ViewSubscription extends ViewRecord
                             subscription: $this->getSubscription(),
                             guestName: (string) $data['guest_name'],
                             guestPhone: (string) $data['guest_phone'],
-                            redeemedBy: auth()->user(),
                             redeemImmediately: true,
                         );
                         $this->record->refresh();
@@ -166,14 +169,14 @@ class ViewSubscription extends ViewRecord
                         ->required(),
                 ])
                 ->action(function (array $data): void {
-                    $sub = $this->getSubscription();
-                    $days = (int) $data['days'];
-                    DB::transaction(function () use ($sub, $days): void {
-                        $base = $sub->ends_at ?? now();
-                        $sub->update(['ends_at' => $base->copy()->addDays($days)]);
-                    }, attempts: 3);
-                    $this->record->refresh();
-                    Notification::make()->title(__('subscriptions.messages.extended', ['days' => $days]))->success()->send();
+                    try {
+                        $days = (int) $data['days'];
+                        app(SubscriptionService::class)->extend($this->getSubscription(), $days);
+                        $this->record->refresh();
+                        Notification::make()->title(__('subscriptions.messages.extended', ['days' => $days]))->success()->send();
+                    } catch (InvalidArgumentException $e) {
+                        Notification::make()->title($e->getMessage())->danger()->send();
+                    }
                 }),
 
             Action::make('renewSubscription')
@@ -199,17 +202,23 @@ class ViewSubscription extends ViewRecord
                         ->default(0),
                 ])
                 ->action(function (array $data): void {
-                    $sub = $this->getSubscription();
-                    $plan = Plan::query()->findOrFail((int) $data['plan_id']);
-                    $newSub = app(SubscriptionService::class)->create(
-                        member: $sub->member,
-                        plan: $plan,
-                        discountHalalas: (int) round(((float) ($data['discount_egp'] ?? 0)) * 100),
-                        paymentMethod: PaymentMethod::from((string) $data['payment_method']),
-                        createdBy: auth()->user(),
-                    );
-                    Notification::make()->title(__('members.profile.messages.renewed'))->success()->send();
-                    $this->redirect(SubscriptionResource::getUrl('view', ['record' => $newSub]));
+                    try {
+                        $sub = $this->getSubscription();
+                        $plan = Plan::query()->findOrFail((int) $data['plan_id']);
+                        $newSub = app(SubscriptionService::class)->create(
+                            member: $sub->member,
+                            plan: $plan,
+                            options: [
+                                'discount_halalas' => (int) round(((float) ($data['discount_egp'] ?? 0)) * 100),
+                                'payment_method' => PaymentMethod::from((string) $data['payment_method']),
+                                'created_by' => auth()->id(),
+                            ],
+                        );
+                        Notification::make()->title(__('members.profile.messages.renewed'))->success()->send();
+                        $this->redirect(SubscriptionResource::getUrl('view', ['record' => $newSub]));
+                    } catch (InvalidArgumentException $e) {
+                        Notification::make()->title($e->getMessage())->danger()->send();
+                    }
                 }),
 
             Action::make('cancelSubscription')
@@ -222,14 +231,13 @@ class ViewSubscription extends ViewRecord
                     TextInput::make('cancel_reason')->label(__('subscriptions.fields.cancel_reason'))->required()->maxLength(255),
                 ])
                 ->action(function (array $data): void {
-                    $sub = $this->getSubscription();
-                    $sub->update([
-                        'status' => SubscriptionStatus::Cancelled,
-                        'cancelled_at' => now(),
-                        'cancel_reason' => (string) $data['cancel_reason'],
-                    ]);
-                    $this->record->refresh();
-                    Notification::make()->title(__('subscriptions.messages.cancelled'))->warning()->send();
+                    try {
+                        app(SubscriptionService::class)->cancel($this->getSubscription(), (string) $data['cancel_reason']);
+                        $this->record->refresh();
+                        Notification::make()->title(__('subscriptions.messages.cancelled'))->warning()->send();
+                    } catch (InvalidArgumentException $e) {
+                        Notification::make()->title($e->getMessage())->danger()->send();
+                    }
                 }),
 
             EditAction::make(),

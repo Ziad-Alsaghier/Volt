@@ -4,10 +4,20 @@ declare(strict_types=1);
 
 return [
     'groups' => [
-        'front_desk' => 'الاستقبال والدخول',
+        'overview' => 'نظرة عامة',
+        'front_desk' => 'مكتب الاستقبال',
+        'sales_crm' => 'المبيعات وإدارة العملاء (CRM)',
+        'tasks' => 'المهام والمتابعات',
+        'sales_management' => 'إدارة المبيعات',
+        'commissions' => 'العمولات',
+        'membership' => 'العضويات',
         'members' => 'الأعضاء والاشتراكات',
+        'catalog' => 'الباقات والعروض',
         'plans' => 'الباقات والمزايا',
         'finance' => 'المالية والمدفوعات',
+        'retention' => 'الاحتفاظ والتفاعل',
+        'insights' => 'التحليلات والتقارير',
+        'administration' => 'الإدارة والإعدادات',
         'governance' => 'الحوكمة والإعدادات',
     ],
     'resources' => [

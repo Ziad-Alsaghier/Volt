@@ -9,9 +9,11 @@ use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Filament\Resources\Subscriptions\Schemas\SubscriptionForm;
 use App\Filament\Resources\Subscriptions\SubscriptionResource;
+use App\Models\Addon;
 use App\Models\Payment;
 use App\Models\Plan;
 use App\Models\Subscription;
+use App\Services\MemberAddonService;
 use Filament\Resources\Pages\CreateRecord;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -23,6 +25,9 @@ class CreateSubscription extends CreateRecord
     private string $initialPaymentMethod = PaymentMethod::Mada->value;
 
     private ?string $initialPaymentReference = null;
+
+    /** @var list<int> */
+    private array $bundledAddonIds = [];
 
     protected function afterFill(): void
     {
@@ -61,6 +66,7 @@ class CreateSubscription extends CreateRecord
     {
         $this->initialPaymentMethod = (string) ($data['payment_method'] ?? PaymentMethod::Mada->value);
         $this->initialPaymentReference = filled($data['payment_reference'] ?? null) ? (string) $data['payment_reference'] : null;
+        $this->bundledAddonIds = array_values(array_map('intval', (array) ($data['addon_ids'] ?? [])));
 
         $priceHalalas = (int) round(((float) ($data['price_egp'] ?? 0)) * 100);
         $discountHalalas = (int) round(((float) ($data['discount_egp'] ?? 0)) * 100);
@@ -79,6 +85,7 @@ class CreateSubscription extends CreateRecord
             $data['balance_egp'],
             $data['payment_method'],
             $data['payment_reference'],
+            $data['addon_ids'],
         );
 
         return [
@@ -118,6 +125,24 @@ class CreateSubscription extends CreateRecord
             }
 
             $subscription->member()->update(['status' => MemberStatus::Active->value]);
+
+            if ($this->bundledAddonIds !== []) {
+                $addonService = app(MemberAddonService::class);
+                $paymentMethod = PaymentMethod::tryFrom($this->initialPaymentMethod) ?? PaymentMethod::Mada;
+
+                foreach ($this->bundledAddonIds as $addonId) {
+                    $addon = Addon::query()->where('is_active', true)->find($addonId);
+                    if ($addon !== null) {
+                        $addonService->assign($subscription->member, $addon, [
+                            'subscription_id' => $subscription->id,
+                            'branch_id' => $subscription->branch_id,
+                            'payment_method' => $paymentMethod,
+                            'payment_reference' => $this->initialPaymentReference,
+                            'paid_halalas' => 0,
+                        ]);
+                    }
+                }
+            }
 
             return $subscription;
         }, attempts: 3);

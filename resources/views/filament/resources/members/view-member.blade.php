@@ -180,6 +180,112 @@
             </div>
         </div>
 
+        {{-- ACTIVE ADD-ONS COCKPIT (Classes / Coaching / Nutrition) --}}
+        @if ($summary['memberAddons']->isNotEmpty())
+            <div class="volt-glass p-5 space-y-4">
+                <div class="flex items-center justify-between gap-3">
+                    <h2 class="volt-display text-lg font-bold uppercase tracking-wider text-zinc-900 dark:text-white">
+                        {{ __('addons.plural') }} ({{ $summary['memberAddons']->count() }})
+                    </h2>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-[#00A6E0]">
+                        Classes · Coaching · Nutrition
+                    </span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                    @foreach ($summary['memberAddons'] as $ma)
+                        @php
+                            $rem = $ma->remainingSessions();
+                            $pct = $ma->sessions_total ? (int) round((($rem ?? 0) / max(1, $ma->sessions_total)) * 100) : 100;
+                            $accent = match ($ma->category->value) {
+                                'coaching' => 'border-[#E01B1B]/40 bg-[#E01B1B]/5',
+                                'nutrition' => 'border-emerald-500/40 bg-emerald-500/5',
+                                'classes' => 'border-[#00A6E0]/40 bg-[#00A6E0]/5',
+                                default => 'border-white/10 bg-white/5',
+                            };
+                        @endphp
+                        <div class="rounded-xl border {{ $accent }} p-4 space-y-2.5">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="min-w-0">
+                                    <div class="text-[10px] font-extrabold uppercase tracking-widest text-zinc-400">
+                                        {{ $ma->category->getLabel() }} · {{ $ma->code }}
+                                    </div>
+                                    <div class="font-bold text-sm text-zinc-900 dark:text-white truncate">
+                                        {{ $ma->addon?->getTranslation('name', app()->getLocale()) }}
+                                    </div>
+                                </div>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border border-white/15 bg-black/25 text-white shrink-0">
+                                    {{ $ma->status->getLabel() }}
+                                </span>
+                            </div>
+
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="text-zinc-400">{{ $ma->trainer?->name ?? __('addons.fields.no_trainer') }}</span>
+                                <span class="font-mono font-bold text-zinc-900 dark:text-white">
+                                    {{ $ma->sessions_total !== null ? "{$rem} / {$ma->sessions_total}" : __('addons.fields.unlimited') }}
+                                </span>
+                            </div>
+
+                            <div class="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
+                                <div class="h-full {{ $ma->category->value === 'nutrition' ? 'bg-emerald-400' : ($ma->category->value === 'classes' ? 'bg-[#00A6E0]' : 'bg-[#E01B1B]') }}" style="width: {{ $pct }}%"></div>
+                            </div>
+
+                            <div class="flex items-center justify-between text-[11px] text-zinc-400">
+                                <span>{{ __('subscriptions.fields.ends_at') }}: {{ $ma->ends_at?->format('Y-m-d') ?? '—' }}</span>
+                                @if ($ma->balance_halalas > 0)
+                                    <span class="text-[#E01B1B] font-bold">{{ __('subscriptions.fields.balance') }}: {{ number_format($ma->balance_halalas / 100, 2) }}</span>
+                                @endif
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        @endif
+
+        {{-- TYPED RICH NOTES & GUIDELINES (Nutrition / Workout / Health / Alerts) --}}
+        @if ($summary['richNotes']->isNotEmpty())
+            <div class="volt-glass p-5 space-y-4">
+                <div class="flex items-center justify-between gap-3">
+                    <h2 class="volt-display text-lg font-bold uppercase tracking-wider text-zinc-900 dark:text-white">
+                        {{ __('notes.plural') }} ({{ $summary['richNotes']->count() }})
+                    </h2>
+                    <span class="text-[11px] font-semibold text-zinc-500 dark:text-[#AE8883]">
+                        {{ __('notes.pinned_first_hint') }}
+                    </span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    @foreach ($summary['richNotes'] as $note)
+                        <div class="rounded-xl border {{ $note->type->value === 'reception_alert' ? 'border-[#E01B1B]/60 bg-[#E01B1B]/8' : ($note->type->value === 'nutrition_guidelines' ? 'border-emerald-500/40 bg-emerald-500/5' : ($note->is_pinned ? 'border-amber-500/40 bg-amber-500/5' : 'border-zinc-200 dark:border-white/10 bg-zinc-50/70 dark:bg-white/5')) }} p-4 space-y-2">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="min-w-0">
+                                    <div class="flex flex-wrap items-center gap-2 text-[10px] font-bold uppercase tracking-wider">
+                                        <span class="px-2 py-0.5 rounded-full bg-black/15 dark:bg-black/30 text-zinc-700 dark:text-zinc-200">
+                                            {{ $note->type->getLabel() }}
+                                        </span>
+                                        @if ($note->is_pinned)
+                                            <span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-400">
+                                                {{ __('notes.fields.pinned_badge') }}
+                                            </span>
+                                        @endif
+                                    </div>
+                                    <h3 class="font-bold text-sm text-zinc-900 dark:text-white mt-1.5">{{ $note->title }}</h3>
+                                </div>
+                                <span class="text-[10px] text-zinc-500 dark:text-zinc-400 shrink-0">{{ $note->created_at?->format('Y-m-d') }}</span>
+                            </div>
+                            <div class="volt-rich-content text-zinc-800 dark:text-zinc-200 border-t border-zinc-200 dark:border-white/10 pt-2">
+                                {!! $note->safeContent() !!}
+                            </div>
+                            <div class="text-[10px] text-zinc-500 dark:text-zinc-400 flex items-center justify-between pt-1">
+                                <span>{{ $note->author?->name ?? '—' }}</span>
+                                @if ($note->memberAddon)
+                                    <span class="font-mono">{{ $note->memberAddon->code }}</span>
+                                @endif
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        @endif
+
         {{-- PACKAGE FEATURES & PERSONAL DETAILS GRID --}}
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
             <div class="lg:col-span-5 volt-glass p-5 space-y-4">
@@ -228,11 +334,23 @@
                     </div>
                     <div class="sm:col-span-2">
                         <dt class="text-zinc-500 dark:text-[#AE8883]">{{ __('members.fields.health_notes') }}</dt>
-                        <dd class="font-semibold text-amber-400 mt-0.5">{{ $member->health_notes ?: '—' }}</dd>
+                        <dd class="volt-rich-content text-amber-600 dark:text-amber-400 mt-1">
+                            @if (filled($member->health_notes))
+                                {!! \App\Support\SafeHtml::sanitize($member->health_notes) !!}
+                            @else
+                                —
+                            @endif
+                        </dd>
                     </div>
                     <div class="sm:col-span-2">
                         <dt class="text-zinc-500 dark:text-[#AE8883]">{{ __('members.fields.notes') }}</dt>
-                        <dd class="text-zinc-700 dark:text-zinc-300 mt-0.5">{{ $member->notes ?: '—' }}</dd>
+                        <dd class="volt-rich-content text-zinc-700 dark:text-zinc-200 mt-1">
+                            @if (filled($member->notes))
+                                {!! \App\Support\SafeHtml::sanitize($member->notes) !!}
+                            @else
+                                —
+                            @endif
+                        </dd>
                     </div>
                 </dl>
             </div>

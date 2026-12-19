@@ -30,8 +30,14 @@ return [
         'rejected' => 'Freeze request rejected.',
         'unfrozen' => 'Member unfrozen and subscription end date automatically extended.',
     ],
+    'messages' => [
+        'requested' => 'Freeze request submitted successfully.',
+        'unfrozen' => 'Freeze ended and subscription status recalculated.',
+    ],
     'errors' => [
         'not_allowed' => 'Freezing is not allowed on this plan.',
+        'subscription_not_freezable' => 'Only active or expiring-soon subscriptions can be frozen.',
+        'overlapping_freeze' => 'Another freeze request overlaps with the selected date range.',
         'invalid_range' => 'Invalid freeze date range.',
         'notice_required' => 'Freeze requests require at least :days days advance notice.',
         'gap_required' => 'At least :days days must pass between consecutive freezes.',

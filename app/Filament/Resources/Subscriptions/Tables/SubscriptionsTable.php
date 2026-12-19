@@ -20,6 +20,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use InvalidArgumentException;
 
 class SubscriptionsTable
 {
@@ -61,6 +62,7 @@ class SubscriptionsTable
                         TextInput::make('amount_egp')
                             ->label(__('subscriptions.fields.paid_egp'))
                             ->numeric()
+                            ->minValue(0.01)
                             ->step('0.01')
                             ->default(fn (Subscription $record): float => round($record->balance_halalas / 100, 2))
                             ->required(),
@@ -71,13 +73,17 @@ class SubscriptionsTable
                             ->required(),
                     ])
                     ->action(function (Subscription $record, array $data, PaymentService $service): void {
-                        $service->record(
-                            subscription: $record,
-                            amountHalalas: (int) round(((float) $data['amount_egp']) * 100),
-                            method: PaymentMethod::from((string) $data['method']),
-                            receivedBy: auth()->user(),
-                        );
-                        Notification::make()->title(__('payments.messages.recorded'))->success()->send();
+                        try {
+                            $service->record(
+                                subscription: $record,
+                                amountHalalas: (int) round(((float) $data['amount_egp']) * 100),
+                                method: PaymentMethod::from((string) $data['method']),
+                                receivedBy: auth()->user(),
+                            );
+                            Notification::make()->title(__('payments.messages.recorded'))->success()->send();
+                        } catch (InvalidArgumentException $e) {
+                            Notification::make()->title($e->getMessage())->danger()->send();
+                        }
                     }),
                 ActionGroup::make([
                     EditAction::make(),

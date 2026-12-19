@@ -13,6 +13,7 @@ use Filament\Notifications\Notification;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 
 class InvoicesTable
 {
@@ -39,7 +40,16 @@ class InvoicesTable
                     ->requiresConfirmation()
                     ->visible(fn (Invoice $record): bool => $record->paid_halalas < $record->total_halalas)
                     ->action(function (Invoice $record): void {
-                        $record->update(['paid_halalas' => $record->total_halalas, 'status' => 'paid']);
+                        DB::transaction(function () use ($record): void {
+                            $locked = Invoice::query()->whereKey($record->id)->lockForUpdate()->firstOrFail();
+                            if ($locked->status === 'paid' || $locked->paid_halalas >= $locked->total_halalas) {
+                                return;
+                            }
+                            $locked->update([
+                                'paid_halalas' => $locked->total_halalas,
+                                'status' => 'paid',
+                            ]);
+                        }, attempts: 3);
                         Notification::make()->title(__('payments.messages.recorded'))->success()->send();
                     }),
                 ActionGroup::make([

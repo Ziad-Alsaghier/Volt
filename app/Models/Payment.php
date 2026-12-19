@@ -25,6 +25,7 @@ class Payment extends Model
     protected $fillable = [
         'ulid',
         'subscription_id',
+        'member_addon_id',
         'member_id',
         'branch_id',
         'receipt_no',
@@ -55,8 +56,7 @@ class Payment extends Model
             }
 
             if (blank($payment->receipt_no)) {
-                $next = (int) (self::withTrashed()->max('id') ?? 0) + 10001;
-                $payment->receipt_no = 'RCP-'.now()->format('Y').'-'.$next;
+                $payment->receipt_no = 'RCP-'.now()->format('Ymd').'-'.strtoupper(Str::random(6));
             }
         });
     }
@@ -64,6 +64,11 @@ class Payment extends Model
     public function subscription(): BelongsTo
     {
         return $this->belongsTo(Subscription::class);
+    }
+
+    public function memberAddon(): BelongsTo
+    {
+        return $this->belongsTo(MemberAddon::class);
     }
 
     public function member(): BelongsTo

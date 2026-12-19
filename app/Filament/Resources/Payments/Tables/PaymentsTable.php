@@ -7,6 +7,7 @@ namespace App\Filament\Resources\Payments\Tables;
 use App\Enums\PaymentStatus;
 use App\Filament\Resources\Members\MemberResource;
 use App\Models\Payment;
+use App\Services\PaymentService;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
@@ -15,6 +16,7 @@ use Filament\Notifications\Notification;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use InvalidArgumentException;
 
 class PaymentsTable
 {
@@ -44,9 +46,13 @@ class PaymentsTable
                     ->color('success')
                     ->requiresConfirmation()
                     ->visible(fn (Payment $record): bool => $record->status === PaymentStatus::Pending)
-                    ->action(function (Payment $record): void {
-                        $record->update(['status' => PaymentStatus::Paid, 'paid_at' => now()]);
-                        Notification::make()->title(__('payments.messages.recorded'))->success()->send();
+                    ->action(function (Payment $record, PaymentService $service): void {
+                        try {
+                            $service->markPaid($record, auth()->user());
+                            Notification::make()->title(__('payments.messages.recorded'))->success()->send();
+                        } catch (InvalidArgumentException $e) {
+                            Notification::make()->title($e->getMessage())->danger()->send();
+                        }
                     }),
                 ActionGroup::make([
                     Action::make('view_member')
@@ -60,7 +66,14 @@ class PaymentsTable
                         ->color('danger')
                         ->requiresConfirmation()
                         ->visible(fn (Payment $record): bool => $record->status === PaymentStatus::Paid)
-                        ->action(fn (Payment $record) => $record->update(['status' => PaymentStatus::Refunded])),
+                        ->action(function (Payment $record, PaymentService $service): void {
+                            try {
+                                $service->refund($record);
+                                Notification::make()->title(__('payments.messages.refunded'))->warning()->send();
+                            } catch (InvalidArgumentException $e) {
+                                Notification::make()->title($e->getMessage())->danger()->send();
+                            }
+                        }),
                     EditAction::make(),
                     DeleteAction::make(),
                 ]),

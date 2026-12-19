@@ -7,6 +7,7 @@ namespace App\Filament\Resources\Subscriptions\Schemas;
 use App\Enums\DurationUnit;
 use App\Enums\PaymentMethod;
 use App\Enums\SubscriptionStatus;
+use App\Models\Addon;
 use App\Models\Branch;
 use App\Models\Member;
 use App\Models\Plan;
@@ -136,6 +137,29 @@ class SubscriptionForm
                                         ->label(__('subscriptions.fields.auto_renew'))
                                         ->default(false)
                                         ->columnSpanFull(),
+                                ]),
+
+                            Section::make(__('addons.sections.bundle_addons'))
+                                ->description(__('addons.sections.bundle_addons_desc'))
+                                ->visible(fn (string $operation): bool => $operation === 'create')
+                                ->schema([
+                                    Select::make('addon_ids')
+                                        ->label(__('addons.plural'))
+                                        ->multiple()
+                                        ->options(fn (): array => Addon::query()->where('is_active', true)->get()->mapWithKeys(
+                                            fn (Addon $a): array => [
+                                                $a->id => sprintf(
+                                                    '[%s] %s — %s %s',
+                                                    $a->category->getLabel(),
+                                                    $a->getTranslation('name', app()->getLocale()),
+                                                    number_format($a->price_halalas / 100, 0),
+                                                    $currency,
+                                                ),
+                                            ]
+                                        )->all())
+                                        ->searchable()
+                                        ->preload()
+                                        ->dehydrated(true),
                                 ]),
 
                             Section::make(__('subscriptions.sections.financial_checkout'))

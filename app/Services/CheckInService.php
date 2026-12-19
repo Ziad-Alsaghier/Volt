@@ -12,9 +12,11 @@ use App\Enums\Gender;
 use App\Enums\MemberStatus;
 use App\Enums\PaymentStatus;
 use App\Enums\SubscriptionStatus;
+use App\Events\CheckInCompleted;
 use App\Models\Branch;
 use App\Models\CheckIn;
 use App\Models\Member;
+use App\Models\Subscription;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -36,14 +38,13 @@ class CheckInService
         $needle = trim($identifier);
         $nationalIdHash = hash_hmac('sha256', $needle, (string) config('app.key'));
 
-        $member = Member::query()
-            ->with(['latestSubscription.plan.branches', 'latestSubscription.installments'])
+        $memberId = Member::query()
             ->where('member_code', $needle)
             ->orWhere('phone', $needle)
             ->orWhere('national_id_hash', $nationalIdHash)
-            ->first();
+            ->value('id');
 
-        if ($member === null) {
+        if ($memberId === null) {
             return new CheckInResult(
                 status: CheckInStatus::Denied,
                 reasons: [DenialReason::NoSubscription],
@@ -51,125 +52,151 @@ class CheckInService
             );
         }
 
-        $subscription = $member->latestSubscription;
-        $reasons = [];
-        $warnings = [];
-
-        // 1. Blocked check
-        if ($member->status === MemberStatus::Blocked) {
-            $reasons[] = DenialReason::Blocked;
-        }
-
-        // 2. Active subscription & plan rules
-        if ($subscription === null) {
-            $reasons[] = DenialReason::NoSubscription;
-        } else {
-            if ($subscription->status === SubscriptionStatus::Frozen) {
-                $reasons[] = DenialReason::Frozen;
-            } elseif ($subscription->status === SubscriptionStatus::Expired || $subscription->status === SubscriptionStatus::Cancelled) {
-                $reasons[] = DenialReason::Expired;
-            } elseif ($subscription->starts_at !== null && $subscription->starts_at->isFuture()) {
-                $reasons[] = DenialReason::NotStarted;
-            }
-
-            if ($subscription->sessions_total !== null && $subscription->remainingSessions() <= 0) {
-                $reasons[] = DenialReason::NoSessionsLeft;
-            }
-
-            // Branch access rule
-            $allowedBranchIds = $subscription->plan?->branches->pluck('id')->all() ?? [];
-            if ($allowedBranchIds !== [] && ! in_array($branchId, $allowedBranchIds, true)) {
-                $reasons[] = DenialReason::WrongBranch;
-            }
-
-            // Plan time-window rule (e.g. Ladies Morning 06:00 - 16:00)
-            $window = $subscription->plan?->time_window;
-            if (is_array($window) && isset($window['start'], $window['end'])) {
-                $nowTime = now()->format('H:i');
-                if ($nowTime < $window['start'] || $nowTime > $window['end']) {
-                    $reasons[] = DenialReason::OutsideTimeWindow;
-                }
-            }
-
-            // Ladies-only hours rule
-            $ladiesEnabled = (bool) $this->settings->get('checkin', 'ladies_only_enabled', config('volt-checkin.ladies_only_hours.enabled', false), $branchId);
-            if ($ladiesEnabled && $member->gender !== Gender::Female) {
-                $ladiesStart = (string) $this->settings->get('checkin', 'ladies_only_start', config('volt-checkin.ladies_only_hours.start', '09:00'), $branchId);
-                $ladiesEnd = (string) $this->settings->get('checkin', 'ladies_only_end', config('volt-checkin.ladies_only_hours.end', '13:00'), $branchId);
-                $nowTime = now()->format('H:i');
-                if ($nowTime >= $ladiesStart && $nowTime <= $ladiesEnd) {
-                    $reasons[] = DenialReason::LadiesOnlyHours;
-                }
-            }
-
-            // Overdue installment check
-            $hasOverdue = $subscription->installments
-                ->where('status', PaymentStatus::Pending)
-                ->where('due_date', '<', now()->startOfDay())
-                ->isNotEmpty();
-            if ($hasOverdue) {
-                $reasons[] = DenialReason::OverdueInstallment;
-            }
-
-            // Non-blocking warnings
-            if ($subscription->status === SubscriptionStatus::ExpiringSoon || ($subscription->ends_at !== null && $subscription->daysRemaining() <= 7)) {
-                $warnings[] = __('checkin.warnings.expiring_soon', ['days' => $subscription->daysRemaining()]);
-            }
-
-            if ($subscription->balance_halalas > 0) {
-                $warnings[] = __('checkin.warnings.balance_due', ['amount' => number_format($subscription->balance_halalas / 100, 2)]);
-            }
-
-            if ($subscription->status === SubscriptionStatus::Grace) {
-                $warnings[] = __('checkin.warnings.grace_period');
-            }
-        }
-
-        if ($member->birth_date !== null && $member->birth_date->isBirthday()) {
-            $warnings[] = __('checkin.warnings.birthday');
-        }
-
-        // 3. Already inside check
-        $openCheckIn = CheckIn::query()
-            ->where('member_id', $member->id)
-            ->where('branch_id', $branchId)
-            ->whereIn('status', [CheckInStatus::Allowed, CheckInStatus::Warning])
-            ->whereNull('checked_out_at')
-            ->where('checked_in_at', '>=', now()->subHours(12))
-            ->exists();
-
-        if ($openCheckIn) {
-            $reasons[] = DenialReason::AlreadyInside;
-        }
-
-        // 4. Cooldown check after recent check-out
-        $cooldownMinutes = (int) $this->settings->get('checkin', 'cooldown_minutes', config('volt-checkin.cooldown_minutes', 30), $branchId);
-        if (! $openCheckIn && $cooldownMinutes > 0) {
-            $recentCheckOut = CheckIn::query()
-                ->where('member_id', $member->id)
-                ->whereIn('status', [CheckInStatus::Allowed, CheckInStatus::Warning])
-                ->whereNotNull('checked_out_at')
-                ->where('checked_out_at', '>=', now()->subMinutes($cooldownMinutes))
-                ->exists();
-
-            if ($recentCheckOut) {
-                $reasons[] = DenialReason::Cooldown;
-            }
-        }
-
-        // 5. Branch capacity check
-        $branch = Branch::query()->find($branchId);
-        $capacity = (int) ($branch?->capacity ?? config('volt-checkin.default_branch_capacity', 120));
-        if ($this->occupancy->currentCount($branchId) >= $capacity) {
-            $reasons[] = DenialReason::BranchAtCapacity;
-        }
-
         // Manager override bypasses denial ONLY when authorized manager/owner supplies a reason
         $isOverridden = $overrideBy !== null
             && filled($overrideReason)
             && ($overrideBy->hasAnyRole(['Super Admin', 'Owner', 'Branch Manager']) || $overrideBy->can('checkins.override'));
 
-        return DB::transaction(function () use ($member, $subscription, $branchId, $method, $reasons, $warnings, $isOverridden, $overrideBy, $overrideReason): CheckInResult {
+        return DB::transaction(function () use ($memberId, $branchId, $method, $isOverridden, $overrideBy, $overrideReason): CheckInResult {
+            // Serialize per branch for capacity check, then lock member & subscription rows
+            $branch = Branch::query()->whereKey($branchId)->lockForUpdate()->first();
+            $member = Member::query()->whereKey($memberId)->lockForUpdate()->first();
+
+            if ($member === null) {
+                return new CheckInResult(
+                    status: CheckInStatus::Denied,
+                    reasons: [DenialReason::NoSubscription],
+                    message: __('checkin.member_not_found'),
+                );
+            }
+
+            $subscription = Subscription::query()
+                ->with(['plan.branches', 'installments'])
+                ->where('member_id', $member->id)
+                ->latest('id')
+                ->lockForUpdate()
+                ->first();
+
+            $reasons = [];
+            $warnings = [];
+
+            // 1. Blocked check
+            if ($member->status === MemberStatus::Blocked) {
+                $reasons[] = DenialReason::Blocked;
+            }
+
+            // 2. Active subscription & plan rules
+            if ($subscription === null) {
+                $reasons[] = DenialReason::NoSubscription;
+            } else {
+                if ($subscription->status === SubscriptionStatus::Frozen) {
+                    $reasons[] = DenialReason::Frozen;
+                } elseif ($subscription->status === SubscriptionStatus::PendingPayment) {
+                    $reasons[] = DenialReason::OverdueInstallment;
+                } elseif ($subscription->status === SubscriptionStatus::Expired || $subscription->status === SubscriptionStatus::Cancelled) {
+                    $reasons[] = DenialReason::Expired;
+                } elseif ($subscription->status === SubscriptionStatus::Queued || ($subscription->starts_at !== null && $subscription->starts_at->isFuture())) {
+                    $reasons[] = DenialReason::NotStarted;
+                }
+
+                if ($subscription->sessions_total !== null && $subscription->remainingSessions() <= 0) {
+                    $reasons[] = DenialReason::NoSessionsLeft;
+                }
+
+                // Branch access rule
+                $allowedBranchIds = $subscription->plan?->branches->pluck('id')->all() ?? [];
+                if ($allowedBranchIds !== [] && ! in_array($branchId, $allowedBranchIds, true)) {
+                    $reasons[] = DenialReason::WrongBranch;
+                }
+
+                // Plan time-window rule (e.g. Ladies Morning 06:00 - 16:00)
+                $window = $subscription->plan?->time_window;
+                if (is_array($window) && isset($window['start'], $window['end'])) {
+                    $nowTime = now()->format('H:i');
+                    if ($nowTime < $window['start'] || $nowTime > $window['end']) {
+                        $reasons[] = DenialReason::OutsideTimeWindow;
+                    }
+                }
+
+                // Ladies-only hours rule
+                $ladiesEnabled = (bool) $this->settings->get('checkin', 'ladies_only_enabled', config('volt-checkin.ladies_only_hours.enabled', false), $branchId);
+                if ($ladiesEnabled && $member->gender !== Gender::Female) {
+                    $ladiesStart = (string) $this->settings->get('checkin', 'ladies_only_start', config('volt-checkin.ladies_only_hours.start', '09:00'), $branchId);
+                    $ladiesEnd = (string) $this->settings->get('checkin', 'ladies_only_end', config('volt-checkin.ladies_only_hours.end', '13:00'), $branchId);
+                    $nowTime = now()->format('H:i');
+                    if ($nowTime >= $ladiesStart && $nowTime <= $ladiesEnd) {
+                        $reasons[] = DenialReason::LadiesOnlyHours;
+                    }
+                }
+
+                // Overdue installment check
+                $hasOverdue = $subscription->installments
+                    ->where('status', PaymentStatus::Pending)
+                    ->where('due_date', '<', now()->startOfDay())
+                    ->isNotEmpty();
+                if ($hasOverdue && ! in_array(DenialReason::OverdueInstallment, $reasons, true)) {
+                    $reasons[] = DenialReason::OverdueInstallment;
+                }
+
+                // Non-blocking warnings
+                if ($subscription->status === SubscriptionStatus::ExpiringSoon || ($subscription->ends_at !== null && $subscription->daysRemaining() <= 7)) {
+                    $warnings[] = __('checkin.warnings.expiring_soon', ['days' => $subscription->daysRemaining()]);
+                }
+
+                if ($subscription->balance_halalas > 0) {
+                    $warnings[] = __('checkin.warnings.balance_due', ['amount' => number_format($subscription->balance_halalas / 100, 2)]);
+                }
+
+                if ($subscription->status === SubscriptionStatus::Grace) {
+                    $warnings[] = __('checkin.warnings.grace_period');
+                }
+            }
+
+            if ($member->birth_date !== null && $member->birth_date->isBirthday()) {
+                $warnings[] = __('checkin.warnings.birthday');
+            }
+
+            // 3. Already inside check (inside transaction under member lock)
+            $openCheckIn = CheckIn::query()
+                ->where('member_id', $member->id)
+                ->where('branch_id', $branchId)
+                ->whereIn('status', [CheckInStatus::Allowed, CheckInStatus::Warning])
+                ->whereNull('checked_out_at')
+                ->where('checked_in_at', '>=', now()->subHours(12))
+                ->exists();
+
+            if ($openCheckIn) {
+                $reasons[] = DenialReason::AlreadyInside;
+            }
+
+            // 4. Cooldown check after recent check-out
+            $cooldownMinutes = (int) $this->settings->get('checkin', 'cooldown_minutes', config('volt-checkin.cooldown_minutes', 30), $branchId);
+            if (! $openCheckIn && $cooldownMinutes > 0) {
+                $recentCheckOut = CheckIn::query()
+                    ->where('member_id', $member->id)
+                    ->whereIn('status', [CheckInStatus::Allowed, CheckInStatus::Warning])
+                    ->whereNotNull('checked_out_at')
+                    ->where('checked_out_at', '>=', now()->subMinutes($cooldownMinutes))
+                    ->exists();
+
+                if ($recentCheckOut) {
+                    $reasons[] = DenialReason::Cooldown;
+                }
+            }
+
+            // 5. Branch capacity check (live DB count under branch lock, bypassing 30s cache)
+            $capacity = (int) ($branch?->capacity ?? config('volt-checkin.default_branch_capacity', 120));
+            $liveOccupancy = CheckIn::query()
+                ->where('branch_id', $branchId)
+                ->whereIn('status', [CheckInStatus::Allowed, CheckInStatus::Warning])
+                ->whereNull('checked_out_at')
+                ->where('checked_in_at', '>=', now()->subHours(12))
+                ->count();
+
+            if ($liveOccupancy >= $capacity) {
+                $reasons[] = DenialReason::BranchAtCapacity;
+            }
+
             $status = match (true) {
                 $reasons !== [] && ! $isOverridden => CheckInStatus::Denied,
                 $warnings !== [] || $isOverridden => CheckInStatus::Warning,
@@ -189,11 +216,13 @@ class CheckInService
             ]);
 
             if ($status !== CheckInStatus::Denied) {
-                if ($subscription !== null && $subscription->sessions_total !== null) {
+                if ($subscription !== null && $subscription->sessions_total !== null && $subscription->remainingSessions() > 0) {
                     $subscription->increment('sessions_used');
                 }
                 $this->occupancy->bust($branchId);
             }
+
+            event(new CheckInCompleted($checkIn, $isOverridden));
 
             $quickActions = array_values(array_unique(array_map(
                 static fn (DenialReason $r): string => $r->quickFixAction(),
@@ -217,20 +246,24 @@ class CheckInService
 
     public function checkOut(CheckIn $checkIn): CheckIn
     {
-        if ($checkIn->checked_out_at !== null) {
-            return $checkIn;
-        }
+        return DB::transaction(function () use ($checkIn): CheckIn {
+            $locked = CheckIn::query()->whereKey($checkIn->id)->lockForUpdate()->firstOrFail();
 
-        $minutes = max(1, (int) $checkIn->checked_in_at->diffInMinutes(now()));
+            if ($locked->checked_out_at !== null) {
+                return $locked;
+            }
 
-        $checkIn->update([
-            'checked_out_at' => now(),
-            'duration_minutes' => $minutes,
-        ]);
+            $minutes = max(1, (int) $locked->checked_in_at->diffInMinutes(now()));
 
-        $this->occupancy->bust($checkIn->branch_id);
+            $locked->update([
+                'checked_out_at' => now(),
+                'duration_minutes' => $minutes,
+            ]);
 
-        return $checkIn->refresh();
+            $this->occupancy->bust($locked->branch_id);
+
+            return $locked->refresh();
+        }, attempts: 3);
     }
 
     public function verifyManagerPin(User $user, string $pin): bool

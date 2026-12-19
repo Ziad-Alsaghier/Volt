@@ -33,12 +33,9 @@
         </div>
     </header>
 
+    <x-volt.toast-center />
+
     <main class="mx-auto max-w-lg p-4 space-y-5">
-        @if (session('status'))
-            <div class="border border-emerald-500 bg-emerald-500/15 p-3 text-sm text-emerald-400" role="status">
-                {{ session('status') }}
-            </div>
-        @endif
 
         {{-- Member Identity & QR Pass --}}
         <x-volt.card accent="red" :chamfer="true" class="space-y-4">

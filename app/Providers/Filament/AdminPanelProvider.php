@@ -49,7 +49,6 @@ class AdminPanelProvider extends PanelProvider
             ->sidebarCollapsibleOnDesktop()
             ->spa(hasPrefetching: true)
             ->darkMode(true)
-            ->unsavedChangesAlerts()
             ->databaseNotifications()
             ->databaseNotificationsPolling('60s')
             ->viteTheme('resources/css/filament/admin/theme.css')
@@ -78,6 +77,10 @@ class AdminPanelProvider extends PanelProvider
                 fn () => view('filament.floating-dock'),
             )
             ->renderHook(
+                PanelsRenderHook::BODY_END,
+                fn () => view('components.volt.toast-center'),
+            )
+            ->renderHook(
                 PanelsRenderHook::SIDEBAR_FOOTER,
                 fn () => view('filament.sidebar-footer'),
             )
@@ -103,6 +106,7 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->navigationGroups([
                 NavigationGroup::make()->label(fn (): string => __('navigation.groups.front_desk')),
+                NavigationGroup::make()->label(fn (): string => __('navigation.groups.sales_crm')),
                 NavigationGroup::make()->label(fn (): string => __('navigation.groups.members')),
                 NavigationGroup::make()->label(fn (): string => __('navigation.groups.plans')),
                 NavigationGroup::make()->label(fn (): string => __('navigation.groups.finance')),

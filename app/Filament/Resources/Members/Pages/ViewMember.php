@@ -13,11 +13,11 @@ use App\Enums\PaymentStatus;
 use App\Filament\Resources\Members\MemberResource;
 use App\Models\Freeze;
 use App\Models\Member;
-use App\Models\Payment;
 use App\Models\Plan;
 use App\Services\CheckInService;
 use App\Services\FreezeService;
 use App\Services\InvitationService;
+use App\Services\PaymentService;
 use App\Services\SubscriptionService;
 use Carbon\CarbonImmutable;
 use chillerlan\QRCode\QRCode;
@@ -30,7 +30,6 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
-use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
 class ViewMember extends ViewRecord
@@ -100,12 +99,17 @@ class ViewMember extends ViewRecord
                     /** @var Member $member */
                     $member = $this->getRecord();
                     $plan = Plan::query()->findOrFail((int) $data['plan_id']);
-                    $service->create($member, $plan, [
-                        'payment_method' => PaymentMethod::from((string) $data['payment_method']),
-                        'discount_halalas' => (int) round(((float) ($data['discount_sar'] ?? 0)) * 100),
-                    ]);
 
-                    Notification::make()->title(__('members.profile.notifications.renewed'))->success()->send();
+                    try {
+                        $service->create($member, $plan, [
+                            'payment_method' => PaymentMethod::from((string) $data['payment_method']),
+                            'discount_halalas' => (int) round(((float) ($data['discount_sar'] ?? 0)) * 100),
+                        ]);
+
+                        Notification::make()->title(__('members.profile.notifications.renewed'))->success()->send();
+                    } catch (InvalidArgumentException $e) {
+                        Notification::make()->title($e->getMessage())->danger()->send();
+                    }
                 }),
 
             Action::make('request_freeze')
@@ -212,35 +216,31 @@ class ViewMember extends ViewRecord
                     Select::make('method')->label(__('payments.fields.method'))->options(PaymentMethod::class)->default(PaymentMethod::Mada->value)->required(),
                     TextInput::make('reference')->label(__('payments.fields.reference'))->maxLength(100),
                 ])
-                ->action(function (array $data): void {
+                ->action(function (array $data, PaymentService $paymentService): void {
                     /** @var Member $member */
                     $member = $this->getRecord()->load('latestSubscription');
+                    $sub = $member->latestSubscription;
                     $amountHalalas = (int) round(((float) $data['amount_sar']) * 100);
 
-                    DB::transaction(function () use ($member, $amountHalalas, $data): void {
-                        $sub = $member->latestSubscription;
-                        Payment::query()->create([
-                            'subscription_id' => $sub?->id,
-                            'member_id' => $member->id,
-                            'branch_id' => $member->branch_id,
-                            'amount_halalas' => $amountHalalas,
-                            'method' => PaymentMethod::from((string) $data['method']),
-                            'status' => PaymentStatus::Paid,
-                            'reference' => $data['reference'] ?? null,
-                            'paid_at' => now(),
-                            'received_by' => auth()->id(),
-                        ]);
+                    if ($sub === null) {
+                        Notification::make()->title(__('enums.denial_reason.no_subscription'))->danger()->send();
 
-                        if ($sub !== null) {
-                            $newPaid = $sub->paid_halalas + $amountHalalas;
-                            $sub->update([
-                                'paid_halalas' => $newPaid,
-                                'balance_halalas' => max(0, $sub->total_halalas - $newPaid),
-                            ]);
-                        }
-                    }, attempts: 3);
+                        return;
+                    }
 
-                    Notification::make()->title(__('members.profile.notifications.payment_recorded'))->success()->send();
+                    try {
+                        $paymentService->record(
+                            subscription: $sub,
+                            amountHalalas: $amountHalalas,
+                            method: PaymentMethod::from((string) $data['method']),
+                            reference: $data['reference'] ?? null,
+                            receivedBy: auth()->user(),
+                        );
+
+                        Notification::make()->title(__('members.profile.notifications.payment_recorded'))->success()->send();
+                    } catch (InvalidArgumentException $e) {
+                        Notification::make()->title($e->getMessage())->danger()->send();
+                    }
                 }),
 
             Action::make('toggle_block')
@@ -285,6 +285,8 @@ class ViewMember extends ViewRecord
             'freezes' => fn ($q) => $q->latest('id')->limit(5),
             'payments',
             'checkIns',
+            'memberAddons' => fn ($q) => $q->with(['addon', 'trainer'])->latest('id'),
+            'richNotes' => fn ($q) => $q->with(['author', 'memberAddon'])->latest('is_pinned')->latest('id')->limit(6),
         ]);
 
         $sub = $member->latestSubscription;
@@ -320,6 +322,8 @@ class ViewMember extends ViewRecord
             'totalVisits' => $member->checkIns->whereIn('status', [CheckInStatus::Allowed, CheckInStatus::Warning])->count(),
             'remainingInvites' => $sub?->remainingInvitations() ?? 0,
             'totalInvites' => $sub?->invitations_total ?? 0,
+            'memberAddons' => $member->memberAddons,
+            'richNotes' => $member->richNotes,
             'qrSvg' => $qrSvg,
             'whatsappUrl' => $cleanPhone !== '' ? "https://wa.me/{$cleanPhone}" : null,
         ];

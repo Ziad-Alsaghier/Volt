@@ -6,22 +6,26 @@ namespace App\Filament\Pages;
 
 use App\DTOs\CheckInResult;
 use App\DTOs\FreezeImpact;
+use App\Enums\AddonCategory;
 use App\Enums\CheckInMethod;
 use App\Enums\CheckInStatus;
 use App\Enums\MemberStatus;
 use App\Enums\PaymentMethod;
-use App\Enums\PaymentStatus;
 use App\Models\Branch;
 use App\Models\CheckIn;
 use App\Models\Freeze;
+use App\Models\GymClass;
 use App\Models\Member;
+use App\Models\MemberAddon;
 use App\Models\Payment;
 use App\Models\Plan;
 use App\Models\Subscription;
 use App\Services\CheckInService;
 use App\Services\FreezeService;
 use App\Services\InvitationService;
+use App\Services\MemberAddonService;
 use App\Services\OccupancyService;
+use App\Services\PaymentService;
 use App\Services\SubscriptionService;
 use BackedEnum;
 use Carbon\CarbonImmutable;
@@ -29,10 +33,10 @@ use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 use InvalidArgumentException;
 use Livewire\Attributes\Locked;
+use Livewire\Attributes\On;
 use UnitEnum;
 
 class FrontDesk extends Page
@@ -82,6 +86,25 @@ class FrontDesk extends Page
     // Block / Unblock
     public string $blockReason = '';
 
+    // Add-on Deduct Confirmation Modal & Full History Tab
+    #[Locked]
+    public ?int $deductAddonId = null;
+
+    #[Locked]
+    public ?int $selectedHistoryAddonId = null;
+
+    public int $deductQuantity = 1;
+
+    public ?int $deductClassId = null;
+
+    public string $deductNotes = '';
+
+    public ?float $deductWeightKg = null;
+
+    public ?float $deductBodyFatPct = null;
+
+    public ?int $deductCalories = null;
+
     #[Locked]
     public int $branchId = 1;
 
@@ -123,9 +146,15 @@ class FrontDesk extends Page
 
     public function setTab(string $tab): void
     {
-        if (in_array($tab, ['overview', 'invitation', 'freeze', 'renew_pay', 'status'], true)) {
+        if (in_array($tab, ['overview', 'addons', 'invitation', 'freeze', 'renew_pay', 'status'], true)) {
             $this->activeTab = $tab;
         }
+    }
+
+    #[On('addon-usage-updated')]
+    public function refreshAfterAddonChange(): void
+    {
+        // Re-renders scannedMember property with fresh balance
     }
 
     public function scan(CheckInService $checkInService): void
@@ -266,20 +295,24 @@ class FrontDesk extends Page
         $this->validate([
             'renewPlanId' => ['required', 'integer', 'exists:plans,id'],
             'renewPaymentMethod' => ['required', 'string'],
-            'renewDiscountSar' => ['numeric', 'min:0'],
+            'renewDiscountSar' => ['numeric', 'min:0', 'max:1000000'],
         ]);
 
-        $plan = Plan::query()->findOrFail((int) $this->renewPlanId);
-        $subscriptionService->create($member, $plan, [
-            'payment_method' => PaymentMethod::from($this->renewPaymentMethod),
-            'discount_halalas' => (int) round($this->renewDiscountSar * 100),
-        ]);
+        try {
+            $plan = Plan::query()->findOrFail((int) $this->renewPlanId);
+            $subscriptionService->create($member, $plan, [
+                'payment_method' => PaymentMethod::from($this->renewPaymentMethod),
+                'discount_halalas' => (int) round($this->renewDiscountSar * 100),
+            ]);
 
-        $this->renewDiscountSar = 0.0;
-        Notification::make()->title(__('members.profile.notifications.renewed'))->success()->send();
+            $this->renewDiscountSar = 0.0;
+            Notification::make()->title(__('members.profile.notifications.renewed'))->success()->send();
+        } catch (InvalidArgumentException $e) {
+            Notification::make()->title($e->getMessage())->danger()->send();
+        }
     }
 
-    public function collectPayment(): void
+    public function collectPayment(PaymentService $paymentService): void
     {
         $member = $this->scannedMember;
         if ($member === null) {
@@ -289,39 +322,33 @@ class FrontDesk extends Page
         $this->authorize('create', Payment::class);
 
         $this->validate([
-            'collectAmountSar' => ['required', 'numeric', 'min:1'],
+            'collectAmountSar' => ['required', 'numeric', 'min:0.01'],
             'collectMethod' => ['required', 'string'],
             'collectReference' => ['nullable', 'string', 'max:100'],
         ]);
 
-        $amountHalalas = (int) round($this->collectAmountSar * 100);
+        $sub = $member->latestSubscription;
+        if ($sub === null) {
+            Notification::make()->title(__('enums.denial_reason.no_subscription'))->danger()->send();
 
-        DB::transaction(function () use ($member, $amountHalalas): void {
-            $sub = $member->latestSubscription;
-            Payment::query()->create([
-                'subscription_id' => $sub?->id,
-                'member_id' => $member->id,
-                'branch_id' => $member->branch_id,
-                'amount_halalas' => $amountHalalas,
-                'method' => PaymentMethod::from($this->collectMethod),
-                'status' => PaymentStatus::Paid,
-                'reference' => $this->collectReference !== '' ? $this->collectReference : null,
-                'paid_at' => now(),
-                'received_by' => auth()->id(),
-            ]);
+            return;
+        }
 
-            if ($sub !== null) {
-                $newPaid = $sub->paid_halalas + $amountHalalas;
-                $sub->update([
-                    'paid_halalas' => $newPaid,
-                    'balance_halalas' => max(0, $sub->total_halalas - $newPaid),
-                ]);
-            }
-        }, attempts: 3);
+        try {
+            $paymentService->record(
+                subscription: $sub,
+                amountHalalas: (int) round($this->collectAmountSar * 100),
+                method: PaymentMethod::from($this->collectMethod),
+                reference: $this->collectReference !== '' ? $this->collectReference : null,
+                receivedBy: auth()->user(),
+            );
 
-        $this->collectAmountSar = 0.0;
-        $this->collectReference = '';
-        Notification::make()->title(__('members.profile.notifications.payment_recorded'))->success()->send();
+            $this->collectAmountSar = 0.0;
+            $this->collectReference = '';
+            Notification::make()->title(__('members.profile.notifications.payment_recorded'))->success()->send();
+        } catch (InvalidArgumentException $e) {
+            Notification::make()->title($e->getMessage())->danger()->send();
+        }
     }
 
     public function toggleBlock(): void
@@ -407,6 +434,132 @@ class FrontDesk extends Page
         Notification::make()->title(__('checkin.notifications.checked_out'))->success()->send();
     }
 
+    public function openDeductModal(int $memberAddonId): void
+    {
+        $member = $this->scannedMember;
+        if ($member === null) {
+            return;
+        }
+
+        $memberAddon = MemberAddon::query()
+            ->where('member_id', $member->id)
+            ->where('branch_id', $this->branchId)
+            ->findOrFail($memberAddonId);
+
+        $this->authorize('deduct', $memberAddon);
+
+        if (! $memberAddon->isDeductible()) {
+            Notification::make()->title(__('addons.errors.no_sessions_remaining'))->danger()->send();
+
+            return;
+        }
+
+        $this->deductAddonId = $memberAddon->id;
+        $this->deductQuantity = 1;
+        $this->deductClassId = null;
+        $this->deductNotes = '';
+        $this->deductWeightKg = null;
+        $this->deductBodyFatPct = null;
+        $this->deductCalories = null;
+        $this->resetValidation(['deductQuantity', 'deductClassId', 'deductNotes', 'deductWeightKg', 'deductBodyFatPct', 'deductCalories']);
+    }
+
+    public function closeDeductModal(): void
+    {
+        $this->deductAddonId = null;
+        $this->deductQuantity = 1;
+        $this->deductClassId = null;
+        $this->deductNotes = '';
+        $this->deductWeightKg = null;
+        $this->deductBodyFatPct = null;
+        $this->deductCalories = null;
+        $this->resetValidation(['deductQuantity', 'deductClassId', 'deductNotes', 'deductWeightKg', 'deductBodyFatPct', 'deductCalories']);
+    }
+
+    public function confirmDeductAddon(MemberAddonService $service): void
+    {
+        if ($this->deductAddonId === null) {
+            return;
+        }
+
+        $member = $this->scannedMember;
+        if ($member === null) {
+            return;
+        }
+
+        $memberAddon = MemberAddon::query()
+            ->where('member_id', $member->id)
+            ->where('branch_id', $this->branchId)
+            ->findOrFail($this->deductAddonId);
+
+        $this->authorize('deduct', $memberAddon);
+
+        $maxQty = $memberAddon->remainingSessions() ?? 50;
+        $this->validate([
+            'deductQuantity' => ['required', 'integer', 'min:1', 'max:'.max(1, min(50, $maxQty))],
+            'deductClassId' => ['nullable', 'integer', 'exists:gym_classes,id'],
+            'deductNotes' => ['nullable', 'string', 'max:500'],
+            'deductWeightKg' => ['nullable', 'numeric', 'min:20', 'max:350'],
+            'deductBodyFatPct' => ['nullable', 'numeric', 'min:2', 'max:75'],
+            'deductCalories' => ['nullable', 'integer', 'min:500', 'max:10000'],
+        ]);
+
+        $metrics = [];
+        if ($memberAddon->category === AddonCategory::Nutrition) {
+            if ($this->deductWeightKg !== null) {
+                $metrics['current_weight_kg'] = $this->deductWeightKg;
+            }
+            if ($this->deductBodyFatPct !== null) {
+                $metrics['body_fat_pct'] = $this->deductBodyFatPct;
+            }
+            if ($this->deductCalories !== null) {
+                $metrics['daily_calories'] = $this->deductCalories;
+            }
+        }
+
+        try {
+            $service->deduct($memberAddon, $this->deductQuantity, [
+                'gym_class_id' => $memberAddon->category === AddonCategory::Classes ? $this->deductClassId : null,
+                'notes' => $this->deductNotes !== '' ? $this->deductNotes : 'Front Desk confirmed deduct',
+                'metrics' => $metrics,
+            ]);
+            $deductedAddonId = $memberAddon->id;
+            $this->closeDeductModal();
+            $this->dispatch('addon-usage-updated', memberAddonId: $deductedAddonId);
+            Notification::make()->title(__('addons.messages.deducted'))->success()->send();
+        } catch (InvalidArgumentException $e) {
+            Notification::make()->title($e->getMessage())->danger()->send();
+        }
+    }
+
+    public function openAddonHistory(int $memberAddonId): void
+    {
+        $this->selectedHistoryAddonId = $memberAddonId;
+        $this->activeTab = 'addons';
+    }
+
+    public function getDeductAddonProperty(): ?MemberAddon
+    {
+        if ($this->deductAddonId === null) {
+            return null;
+        }
+
+        return MemberAddon::query()
+            ->with(['addon', 'member', 'trainer'])
+            ->where('branch_id', $this->branchId)
+            ->find($this->deductAddonId);
+    }
+
+    /** @return Collection<int, GymClass> */
+    public function getAvailableClassesProperty(): Collection
+    {
+        return GymClass::query()
+            ->where('branch_id', $this->branchId)
+            ->where('is_active', true)
+            ->orderBy('starts_at')
+            ->get();
+    }
+
     public function getScannedMemberProperty(): ?Member
     {
         if ($this->scannedMemberId === null) {
@@ -421,6 +574,8 @@ class FrontDesk extends Page
                 'guestInvitations' => fn ($q) => $q->latest('id')->limit(5),
                 'checkIns' => fn ($q) => $q->latest('checked_in_at')->limit(5),
                 'payments' => fn ($q) => $q->latest('paid_at')->limit(5),
+                'memberAddons' => fn ($q) => $q->with(['addon', 'trainer'])->withCount('usages')->latest('id'),
+                'richNotes' => fn ($q) => $q->where('type', 'reception_alert')->where('is_pinned', true)->latest('id')->limit(3),
             ])
             ->find($this->scannedMemberId);
     }

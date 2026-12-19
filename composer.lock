@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "d32372ffe29f26f57a5734679f360ba4",
+    "content-hash": "7de697851ab282caba6b774065e0790d",
     "packages": [
         {
             "name": "anourvalar/eloquent-serialize",
@@ -3741,6 +3741,79 @@
                 }
             ],
             "time": "2026-04-11T18:38:28+00:00"
+        },
+        {
+            "name": "malzariey/filament-lexical-editor",
+            "version": "5.0.0-beta.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/malzariey/filament-lexical-editor.git",
+                "reference": "1bdb9d2ca73b7ab359c10a5b831e1d099d54c4b7"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/malzariey/filament-lexical-editor/zipball/1bdb9d2ca73b7ab359c10a5b831e1d099d54c4b7",
+                "reference": "1bdb9d2ca73b7ab359c10a5b831e1d099d54c4b7",
+                "shasum": ""
+            },
+            "require": {
+                "filament/filament": "^5.0",
+                "php": "^8.2",
+                "spatie/laravel-package-tools": "^1.92"
+            },
+            "require-dev": {
+                "orchestra/testbench": "^10.0",
+                "pestphp/pest": "^3.8",
+                "pestphp/pest-plugin-laravel": "^3.2",
+                "phpunit/phpunit": "^11.5"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Malzariey\\FilamentLexicalEditor\\FilamentLexicalEditorServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Malzariey\\FilamentLexicalEditor\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Majid Al Zariey",
+                    "email": "malzariey@hajarco.com",
+                    "role": "Developer"
+                }
+            ],
+            "description": "Implementation of meta's lexical editor in FilamentPHP, a modern, extensible text editor framework.",
+            "homepage": "https://github.com/malzariey/filament-lexical-editor",
+            "keywords": [
+                "Malzariey",
+                "editor",
+                "filaemntPHP",
+                "filament-lexical-editor",
+                "laravel",
+                "lexical",
+                "rich-text",
+                "text-editor"
+            ],
+            "support": {
+                "issues": "https://github.com/malzariey/filament-lexical-editor/issues",
+                "source": "https://github.com/malzariey/filament-lexical-editor"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/malzariey",
+                    "type": "github"
+                }
+            ],
+            "time": "2026-05-19T11:08:49+00:00"
         },
         {
             "name": "monolog/monolog",
@@ -11562,7 +11635,9 @@
     ],
     "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": [],
+    "stability-flags": {
+        "malzariey/filament-lexical-editor": 10
+    },
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {

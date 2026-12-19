@@ -15,9 +15,14 @@ use App\Models\Freeze;
 use App\Models\GuestInvitation;
 use App\Models\GymClass;
 use App\Models\Invoice;
+use App\Models\Lead;
 use App\Models\Member;
+use App\Models\MemberAddon;
+use App\Models\MemberNote;
 use App\Models\NotificationTemplate;
+use App\Models\Offer;
 use App\Models\Payment;
+use App\Models\Pipeline;
 use App\Models\Plan;
 use App\Models\Subscription;
 use App\Models\User;
@@ -32,14 +37,22 @@ use App\Policies\FreezePolicy;
 use App\Policies\GuestInvitationPolicy;
 use App\Policies\GymClassPolicy;
 use App\Policies\InvoicePolicy;
+use App\Policies\LeadPolicy;
+use App\Policies\MemberAddonPolicy;
+use App\Policies\MemberNotePolicy;
 use App\Policies\MemberPolicy;
 use App\Policies\NotificationTemplatePolicy;
+use App\Policies\OfferPolicy;
 use App\Policies\PaymentPolicy;
+use App\Policies\PipelinePolicy;
 use App\Policies\PlanPolicy;
 use App\Policies\RolePolicy;
 use App\Policies\SubscriptionPolicy;
 use App\Policies\UserPolicy;
 use Asignua\FilamentInfiniteScroll\InfiniteScrollMode;
+use Filament\Notifications\Livewire\Notifications;
+use Filament\Support\Enums\Alignment;
+use Filament\Support\Enums\VerticalAlignment;
 use Filament\Tables\Table;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
@@ -65,6 +78,10 @@ class AppServiceProvider extends ServiceProvider
         // Prevent redundant CSS <link rel="preload"> warnings during Filament SPA navigation
         Vite::usePreloadTagAttributes(false);
 
+        // Position all Filament Toast Notifications at Top Center
+        Notifications::alignment(Alignment::Center);
+        Notifications::verticalAlignment(VerticalAlignment::Start);
+
         // Global Accessible Infinite Loading ("Load More") + Explicit Action Column Header on ALL Filament Tables
         Table::configureUsing(function (Table $table): void {
             $table
@@ -79,6 +96,8 @@ class AppServiceProvider extends ServiceProvider
         $policies = [
             User::class => UserPolicy::class,
             Member::class => MemberPolicy::class,
+            MemberAddon::class => MemberAddonPolicy::class,
+            MemberNote::class => MemberNotePolicy::class,
             Subscription::class => SubscriptionPolicy::class,
             Freeze::class => FreezePolicy::class,
             Payment::class => PaymentPolicy::class,
@@ -94,6 +113,9 @@ class AppServiceProvider extends ServiceProvider
             NotificationTemplate::class => NotificationTemplatePolicy::class,
             GymClass::class => GymClassPolicy::class,
             GuestInvitation::class => GuestInvitationPolicy::class,
+            Lead::class => LeadPolicy::class,
+            Pipeline::class => PipelinePolicy::class,
+            Offer::class => OfferPolicy::class,
             Role::class => RolePolicy::class,
         ];
 

@@ -57,6 +57,8 @@ class MemberResource extends Resource
     {
         return [
             RelationManagers\SubscriptionsRelationManager::class,
+            RelationManagers\MemberAddonsRelationManager::class,
+            RelationManagers\MemberNotesRelationManager::class,
             RelationManagers\FreezesRelationManager::class,
             RelationManagers\GuestInvitationsRelationManager::class,
             RelationManagers\PaymentsRelationManager::class,

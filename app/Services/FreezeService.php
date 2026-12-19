@@ -8,6 +8,7 @@ use App\DTOs\FreezeImpact;
 use App\Enums\FreezeStatus;
 use App\Enums\MemberStatus;
 use App\Enums\SubscriptionStatus;
+use App\Events\FreezeStateChanged;
 use App\Models\Freeze;
 use App\Models\Subscription;
 use Carbon\CarbonImmutable;
@@ -18,6 +19,8 @@ class FreezeService
 {
     public function __construct(
         private readonly FreezePolicyResolver $policyResolver,
+        private readonly SubscriptionService $subscriptionService,
+        private readonly MemberAddonService $memberAddonService,
     ) {}
 
     public function previewImpact(
@@ -32,6 +35,10 @@ class FreezeService
 
         if (! $policy['allowed']) {
             $errors[] = __('freeze.errors.not_allowed');
+        }
+
+        if (! in_array($subscription->status, [SubscriptionStatus::Active, SubscriptionStatus::ExpiringSoon], true)) {
+            $errors[] = __('freeze.errors.subscription_not_freezable');
         }
 
         $days = (int) $startsAt->startOfDay()->diffInDays($endsAt->startOfDay(), false);
@@ -58,6 +65,24 @@ class FreezeService
             ->whereIn('status', [FreezeStatus::Pending, FreezeStatus::Scheduled, FreezeStatus::Active, FreezeStatus::Completed])
             ->orderByDesc('ends_at')
             ->get();
+
+        // Overlap guard against pending/scheduled/active freezes
+        if ($days > 0) {
+            $reqStart = $startsAt->startOfDay();
+            $reqEnd = $endsAt->startOfDay();
+            $hasOverlap = $existingFreezes
+                ->whereIn('status', [FreezeStatus::Pending, FreezeStatus::Scheduled, FreezeStatus::Active])
+                ->contains(static function (Freeze $existing) use ($reqStart, $reqEnd): bool {
+                    $exStart = CarbonImmutable::instance($existing->starts_at)->startOfDay();
+                    $exEnd = CarbonImmutable::instance($existing->ends_at)->startOfDay();
+
+                    return $exStart->lte($reqEnd) && $exEnd->gte($reqStart);
+                });
+
+            if ($hasOverlap) {
+                $errors[] = __('freeze.errors.overlapping_freeze');
+            }
+        }
 
         $gapDays = (int) $policy['gap_between_freezes_days'];
         $lastFreeze = $existingFreezes->first();
@@ -141,6 +166,9 @@ class FreezeService
 
             if ($status === FreezeStatus::Active) {
                 $this->activateLocked($freeze, $subscription);
+                event(new FreezeStateChanged($freeze, 'activated'));
+            } else {
+                event(new FreezeStateChanged($freeze, 'requested'));
             }
 
             return $freeze;
@@ -151,7 +179,16 @@ class FreezeService
     {
         return DB::transaction(function () use ($freeze): Freeze {
             $freeze = Freeze::query()->whereKey($freeze->id)->lockForUpdate()->firstOrFail();
+
+            if ($freeze->status !== FreezeStatus::Pending) {
+                return $freeze;
+            }
+
             $subscription = Subscription::query()->whereKey($freeze->subscription_id)->lockForUpdate()->firstOrFail();
+
+            if (! in_array($subscription->status, [SubscriptionStatus::Active, SubscriptionStatus::ExpiringSoon], true)) {
+                throw new InvalidArgumentException(__('freeze.errors.subscription_not_freezable'));
+            }
 
             $startsTodayOrEarlier = $freeze->starts_at->startOfDay()->lte(now()->startOfDay());
 
@@ -163,7 +200,33 @@ class FreezeService
 
             if ($startsTodayOrEarlier) {
                 $this->activateLocked($freeze, $subscription);
+                event(new FreezeStateChanged($freeze, 'activated'));
+            } else {
+                event(new FreezeStateChanged($freeze, 'approved'));
             }
+
+            return $freeze->refresh();
+        }, attempts: 3);
+    }
+
+    public function activateScheduled(Freeze $freeze): Freeze
+    {
+        return DB::transaction(function () use ($freeze): Freeze {
+            $freeze = Freeze::query()->whereKey($freeze->id)->lockForUpdate()->firstOrFail();
+
+            if ($freeze->status !== FreezeStatus::Scheduled || $freeze->starts_at->startOfDay()->gt(now()->startOfDay())) {
+                return $freeze;
+            }
+
+            $subscription = Subscription::query()->whereKey($freeze->subscription_id)->lockForUpdate()->firstOrFail();
+
+            if (! in_array($subscription->status, [SubscriptionStatus::Active, SubscriptionStatus::ExpiringSoon], true)) {
+                return $freeze;
+            }
+
+            $freeze->update(['status' => FreezeStatus::Active]);
+            $this->activateLocked($freeze, $subscription);
+            event(new FreezeStateChanged($freeze, 'activated'));
 
             return $freeze->refresh();
         }, attempts: 3);
@@ -173,7 +236,7 @@ class FreezeService
     {
         return DB::transaction(function () use ($freeze): Freeze {
             $freeze = Freeze::query()->whereKey($freeze->id)->lockForUpdate()->firstOrFail();
-            $subscription = Subscription::query()->whereKey($freeze->subscription_id)->lockForUpdate()->firstOrFail();
+            $subscription = Subscription::query()->with('plan')->whereKey($freeze->subscription_id)->lockForUpdate()->firstOrFail();
 
             if ($freeze->status !== FreezeStatus::Active) {
                 return $freeze;
@@ -195,7 +258,9 @@ class FreezeService
                 'ends_at' => $newEndsAt,
             ]);
 
-            $subscription->member()->update(['status' => MemberStatus::Active]);
+            $this->subscriptionService->syncStatus($subscription->fresh('plan'));
+            $this->memberAddonService->unfreezeForSubscription($subscription, $daysUsed);
+            event(new FreezeStateChanged($freeze, 'unfrozen'));
 
             return $freeze->refresh();
         }, attempts: 3);
@@ -217,6 +282,8 @@ class FreezeService
                 'notes' => filled($reasonNote) ? trim(($freeze->notes ?? '')."\nRejected: {$reasonNote}") : $freeze->notes,
             ]);
 
+            event(new FreezeStateChanged($freeze, 'rejected'));
+
             return $freeze->refresh();
         }, attempts: 3);
     }
@@ -225,5 +292,6 @@ class FreezeService
     {
         $subscription->update(['status' => SubscriptionStatus::Frozen]);
         $subscription->member()->update(['status' => MemberStatus::Frozen]);
+        $this->memberAddonService->freezeForSubscription($subscription);
     }
 }

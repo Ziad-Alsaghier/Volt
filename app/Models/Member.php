@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Enums\Gender;
 use App\Enums\MemberStatus;
+use App\Services\Crm\ProfileSyncService;
 use App\Traits\Auditable;
 use App\Traits\HasBranchScope;
 use App\Traits\HasMediaCollections;
@@ -49,6 +50,7 @@ class Member extends Model implements HasMedia
         'emergency_contact_phone',
         'health_notes',
         'source_id',
+        'lead_id',
         'assigned_trainer_id',
         'status',
         'blocked_reason',
@@ -82,17 +84,18 @@ class Member extends Model implements HasMedia
             }
 
             if (blank($member->member_code)) {
-                $next = (int) (self::withTrashed()->max('id') ?? 0) + 1001;
-                $member->member_code = 'VG-'.str_pad((string) $next, 4, '0', STR_PAD_LEFT);
+                $member->member_code = 'VG-'.strtoupper(Str::random(6));
             }
         });
 
         static::saving(function (self $member): void {
             if ($member->isDirty('national_id')) {
-                $member->national_id_hash = filled($member->national_id)
-                    ? hash_hmac('sha256', trim((string) $member->national_id), (string) config('app.key'))
-                    : null;
+                $member->national_id_hash = ProfileSyncService::hashNationalId($member->national_id);
             }
+        });
+
+        static::saved(function (self $member): void {
+            app(ProfileSyncService::class)->syncFromMember($member);
         });
     }
 
@@ -144,5 +147,15 @@ class Member extends Model implements HasMedia
     public function guestInvitations(): HasMany
     {
         return $this->hasMany(GuestInvitation::class);
+    }
+
+    public function memberAddons(): HasMany
+    {
+        return $this->hasMany(MemberAddon::class);
+    }
+
+    public function richNotes(): HasMany
+    {
+        return $this->hasMany(MemberNote::class)->latest('is_pinned')->latest('id');
     }
 }

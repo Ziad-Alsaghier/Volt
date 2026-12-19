@@ -27,6 +27,9 @@ class Subscription extends Model
         'member_id',
         'plan_id',
         'branch_id',
+        'lead_id',
+        'offer_id',
+        'sales_owner_id',
         'starts_at',
         'ends_at',
         'original_ends_at',
@@ -117,6 +120,11 @@ class Subscription extends Model
     public function guestInvitations(): HasMany
     {
         return $this->hasMany(GuestInvitation::class);
+    }
+
+    public function memberAddons(): HasMany
+    {
+        return $this->hasMany(MemberAddon::class);
     }
 
     public function remainingInvitations(): int

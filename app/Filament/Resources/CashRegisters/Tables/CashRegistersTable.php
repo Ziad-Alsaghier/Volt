@@ -17,6 +17,7 @@ use Filament\Notifications\Notification;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 
 class CashRegistersTable
 {
@@ -47,29 +48,42 @@ class CashRegistersTable
                         TextInput::make('counted_cash_halalas')
                             ->label(__('modules.cash_register.counted_cash'))
                             ->numeric()
+                            ->minValue(0)
                             ->required(),
                     ])
                     ->action(function (CashRegister $record, array $data): void {
-                        $cashSales = (int) Payment::query()
-                            ->where('branch_id', $record->branch_id)
-                            ->where('method', PaymentMethod::Cash)
-                            ->where('status', PaymentStatus::Paid)
-                            ->where('paid_at', '>=', $record->opened_at)
-                            ->sum('amount_halalas');
+                        $closed = DB::transaction(function () use ($record, $data): bool {
+                            $locked = CashRegister::query()->whereKey($record->id)->lockForUpdate()->firstOrFail();
 
-                        $expected = $record->opening_cash_halalas + $cashSales;
-                        $counted = (int) $data['counted_cash_halalas'];
+                            if ($locked->status !== 'open') {
+                                return false;
+                            }
 
-                        $record->update([
-                            'closed_by' => auth()->id(),
-                            'closed_at' => now(),
-                            'expected_cash_halalas' => $expected,
-                            'counted_cash_halalas' => $counted,
-                            'variance_halalas' => $counted - $expected,
-                            'status' => 'closed',
-                        ]);
+                            $cashSales = (int) Payment::query()
+                                ->where('branch_id', $locked->branch_id)
+                                ->where('method', PaymentMethod::Cash)
+                                ->where('status', PaymentStatus::Paid)
+                                ->where('paid_at', '>=', $locked->opened_at)
+                                ->sum('amount_halalas');
 
-                        Notification::make()->title(__('modules.cash_register.shift_closed'))->success()->send();
+                            $expected = $locked->opening_cash_halalas + $cashSales;
+                            $counted = max(0, (int) $data['counted_cash_halalas']);
+
+                            $locked->update([
+                                'closed_by' => auth()->id(),
+                                'closed_at' => now(),
+                                'expected_cash_halalas' => $expected,
+                                'counted_cash_halalas' => $counted,
+                                'variance_halalas' => $counted - $expected,
+                                'status' => 'closed',
+                            ]);
+
+                            return true;
+                        }, attempts: 3);
+
+                        if ($closed) {
+                            Notification::make()->title(__('modules.cash_register.shift_closed'))->success()->send();
+                        }
                     }),
                 ActionGroup::make([
                     EditAction::make(),

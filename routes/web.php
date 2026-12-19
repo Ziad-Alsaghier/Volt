@@ -79,6 +79,6 @@ Route::prefix('portal')->name('portal.')->group(function (): void {
     Route::get('/login', [MemberPortalController::class, 'showLogin'])->name('login');
     Route::post('/login', [MemberPortalController::class, 'login'])->middleware('throttle:member-portal-login')->name('login.submit');
     Route::get('/', [MemberPortalController::class, 'dashboard'])->name('dashboard');
-    Route::post('/freeze', [MemberPortalController::class, 'requestFreeze'])->name('freeze.store');
+    Route::post('/freeze', [MemberPortalController::class, 'requestFreeze'])->middleware('throttle:15,1')->name('freeze.store');
     Route::post('/logout', [MemberPortalController::class, 'logout'])->name('logout');
 });

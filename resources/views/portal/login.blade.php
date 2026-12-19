@@ -13,6 +13,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-dvh bg-[#07070A] text-white antialiased">
+    <x-volt.toast-center />
     <div class="min-h-dvh w-full grid grid-cols-1 lg:grid-cols-12">
         {{-- Left/Start 7 Cols: Cinematic Volt Electric Stage --}}
         <div class="lg:col-span-7 flex w-full">

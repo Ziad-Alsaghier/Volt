@@ -27,12 +27,15 @@ class VoltPermissionsAndModulesSeeder extends Seeder
     {
         // 1. Granular RBAC Permissions Matrix
         $modules = [
-            'members', 'subscriptions', 'freezes', 'invitations', 'payments', 'checkins',
+            'members', 'member_addons', 'member_notes', 'subscriptions', 'freezes', 'invitations', 'payments', 'checkins',
             'plans', 'branches', 'expenses', 'cash_registers', 'classes', 'roles',
         ];
         $actions = ['view', 'create', 'update', 'delete'];
 
-        $allPermissions = ['checkins.override', 'settings.update', 'reports.view', 'audit_logs.view'];
+        $allPermissions = [
+            'checkins.override', 'settings.update', 'reports.view', 'audit_logs.view',
+            'member_addons.deduct', 'member_addons.reverse',
+        ];
         foreach ($modules as $module) {
             foreach ($actions as $action) {
                 $allPermissions[] = "{$module}.{$action}";
@@ -49,6 +52,8 @@ class VoltPermissionsAndModulesSeeder extends Seeder
             'Owner' => $allPermissions,
             'Branch Manager' => [
                 'members.view', 'members.create', 'members.update',
+                'member_addons.view', 'member_addons.create', 'member_addons.update', 'member_addons.delete', 'member_addons.deduct', 'member_addons.reverse',
+                'member_notes.view', 'member_notes.create', 'member_notes.update', 'member_notes.delete',
                 'subscriptions.view', 'subscriptions.create', 'subscriptions.update',
                 'freezes.view', 'freezes.create', 'freezes.update',
                 'invitations.view', 'invitations.create', 'invitations.update',
@@ -61,6 +66,8 @@ class VoltPermissionsAndModulesSeeder extends Seeder
             ],
             'Receptionist' => [
                 'members.view', 'members.create', 'members.update',
+                'member_addons.view', 'member_addons.create', 'member_addons.deduct',
+                'member_notes.view', 'member_notes.create',
                 'subscriptions.view', 'subscriptions.create',
                 'freezes.view', 'freezes.create',
                 'invitations.view', 'invitations.create', 'invitations.update',
@@ -70,17 +77,20 @@ class VoltPermissionsAndModulesSeeder extends Seeder
                 'cash_registers.view', 'cash_registers.create',
             ],
             'Accountant' => [
-                'members.view', 'subscriptions.view',
+                'members.view', 'member_addons.view', 'subscriptions.view',
                 'payments.view', 'payments.create', 'payments.update',
                 'expenses.view', 'expenses.create', 'expenses.update', 'expenses.delete',
                 'cash_registers.view', 'cash_registers.update',
                 'reports.view',
             ],
             'Trainer' => [
-                'members.view', 'classes.view', 'classes.create', 'classes.update',
+                'members.view', 'member_addons.view', 'member_addons.deduct',
+                'member_notes.view', 'member_notes.create', 'member_notes.update',
+                'classes.view', 'classes.create', 'classes.update',
             ],
             'Sales' => [
                 'members.view', 'members.create', 'members.update',
+                'member_addons.view', 'member_addons.create',
                 'subscriptions.view', 'subscriptions.create',
                 'plans.view',
             ],

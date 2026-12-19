@@ -5,17 +5,22 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Enums\DurationUnit;
+use App\Enums\FreezeStatus;
 use App\Enums\MemberStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Enums\StartRule;
 use App\Enums\SubscriptionStatus;
+use App\Events\SubscriptionCancelled;
+use App\Events\SubscriptionCreated;
+use App\Models\Freeze;
 use App\Models\Member;
 use App\Models\Payment;
 use App\Models\Plan;
 use App\Models\Subscription;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
+use InvalidArgumentException;
 
 class SubscriptionService
 {
@@ -37,8 +42,14 @@ class SubscriptionService
         return DB::transaction(function () use ($member, $plan, $options): Subscription {
             $member = Member::query()->whereKey($member->id)->lockForUpdate()->firstOrFail();
 
-            $discountHalalas = max(0, (int) ($options['discount_halalas'] ?? 0));
-            $subtotal = max(0, ($plan->price_halalas + $plan->joining_fee_halalas) - $discountHalalas);
+            $grossHalalas = $plan->price_halalas + $plan->joining_fee_halalas;
+            $rawDiscount = (int) ($options['discount_halalas'] ?? 0);
+            if ($rawDiscount < 0 || $rawDiscount > $grossHalalas) {
+                throw new InvalidArgumentException(__('subscriptions.errors.invalid_discount'));
+            }
+
+            $discountHalalas = $rawDiscount;
+            $subtotal = max(0, $grossHalalas - $discountHalalas);
             $taxRate = (float) ($options['tax_rate'] ?? $plan->tax_rate ?? config('volt.vat_rate', 15.0));
             $taxHalalas = (int) round($subtotal * ($taxRate / 100));
             $totalHalalas = $subtotal + $taxHalalas;
@@ -77,7 +88,7 @@ class SubscriptionService
                 'invitations_total' => (int) $plan->invitations_count,
                 'invitations_used' => 0,
                 'auto_renew' => (bool) ($options['auto_renew'] ?? false),
-                'created_by' => auth()->id(),
+                'created_by' => $options['created_by'] ?? auth()->id(),
             ]);
 
             if ($paidHalalas > 0) {
@@ -90,15 +101,76 @@ class SubscriptionService
                     'status' => PaymentStatus::Paid,
                     'reference' => $options['payment_reference'] ?? null,
                     'paid_at' => now(),
-                    'received_by' => auth()->id(),
+                    'received_by' => $options['created_by'] ?? auth()->id(),
                 ]);
             }
 
-            if ($status === SubscriptionStatus::Active) {
+            if ($status === SubscriptionStatus::Active && $member->status !== MemberStatus::Blocked) {
                 $member->update(['status' => MemberStatus::Active]);
             }
 
+            event(new SubscriptionCreated($subscription));
+
             return $subscription;
+        }, attempts: 3);
+    }
+
+    public function cancel(Subscription $subscription, string $reason): Subscription
+    {
+        $cleanReason = trim($reason);
+        if ($cleanReason === '') {
+            throw new InvalidArgumentException(__('subscriptions.errors.cancel_reason_required'));
+        }
+
+        return DB::transaction(function () use ($subscription, $cleanReason): Subscription {
+            $locked = Subscription::query()->whereKey($subscription->id)->lockForUpdate()->firstOrFail();
+
+            if ($locked->status === SubscriptionStatus::Cancelled) {
+                return $locked;
+            }
+
+            $locked->update([
+                'status' => SubscriptionStatus::Cancelled,
+                'cancelled_at' => now(),
+                'cancelled_reason' => $cleanReason,
+            ]);
+
+            // Cancel any pending, scheduled, or active freezes attached to this subscription
+            Freeze::query()
+                ->where('subscription_id', $locked->id)
+                ->whereIn('status', [FreezeStatus::Pending, FreezeStatus::Scheduled, FreezeStatus::Active])
+                ->update(['status' => FreezeStatus::Cancelled]);
+
+            $this->resyncMemberStatus($locked->member_id);
+
+            event(new SubscriptionCancelled($locked, $cleanReason));
+
+            return $locked->refresh();
+        }, attempts: 3);
+    }
+
+    public function extend(Subscription $subscription, int $days): Subscription
+    {
+        if ($days < 1 || $days > 365) {
+            throw new InvalidArgumentException(__('subscriptions.errors.invalid_extend_days'));
+        }
+
+        return DB::transaction(function () use ($subscription, $days): Subscription {
+            $locked = Subscription::query()->with('plan')->whereKey($subscription->id)->lockForUpdate()->firstOrFail();
+
+            if ($locked->status === SubscriptionStatus::Cancelled) {
+                throw new InvalidArgumentException(__('subscriptions.errors.cannot_extend_cancelled'));
+            }
+
+            $base = ($locked->ends_at !== null && $locked->ends_at->isFuture())
+                ? $locked->ends_at->copy()
+                : now();
+
+            $locked->update([
+                'ends_at' => $base->addDays($days),
+            ]);
+
+            return $this->syncStatus($locked->fresh('plan'));
         }, attempts: 3);
     }
 
@@ -109,6 +181,16 @@ class SubscriptionService
         }
 
         $now = now();
+
+        if ($subscription->status === SubscriptionStatus::Queued) {
+            if ($subscription->starts_at !== null && $subscription->starts_at->lte($now)) {
+                $subscription->update(['status' => SubscriptionStatus::Active]);
+                $this->resyncMemberStatus($subscription->member_id);
+            } else {
+                return $subscription;
+            }
+        }
+
         $expiringDays = (int) config('volt-subscription.expiring_soon_days', 7);
         $graceDays = (int) ($subscription->plan?->grace_days ?? config('volt-subscription.grace_period_days', 3));
 
@@ -125,14 +207,35 @@ class SubscriptionService
 
         if ($subscription->status !== $newStatus) {
             $subscription->update(['status' => $newStatus]);
-            $memberStatus = match ($newStatus) {
-                SubscriptionStatus::Expired => MemberStatus::Expired,
-                SubscriptionStatus::ExpiringSoon, SubscriptionStatus::Grace => MemberStatus::ExpiringSoon,
-                default => MemberStatus::Active,
-            };
-            $subscription->member()->update(['status' => $memberStatus]);
         }
 
-        return $subscription;
+        $this->resyncMemberStatus($subscription->member_id);
+
+        return $subscription->refresh();
+    }
+
+    private function resyncMemberStatus(int $memberId): void
+    {
+        $member = Member::query()->whereKey($memberId)->lockForUpdate()->first();
+        if ($member === null || in_array($member->status, [MemberStatus::Blocked, MemberStatus::Archived], true)) {
+            return;
+        }
+
+        $statuses = Subscription::query()
+            ->where('member_id', $memberId)
+            ->pluck('status')
+            ->all();
+
+        $nextStatus = match (true) {
+            in_array(SubscriptionStatus::Active, $statuses, true) => MemberStatus::Active,
+            in_array(SubscriptionStatus::ExpiringSoon, $statuses, true),
+            in_array(SubscriptionStatus::Grace, $statuses, true) => MemberStatus::ExpiringSoon,
+            in_array(SubscriptionStatus::Frozen, $statuses, true) => MemberStatus::Frozen,
+            default => MemberStatus::Expired,
+        };
+
+        if ($member->status !== $nextStatus) {
+            $member->update(['status' => $nextStatus]);
+        }
     }
 }

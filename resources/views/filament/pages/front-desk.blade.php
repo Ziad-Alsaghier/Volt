@@ -139,6 +139,7 @@
                         @php
                             $tabs = [
                                 'overview' => __('checkin.tabs.overview'),
+                                'addons' => __('checkin.tabs.addons').($member->memberAddons->isNotEmpty() ? " ({$member->memberAddons->count()})" : ''),
                                 'invitation' => __('checkin.tabs.invitation')." ({$remainingInvites})",
                                 'freeze' => __('checkin.tabs.freeze'),
                                 'renew_pay' => __('checkin.tabs.renew_pay'),
@@ -213,6 +214,59 @@
                             </div>
                         @endif
 
+                        {{-- Pinned Reception Alert Notes --}}
+                        @if ($member->richNotes->isNotEmpty())
+                            <div class="space-y-2">
+                                @foreach ($member->richNotes as $alertNote)
+                                    <div class="rounded-xl border border-[#E01B1B]/60 bg-[#E01B1B]/12 p-3 text-xs space-y-1">
+                                        <div class="font-extrabold text-[#FFB4AA]">⚠ {{ $alertNote->title }}</div>
+                                        <div class="volt-rich-content text-white">{!! $alertNote->safeContent() !!}</div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @endif
+
+                        {{-- Quick Member Add-ons Strip (Confirmed Deduct + Full History) --}}
+                        @if ($member->memberAddons->isNotEmpty())
+                            <div class="pt-2 border-t border-white/10 space-y-2">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="text-[11px] font-bold uppercase tracking-wider text-[#AE8883]">{{ __('addons.plural') }}</div>
+                                    <button
+                                        type="button"
+                                        wire:click="setTab('addons')"
+                                        class="text-[11px] font-bold text-[#00A6E0] hover:underline cursor-pointer"
+                                    >
+                                        {{ __('addons.actions.view_full_history') }} →
+                                    </button>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                    @foreach ($member->memberAddons as $ma)
+                                        <div class="rounded-xl bg-white/5 border border-white/10 px-3 py-2.5 flex items-center justify-between gap-2 text-xs">
+                                            <div class="min-w-0">
+                                                <div class="font-bold text-white truncate">{{ $ma->addon?->getTranslation('name', app()->getLocale()) }}</div>
+                                                <div class="text-[11px] text-[#AE8883]">
+                                                    {{ $ma->category->getLabel() }} ·
+                                                    <span class="font-mono font-bold text-zinc-200">{{ $ma->sessions_total !== null ? $ma->remainingSessions().'/'.$ma->sessions_total : __('addons.fields.unlimited') }}</span>
+                                                </div>
+                                            </div>
+                                            <div class="flex items-center gap-1.5 shrink-0">
+                                                <x-filament::button size="xs" color="gray" outlined icon="heroicon-o-clock" wire:click="openAddonHistory({{ $ma->id }})">
+                                                    {{ __('addons.actions.history') }}
+                                                </x-filament::button>
+                                                @if ($ma->isDeductible())
+                                                    <x-filament::button size="xs" color="primary" wire:click="openDeductModal({{ $ma->id }})">
+                                                        -1 {{ __('addons.fields.session_unit') }}
+                                                    </x-filament::button>
+                                                @else
+                                                    <span class="text-[10px] font-bold text-zinc-400">{{ $ma->status->getLabel() }}</span>
+                                                @endif
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @endif
+
                         {{-- Quick History Strip --}}
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-white/10 text-xs">
                             <div>
@@ -237,6 +291,62 @@
                                     <p class="text-zinc-500">—</p>
                                 @endforelse
                             </div>
+                        </div>
+                    @endif
+
+                    {{-- TAB: ADD-ONS & FULL USAGE HISTORY (with Return Session) --}}
+                    @if ($activeTab === 'addons')
+                        @php
+                            $activeAddon = $member->memberAddons->firstWhere('id', $selectedHistoryAddonId)
+                                ?? $member->memberAddons->first();
+                        @endphp
+                        <div class="space-y-4">
+                            @if ($member->memberAddons->isEmpty())
+                                <div class="rounded-xl border border-dashed border-white/15 py-8 text-center text-xs text-zinc-400">
+                                    {{ __('addons.history.no_addons_assigned') }}
+                                </div>
+                            @else
+                                <div class="flex flex-wrap gap-2">
+                                    @foreach ($member->memberAddons as $ma)
+                                        <button
+                                            type="button"
+                                            wire:click="openAddonHistory({{ $ma->id }})"
+                                            class="px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer border {{ $activeAddon?->id === $ma->id ? 'bg-[#00A6E0]/20 border-[#00A6E0] text-white' : 'bg-white/5 border-white/10 text-zinc-300 hover:bg-white/10' }}"
+                                        >
+                                            <span>{{ $ma->addon?->getTranslation('name', app()->getLocale()) }}</span>
+                                            <span class="font-mono ms-1.5 opacity-80">
+                                                ({{ $ma->sessions_total !== null ? $ma->remainingSessions().'/'.$ma->sessions_total : '∞' }})
+                                            </span>
+                                        </button>
+                                    @endforeach
+                                </div>
+
+                                @if ($activeAddon)
+                                    <div class="rounded-xl bg-black/30 border border-white/10 p-4 flex flex-wrap items-center justify-between gap-3">
+                                        <div class="space-y-0.5 text-xs">
+                                            <div class="font-extrabold text-sm text-white">
+                                                {{ $activeAddon->addon?->getTranslation('name', app()->getLocale()) }}
+                                                <span class="font-mono text-zinc-400 ms-1.5">{{ $activeAddon->code }}</span>
+                                            </div>
+                                            <div class="text-zinc-400">
+                                                {{ $activeAddon->category->getLabel() }}
+                                                · {{ $activeAddon->trainer?->name ?? __('addons.fields.no_trainer') }}
+                                                · {{ __('subscriptions.fields.ends_at') }}: {{ $activeAddon->ends_at?->format('Y-m-d') ?? '—' }}
+                                            </div>
+                                        </div>
+                                        @if ($activeAddon->isDeductible())
+                                            <x-filament::button size="sm" color="primary" icon="heroicon-o-minus-circle" wire:click="openDeductModal({{ $activeAddon->id }})">
+                                                {{ __('addons.actions.deduct') }}
+                                            </x-filament::button>
+                                        @endif
+                                    </div>
+
+                                    <livewire:addon-usage-history
+                                        :member-addon-id="$activeAddon->id"
+                                        :key="'fd-addon-hist-'.$activeAddon->id"
+                                    />
+                                @endif
+                            @endif
                         </div>
                     @endif
 
@@ -520,4 +630,135 @@
             </div>
         </div>
     </div>
+
+    {{-- CONFIRMATION POPUP: DEDUCT SESSION FROM ADD-ON --}}
+    @if ($this->deductAddon)
+        @php
+            $da = $this->deductAddon;
+            $daBefore = $da->remainingSessions();
+            $daQty = max(1, (int) $deductQuantity);
+            $daAfter = $daBefore !== null ? max(0, $daBefore - $daQty) : null;
+        @endphp
+        <div
+            class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
+            role="dialog"
+            aria-modal="true"
+            x-data
+            x-on:keydown.escape.window="$wire.closeDeductModal()"
+        >
+            <div class="w-full max-w-lg rounded-2xl border border-[#E01B1B]/45 bg-white dark:bg-[#141418] p-5 sm:p-6 shadow-2xl space-y-4">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-widest text-[#E01B1B]">
+                            ⚡ {{ __('addons.modals.deduct_title') }}
+                        </span>
+                        <h3 class="text-lg font-extrabold text-zinc-900 dark:text-white mt-1">
+                            {{ $da->addon?->getTranslation('name', app()->getLocale()) }}
+                        </h3>
+                        <p class="text-xs text-zinc-500 dark:text-zinc-400">
+                            {{ $da->member?->getTranslation('name', app()->getLocale()) }} · <span class="font-mono">{{ $da->member?->member_code }}</span> · {{ $da->category->getLabel() }}
+                        </p>
+                    </div>
+                    <button
+                        type="button"
+                        wire:click="closeDeductModal"
+                        class="rounded-lg p-1.5 text-zinc-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                        aria-label="{{ __('addons.actions.close') }}"
+                    >
+                        ✕
+                    </button>
+                </div>
+
+                {{-- Live Before → After Balance Preview --}}
+                <div class="rounded-xl bg-[#E01B1B]/10 border border-[#E01B1B]/30 p-3.5 flex items-center justify-between text-xs">
+                    <div>
+                        <div class="text-zinc-500 dark:text-zinc-400">{{ __('addons.modals.balance_before') }}</div>
+                        <div class="font-mono text-xl font-extrabold text-zinc-900 dark:text-white">
+                            {{ $daBefore !== null ? $daBefore.' / '.$da->sessions_total : '∞' }}
+                        </div>
+                    </div>
+                    <span class="text-[#E01B1B] font-bold text-xl">→</span>
+                    <div class="text-end">
+                        <div class="text-zinc-500 dark:text-zinc-400">{{ __('addons.modals.balance_after') }}</div>
+                        <div class="font-mono text-xl font-extrabold {{ $daAfter === 0 ? 'text-amber-500' : 'text-emerald-500 dark:text-emerald-400' }}">
+                            {{ $daAfter !== null ? $daAfter.' / '.$da->sessions_total : '∞' }}
+                        </div>
+                    </div>
+                </div>
+
+                <form wire:submit="confirmDeductAddon" class="space-y-3.5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-200 mb-1">
+                                {{ __('addons.fields.deduct_quantity') }}
+                            </label>
+                            <input
+                                type="number"
+                                wire:model.live="deductQuantity"
+                                min="1"
+                                max="{{ $daBefore ?? 50 }}"
+                                class="w-full min-h-10 px-3 rounded-xl bg-zinc-50 dark:bg-[#0B0B0E] border border-zinc-300 dark:border-white/15 text-sm text-zinc-900 dark:text-white font-mono"
+                            />
+                            @error('deductQuantity') <p class="text-xs text-[#E01B1B] mt-1">{{ $message }}</p> @enderror
+                        </div>
+
+                        @if ($da->category->value === 'classes')
+                            <div>
+                                <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-200 mb-1">
+                                    {{ __('addons.details.select_class') }}
+                                </label>
+                                <select
+                                    wire:model="deductClassId"
+                                    class="w-full min-h-10 px-3 rounded-xl bg-zinc-50 dark:bg-[#0B0B0E] border border-zinc-300 dark:border-white/15 text-sm text-zinc-900 dark:text-white"
+                                >
+                                    <option value="">—</option>
+                                    @foreach ($this->availableClasses as $cls)
+                                        <option value="{{ $cls->id }}">{{ $cls->getTranslation('name', app()->getLocale()) }} ({{ $cls->starts_at }})</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        @endif
+                    </div>
+
+                    @if ($da->category->value === 'nutrition')
+                        <div class="grid grid-cols-3 gap-2.5">
+                            <div>
+                                <label class="block text-[11px] font-bold text-zinc-600 dark:text-zinc-300 mb-1">{{ __('addons.details.current_weight') }}</label>
+                                <input type="number" step="0.1" wire:model="deductWeightKg" class="w-full min-h-10 px-2.5 rounded-xl bg-zinc-50 dark:bg-[#0B0B0E] border border-zinc-300 dark:border-white/15 text-xs text-zinc-900 dark:text-white font-mono" />
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-zinc-600 dark:text-zinc-300 mb-1">{{ __('addons.details.body_fat_pct') }}</label>
+                                <input type="number" step="0.1" wire:model="deductBodyFatPct" class="w-full min-h-10 px-2.5 rounded-xl bg-zinc-50 dark:bg-[#0B0B0E] border border-zinc-300 dark:border-white/15 text-xs text-zinc-900 dark:text-white font-mono" />
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-zinc-600 dark:text-zinc-300 mb-1">{{ __('addons.details.daily_calories') }}</label>
+                                <input type="number" wire:model="deductCalories" class="w-full min-h-10 px-2.5 rounded-xl bg-zinc-50 dark:bg-[#0B0B0E] border border-zinc-300 dark:border-white/15 text-xs text-zinc-900 dark:text-white font-mono" />
+                            </div>
+                        </div>
+                    @endif
+
+                    <div>
+                        <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-200 mb-1">
+                            {{ __('members.fields.notes') }}
+                        </label>
+                        <textarea
+                            wire:model="deductNotes"
+                            rows="2"
+                            placeholder="{{ __('addons.modals.deduct_notes_placeholder') }}"
+                            class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-[#0B0B0E] border border-zinc-300 dark:border-white/15 text-sm text-zinc-900 dark:text-white"
+                        ></textarea>
+                    </div>
+
+                    <div class="flex items-center justify-end gap-2 pt-1">
+                        <x-filament::button type="button" color="gray" wire:click="closeDeductModal">
+                            {{ __('addons.actions.close') }}
+                        </x-filament::button>
+                        <x-filament::button type="submit" color="primary" icon="heroicon-o-check-circle" wire:loading.attr="disabled">
+                            {{ __('addons.modals.confirm_deduct') }}
+                        </x-filament::button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    @endif
 </x-filament-panels::page>

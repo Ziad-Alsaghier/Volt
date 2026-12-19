@@ -54,8 +54,7 @@ class Invoice extends Model
                 $invoice->ulid = (string) Str::ulid();
             }
             if (blank($invoice->invoice_no)) {
-                $next = (int) (self::withTrashed()->max('id') ?? 0) + 1001;
-                $invoice->invoice_no = 'INV-'.now()->format('Y').'-'.$next;
+                $invoice->invoice_no = 'INV-'.now()->format('Ymd').'-'.strtoupper(Str::random(6));
             }
         });
     }

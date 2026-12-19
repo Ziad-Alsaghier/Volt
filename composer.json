@@ -12,6 +12,7 @@
         "filament/spatie-laravel-media-library-plugin": "^5.12",
         "laravel/framework": "^13.17",
         "laravel/tinker": "^3.0",
+        "malzariey/filament-lexical-editor": "^5.0@beta",
         "spatie/laravel-permission": "^8.6",
         "spatie/laravel-translatable": "^6.15"
     },

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Filament\Pages;
 
+use App\Services\DashboardCacheInvalidator;
 use App\Services\SettingsService;
 use BackedEnum;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
-use Illuminate\Support\Facades\Cache;
 use UnitEnum;
 
 class VoltSettings extends Page
@@ -197,10 +197,12 @@ class VoltSettings extends Page
             'gracePeriodDays' => ['required', 'integer', 'min:0', 'max:30'],
             'checkinCooldownMinutes' => ['required', 'integer', 'min:0', 'max:240'],
             'checkinAutoCheckoutHours' => ['required', 'integer', 'min:1', 'max:24'],
+            'ladiesOnlyStart' => ['required', 'date_format:H:i'],
+            'ladiesOnlyEnd' => ['required', 'date_format:H:i', 'after:ladiesOnlyStart'],
             'freezeMaxTotalDays' => ['required', 'integer', 'min:1', 'max:365'],
             'freezeMaxCount' => ['required', 'integer', 'min:1', 'max:20'],
-            'freezeMinDays' => ['required', 'integer', 'min:1', 'max:60'],
-            'freezeMaxDaysPerFreeze' => ['required', 'integer', 'min:1', 'max:180'],
+            'freezeMinDays' => ['required', 'integer', 'min:1', 'max:60', 'lte:freezeMaxDaysPerFreeze'],
+            'freezeMaxDaysPerFreeze' => ['required', 'integer', 'min:1', 'max:180', 'lte:freezeMaxTotalDays'],
             'freezeFeeAmount' => ['required', 'numeric', 'min:0'],
         ]);
 
@@ -243,10 +245,10 @@ class VoltSettings extends Page
         $settings->set('notifications', 'remind_3d', $this->remind3d, 'boolean');
         $settings->set('notifications', 'remind_1d', $this->remind1d, 'boolean');
 
-        // Immediately propagate into live runtime config + clear cached dashboard analytics
+        // Immediately propagate into live runtime config + targeted dashboard cache invalidation
         $settings->reset();
         $settings->syncRuntimeConfig();
-        Cache::flush();
+        app(DashboardCacheInvalidator::class)->forgetAll();
 
         Notification::make()
             ->title(__('modules.settings.saved_synced'))

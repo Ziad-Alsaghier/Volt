@@ -4,18 +4,22 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
+use App\Enums\AddonCategory;
 use App\Enums\CheckInMethod;
 use App\Enums\CheckInStatus;
 use App\Enums\DurationUnit;
 use App\Enums\FeatureType;
 use App\Enums\FreezeStatus;
 use App\Enums\Gender;
+use App\Enums\MemberAddonStatus;
+use App\Enums\MemberNoteType;
 use App\Enums\MemberStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Enums\PlanType;
 use App\Enums\StartRule;
 use App\Enums\SubscriptionStatus;
+use App\Models\Addon;
 use App\Models\Branch;
 use App\Models\CheckIn;
 use App\Models\Expense;
@@ -24,6 +28,9 @@ use App\Models\Feature;
 use App\Models\Freeze;
 use App\Models\GuestInvitation;
 use App\Models\Member;
+use App\Models\MemberAddon;
+use App\Models\MemberAddonUsage;
+use App\Models\MemberNote;
 use App\Models\MemberSource;
 use App\Models\Payment;
 use App\Models\Plan;
@@ -31,6 +38,7 @@ use App\Models\Subscription;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
 class VoltDemoSeeder extends Seeder
@@ -41,6 +49,35 @@ class VoltDemoSeeder extends Seeder
         foreach (['Super Admin', 'Owner', 'Branch Manager', 'Receptionist', 'Accountant', 'Trainer', 'Sales'] as $roleName) {
             Role::firstOrCreate(['name' => $roleName, 'guard_name' => 'web']);
         }
+
+        // 1b. Member Add-ons permissions (idempotent)
+        $addonPermissions = [
+            'member_addons.view',
+            'member_addons.create',
+            'member_addons.update',
+            'member_addons.delete',
+            'member_addons.deduct',
+            'member_addons.reverse',
+        ];
+        foreach ($addonPermissions as $perm) {
+            Permission::firstOrCreate(['name' => $perm, 'guard_name' => 'web']);
+        }
+        Role::findByName('Super Admin')->givePermissionTo($addonPermissions);
+        Role::findByName('Owner')->givePermissionTo($addonPermissions);
+        Role::findByName('Branch Manager')->givePermissionTo($addonPermissions);
+        Role::findByName('Receptionist')->givePermissionTo(['member_addons.view', 'member_addons.create', 'member_addons.deduct']);
+        Role::findByName('Trainer')->givePermissionTo(['member_addons.view', 'member_addons.deduct']);
+
+        // 1c. Member Rich Notes permissions (idempotent)
+        $notePermissions = ['member_notes.view', 'member_notes.create', 'member_notes.update', 'member_notes.delete'];
+        foreach ($notePermissions as $perm) {
+            Permission::firstOrCreate(['name' => $perm, 'guard_name' => 'web']);
+        }
+        Role::findByName('Super Admin')->givePermissionTo($notePermissions);
+        Role::findByName('Owner')->givePermissionTo($notePermissions);
+        Role::findByName('Branch Manager')->givePermissionTo($notePermissions);
+        Role::findByName('Receptionist')->givePermissionTo(['member_notes.view', 'member_notes.create']);
+        Role::findByName('Trainer')->givePermissionTo(['member_notes.view', 'member_notes.create', 'member_notes.update']);
 
         // 2. Branches (Saudi Arabia: Riyadh Flagship + Jeddah)
         $riyadh = Branch::query()->firstOrCreate(
@@ -511,6 +548,184 @@ class VoltDemoSeeder extends Seeder
                 'guest_phone' => '+966559001122',
                 'status' => 'redeemed',
                 'redeemed_at' => now()->subDays(2),
+            ],
+        );
+
+        // Seed Official Add-ons Catalog (Classes / Coaching / Nutrition)
+        $defaultTrainerId = User::query()->where('email', 'manager@voltgym.test')->value('id');
+        $addonCatalog = [
+            [
+                'en' => 'Group Classes Pack (12 Sessions)',
+                'ar' => 'باقة حصص جماعية (12 حصة)',
+                'category' => AddonCategory::Classes,
+                'price' => 90000,
+                'sessions' => 12,
+                'days' => 45,
+                'minutes' => 50,
+                'color' => '#00A6E0',
+                'metadata' => ['class_level' => 'all'],
+            ],
+            [
+                'en' => 'Personal Coaching PT (12 Sessions)',
+                'ar' => 'تدريب شخصي PT (12 جلسة)',
+                'category' => AddonCategory::Coaching,
+                'price' => 240000,
+                'sessions' => 12,
+                'days' => 60,
+                'minutes' => 60,
+                'color' => '#E01B1B',
+                'metadata' => ['training_goal' => 'hypertrophy', 'sessions_per_week' => 3],
+            ],
+            [
+                'en' => 'Nutrition & InBody Plan (4 Follow-ups)',
+                'ar' => 'برنامج تغذية ومتابعة InBody (4 جلسات)',
+                'category' => AddonCategory::Nutrition,
+                'price' => 120000,
+                'sessions' => 4,
+                'days' => 60,
+                'minutes' => 30,
+                'color' => '#10B981',
+                'metadata' => ['diet_type' => 'high_protein', 'includes_inbody' => true, 'check_in_frequency_days' => 14],
+            ],
+        ];
+
+        $seededAddons = [];
+        foreach ($addonCatalog as $item) {
+            $seededAddons[$item['category']->value] = Addon::query()->firstOrCreate(
+                ['name->en' => $item['en']],
+                [
+                    'name' => ['ar' => $item['ar'], 'en' => $item['en']],
+                    'description' => ['ar' => $item['ar'], 'en' => $item['en']],
+                    'category' => $item['category'],
+                    'price_halalas' => $item['price'],
+                    'sessions_count' => $item['sessions'],
+                    'duration_days' => $item['days'],
+                    'session_duration_minutes' => $item['minutes'],
+                    'default_trainer_id' => $defaultTrainerId,
+                    'color' => $item['color'],
+                    'metadata' => $item['metadata'],
+                    'is_active' => true,
+                ],
+            );
+        }
+
+        // Seed demo Member Add-ons on VG-2204 (Coaching + Nutrition) & VG-0932 (Classes)
+        $zaidCoaching = MemberAddon::query()->firstOrCreate(
+            ['code' => 'ADD-DEMO-PT01'],
+            [
+                'member_id' => $zaidMember->id,
+                'addon_id' => $seededAddons['coaching']->id,
+                'subscription_id' => $zaidSubscription->id,
+                'branch_id' => $riyadh->id,
+                'trainer_id' => $defaultTrainerId,
+                'category' => AddonCategory::Coaching,
+                'status' => MemberAddonStatus::Active,
+                'starts_at' => now()->subDays(10),
+                'ends_at' => now()->addDays(50),
+                'sessions_total' => 12,
+                'sessions_used' => 2,
+                'price_snapshot_halalas' => 240000,
+                'discount_halalas' => 0,
+                'tax_halalas' => 36000,
+                'total_halalas' => 276000,
+                'paid_halalas' => 276000,
+                'balance_halalas' => 0,
+                'details' => ['training_goal' => 'hypertrophy', 'sessions_per_week' => 3, 'session_minutes' => 60, 'workout_plan' => 'Upper/Lower Split'],
+            ],
+        );
+        if ($zaidCoaching->usages()->count() === 0) {
+            MemberAddonUsage::query()->create([
+                'member_addon_id' => $zaidCoaching->id,
+                'member_id' => $zaidMember->id,
+                'branch_id' => $riyadh->id,
+                'performed_by' => $defaultTrainerId,
+                'quantity' => 1,
+                'used_at' => now()->subDays(5),
+                'notes' => 'Upper Body strength session — strong progression',
+            ]);
+            MemberAddonUsage::query()->create([
+                'member_addon_id' => $zaidCoaching->id,
+                'member_id' => $zaidMember->id,
+                'branch_id' => $riyadh->id,
+                'performed_by' => $defaultTrainerId,
+                'quantity' => 1,
+                'used_at' => now()->subDays(2),
+                'notes' => 'Lower Body hypertrophy focus',
+            ]);
+        }
+
+        MemberAddon::query()->firstOrCreate(
+            ['code' => 'ADD-DEMO-NUT1'],
+            [
+                'member_id' => $zaidMember->id,
+                'addon_id' => $seededAddons['nutrition']->id,
+                'subscription_id' => $zaidSubscription->id,
+                'branch_id' => $riyadh->id,
+                'trainer_id' => $defaultTrainerId,
+                'category' => AddonCategory::Nutrition,
+                'status' => MemberAddonStatus::Active,
+                'starts_at' => now()->subDays(7),
+                'ends_at' => now()->addDays(53),
+                'sessions_total' => 4,
+                'sessions_used' => 1,
+                'price_snapshot_halalas' => 120000,
+                'discount_halalas' => 0,
+                'tax_halalas' => 18000,
+                'total_halalas' => 138000,
+                'paid_halalas' => 100000,
+                'balance_halalas' => 38000,
+                'details' => ['diet_type' => 'high_protein', 'current_weight_kg' => 84.5, 'target_weight_kg' => 78.0, 'height_cm' => 178, 'daily_calories' => 2350, 'body_fat_pct' => 19.2],
+            ],
+        );
+
+        if (isset($seededSubs['VG-0932'])) {
+            [$fahadMember, $fahadSub] = $seededSubs['VG-0932'];
+            MemberAddon::query()->firstOrCreate(
+                ['code' => 'ADD-DEMO-CLS1'],
+                [
+                    'member_id' => $fahadMember->id,
+                    'addon_id' => $seededAddons['classes']->id,
+                    'subscription_id' => $fahadSub->id,
+                    'branch_id' => $riyadh->id,
+                    'trainer_id' => $defaultTrainerId,
+                    'category' => AddonCategory::Classes,
+                    'status' => MemberAddonStatus::Active,
+                    'starts_at' => now()->subDays(3),
+                    'ends_at' => now()->addDays(42),
+                    'sessions_total' => 12,
+                    'sessions_used' => 1,
+                    'price_snapshot_halalas' => 90000,
+                    'discount_halalas' => 0,
+                    'tax_halalas' => 13500,
+                    'total_halalas' => 103500,
+                    'paid_halalas' => 103500,
+                    'balance_halalas' => 0,
+                    'details' => ['class_level' => 'all'],
+                ],
+            );
+        }
+
+        // Seed rich formatted Member Notes (Nutrition Guidelines / Workout Plan / Reception Alert)
+        MemberNote::query()->firstOrCreate(
+            ['member_id' => $zaidMember->id, 'title' => 'إرشادات غذائية عامة — المرحلة الأولى'],
+            [
+                'branch_id' => $riyadh->id,
+                'author_id' => $defaultTrainerId,
+                'type' => MemberNoteType::NutritionGuidelines,
+                'is_pinned' => true,
+                'content' => '<h3 style="font-family: \'Cairo\', sans-serif; font-size: 16px;">الهدف اليومي</h3><ul><li><strong>البروتين:</strong> 170 جم يومياً موزعة على 4 وجبات</li><li><strong>المياه:</strong> 3.5 لتر يومياً</li><li>تجنب السكريات السريعة بعد الساعة 8 مساءً</li></ul>',
+            ],
+        );
+
+        MemberNote::query()->firstOrCreate(
+            ['member_id' => $zaidMember->id, 'title' => 'خطة التمرين — Upper / Lower'],
+            [
+                'member_addon_id' => $zaidCoaching->id,
+                'branch_id' => $riyadh->id,
+                'author_id' => $defaultTrainerId,
+                'type' => MemberNoteType::WorkoutPlan,
+                'is_pinned' => false,
+                'content' => '<p style="font-family: \'Cairo\', sans-serif; font-size: 15px;">التركيز على <strong>التقدم التدريجي</strong> في تمارين السحب والضغط مع راحة 90 ثانية.</p>',
             ],
         );
     }

@@ -6,10 +6,10 @@ namespace App\Filament\Resources\Members\Schemas;
 
 use App\Enums\Gender;
 use App\Enums\MemberStatus;
+use App\Support\VoltLexicalEditor;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
-use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
@@ -94,12 +94,10 @@ class MemberForm
                         ->label(__('members.fields.emergency_contact_phone'))
                         ->tel()
                         ->maxLength(30),
-                    Textarea::make('health_notes')
-                        ->label(__('members.fields.health_notes'))
-                        ->columnSpanFull(),
-                    Textarea::make('notes')
-                        ->label(__('members.fields.notes'))
-                        ->columnSpanFull(),
+                    VoltLexicalEditor::make('health_notes', compact: true)
+                        ->label(__('members.fields.health_notes')),
+                    VoltLexicalEditor::make('notes', compact: true)
+                        ->label(__('members.fields.notes')),
                 ]),
         ]);
     }
