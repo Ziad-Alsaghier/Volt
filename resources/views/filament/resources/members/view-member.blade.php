@@ -103,6 +103,63 @@
                             {!! $summary['qrSvg'] !!}
                         </div>
                     </div>
+
+                    <button
+                        type="button"
+                        x-data="{ payload: @js(\App\Support\VoltCharacter3D::forMember($member)) }"
+                        @click="$dispatch('open-volt-3d', { payload })"
+                        class="inline-flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl border border-red-500/40 bg-gradient-to-br from-[#E01B1B]/25 to-[#00A6E0]/15 px-3.5 py-2 text-xs font-extrabold text-white shadow-lg transition hover:scale-105 hover:border-red-400 hover:from-[#E01B1B]/40"
+                        title="{{ __('character3d.open_modal') }}"
+                    >
+                        <x-filament::icon icon="heroicon-o-cube-transparent" class="h-5 w-5 text-[#FF3B30]" />
+                        <span class="font-mono text-[10px] tracking-widest">3D</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        {{-- LIVE 3D MEMBER CHARACTER STUDIO --}}
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+            <div class="lg:col-span-5">
+                <x-volt-3d-card :payload="\App\Support\VoltCharacter3D::forMember($member)" height="320px" />
+            </div>
+            <div class="lg:col-span-7 volt-glass p-5 flex flex-col justify-between gap-4">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="rounded-full border border-red-500/35 bg-red-500/12 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-red-400">
+                            {{ __('character3d.title') }}
+                        </span>
+                        <span class="rounded-full border border-sky-500/35 bg-sky-500/12 px-2.5 py-0.5 text-[10px] font-bold text-sky-400">
+                            {{ $member->gender?->value === 'female' ? __('character3d.gender.female') : __('character3d.gender.male') }}
+                        </span>
+                    </div>
+                    <h2 class="mt-2 volt-display text-2xl font-extrabold text-zinc-900 dark:text-white">
+                        {{ $member->getTranslation('name', app()->getLocale()) }}
+                    </h2>
+                    <p class="mt-1 text-xs text-zinc-500 dark:text-[#AE8883]">
+                        {{ __('character3d.drag_hint') }}
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    @foreach (\App\Support\VoltCharacter3D::forMember($member)['stats'] as $st)
+                        <div class="rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-black/30 p-3">
+                            <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">{{ $st['label'] }}</div>
+                            <div class="mt-1 truncate text-sm font-extrabold text-zinc-900 dark:text-white">{{ $st['value'] }}</div>
+                        </div>
+                    @endforeach
+                </div>
+
+                <div class="flex flex-wrap items-center justify-end gap-2">
+                    <button
+                        type="button"
+                        x-data="{ payload: @js(\App\Support\VoltCharacter3D::forMember($member)) }"
+                        @click="$dispatch('open-volt-3d', { payload })"
+                        class="inline-flex items-center gap-2 rounded-xl bg-[#E01B1B] hover:bg-[#FF3B30] px-4 py-2 text-xs font-extrabold text-white shadow-lg shadow-red-600/25 transition"
+                    >
+                        <x-filament::icon icon="heroicon-o-arrows-pointing-out" class="h-4 w-4" />
+                        <span>{{ __('character3d.open_modal') }}</span>
+                    </button>
                 </div>
             </div>
         </div>

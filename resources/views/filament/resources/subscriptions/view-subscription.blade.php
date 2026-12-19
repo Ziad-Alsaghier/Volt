@@ -52,25 +52,71 @@
                 </div>
 
                 {{-- Radial Days Remaining Ring --}}
-                <div class="flex items-center gap-3 rounded-xl bg-black/25 border border-white/10 px-4 py-3 self-stretch sm:self-auto">
-                    <div class="relative h-16 w-16 flex items-center justify-center shrink-0">
-                        <svg class="h-16 w-16 -rotate-90" viewBox="0 0 48 48" aria-hidden="true">
-                            <circle cx="24" cy="24" r="20" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="4" />
-                            <circle
-                                cx="24" cy="24" r="20" fill="none"
-                                stroke="{{ $sub->status->value === 'frozen' ? '#00A6E0' : '#E01B1B' }}"
-                                stroke-width="4"
-                                stroke-dasharray="125.6"
-                                stroke-dashoffset="{{ $data['ringOffset'] }}"
-                                stroke-linecap="round"
-                            />
-                        </svg>
-                        <span class="absolute text-xs font-extrabold text-zinc-900 dark:text-white">{{ $data['daysPct'] }}%</span>
+                <div class="flex items-center gap-3 self-stretch sm:self-auto">
+                    <div class="flex flex-1 sm:flex-initial items-center gap-3 rounded-xl bg-black/25 border border-white/10 px-4 py-3">
+                        <div class="relative h-16 w-16 flex items-center justify-center shrink-0">
+                            <svg class="h-16 w-16 -rotate-90" viewBox="0 0 48 48" aria-hidden="true">
+                                <circle cx="24" cy="24" r="20" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="4" />
+                                <circle
+                                    cx="24" cy="24" r="20" fill="none"
+                                    stroke="{{ $sub->status->value === 'frozen' ? '#00A6E0' : '#E01B1B' }}"
+                                    stroke-width="4"
+                                    stroke-dasharray="125.6"
+                                    stroke-dashoffset="{{ $data['ringOffset'] }}"
+                                    stroke-linecap="round"
+                                />
+                            </svg>
+                            <span class="absolute text-xs font-extrabold text-zinc-900 dark:text-white">{{ $data['daysPct'] }}%</span>
+                        </div>
+                        <div>
+                            <div class="volt-display text-3xl font-extrabold text-zinc-900 dark:text-white leading-none">{{ $data['daysLeft'] }}</div>
+                            <div class="text-[11px] uppercase tracking-wider text-zinc-500 dark:text-[#AE8883] mt-0.5">{{ __('checkin.days_left') }}</div>
+                        </div>
                     </div>
-                    <div>
-                        <div class="volt-display text-3xl font-extrabold text-zinc-900 dark:text-white leading-none">{{ $data['daysLeft'] }}</div>
-                        <div class="text-[11px] uppercase tracking-wider text-zinc-500 dark:text-[#AE8883] mt-0.5">{{ __('checkin.days_left') }}</div>
+
+                    <button
+                        type="button"
+                        x-data="{ payload: @js(\App\Support\VoltCharacter3D::forSubscription($sub)) }"
+                        @click="$dispatch('open-volt-3d', { payload })"
+                        class="inline-flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl border border-red-500/40 bg-gradient-to-br from-[#E01B1B]/25 to-[#00A6E0]/15 px-3.5 py-2 text-xs font-extrabold text-white shadow-lg transition hover:scale-105 hover:border-red-400"
+                        title="{{ __('character3d.open_modal') }}"
+                    >
+                        <x-filament::icon icon="heroicon-o-cube-transparent" class="h-5 w-5 text-[#FF3B30]" />
+                        <span class="font-mono text-[10px] tracking-widest">3D</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        {{-- STATUS-REACTIVE 3D SUBSCRIPTION CHARACTER --}}
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+            <div class="lg:col-span-4">
+                <x-volt-3d-card :payload="\App\Support\VoltCharacter3D::forSubscription($sub)" height="290px" />
+            </div>
+            <div class="lg:col-span-8 volt-glass p-5 flex flex-col justify-between gap-4">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="rounded-full border border-red-500/35 bg-red-500/12 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-red-400">
+                            {{ __('character3d.title') }}
+                        </span>
+                        <span class="rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-[10px] font-bold text-zinc-900 dark:text-white">
+                            {{ $sub->status->getLabel() }}
+                        </span>
                     </div>
+                    <h2 class="mt-2 volt-display text-2xl font-extrabold text-zinc-900 dark:text-white">
+                        {{ $plan?->getTranslation('name', app()->getLocale()) ?? __('subscriptions.singular') }}
+                    </h2>
+                    <p class="mt-1 text-xs text-zinc-500 dark:text-[#AE8883]">
+                        {{ __('character3d.drag_hint') }}
+                    </p>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    @foreach (\App\Support\VoltCharacter3D::forSubscription($sub)['stats'] as $st)
+                        <div class="rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-black/30 p-3">
+                            <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">{{ $st['label'] }}</div>
+                            <div class="mt-1 truncate text-sm font-extrabold text-zinc-900 dark:text-white">{{ $st['value'] }}</div>
+                        </div>
+                    @endforeach
                 </div>
             </div>
         </div>

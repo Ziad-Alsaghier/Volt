@@ -69,6 +69,32 @@ class MemberForm
                         ->label(__('members.fields.national_id'))
                         ->maxLength(50),
                 ]),
+            Section::make(__('character3d.measurements.section_title'))
+                ->description(__('character3d.measurements.section_desc'))
+                ->columns(3)
+                ->schema([
+                    TextInput::make('height_cm')
+                        ->label(__('character3d.measurements.height_cm'))
+                        ->numeric()->minValue(120)->maxValue(230)->step(0.5)->suffix('cm'),
+                    TextInput::make('weight_kg')
+                        ->label(__('character3d.measurements.weight_kg'))
+                        ->numeric()->minValue(30)->maxValue(220)->step(0.5)->suffix('kg'),
+                    TextInput::make('body_fat_pct')
+                        ->label(__('character3d.measurements.body_fat_pct'))
+                        ->numeric()->minValue(3)->maxValue(60)->step(0.5)->suffix('%'),
+                    TextInput::make('muscle_mass_kg')
+                        ->label(__('character3d.measurements.muscle_mass_kg'))
+                        ->numeric()->minValue(15)->maxValue(120)->step(0.5)->suffix('kg'),
+                    TextInput::make('chest_cm')
+                        ->label(__('character3d.measurements.chest_cm'))
+                        ->numeric()->minValue(60)->maxValue(170)->step(0.5)->suffix('cm'),
+                    TextInput::make('waist_cm')
+                        ->label(__('character3d.measurements.waist_cm'))
+                        ->numeric()->minValue(45)->maxValue(170)->step(0.5)->suffix('cm'),
+                    TextInput::make('hips_cm')
+                        ->label(__('character3d.measurements.hips_cm'))
+                        ->numeric()->minValue(60)->maxValue(180)->step(0.5)->suffix('cm'),
+                ]),
             Section::make(__('members.sections.contact'))
                 ->columns(2)
                 ->schema([

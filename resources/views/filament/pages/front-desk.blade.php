@@ -126,12 +126,25 @@
                             </div>
                         </div>
 
-                        <a
-                            href="{{ \App\Filament\Resources\Members\MemberResource::getUrl('view', ['record' => $member]) }}"
-                            class="inline-flex min-h-11 sm:min-h-0 w-full sm:w-auto items-center justify-center gap-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 px-3.5 py-2 text-xs font-bold uppercase transition-all shrink-0"
-                        >
-                            {{ app()->getLocale() === 'ar' ? 'فتح البروفايل 360°' : 'Open 360° Profile' }} →
-                        </a>
+                        <div class="flex w-full sm:w-auto items-center gap-2 shrink-0">
+                            <button
+                                type="button"
+                                x-data="{ payload: @js(\App\Support\VoltCharacter3D::forMember($member)) }"
+                                @click="$dispatch('open-volt-3d', { payload })"
+                                class="inline-flex min-h-11 sm:min-h-0 items-center justify-center gap-1.5 rounded-xl border border-red-500/40 bg-red-600/20 hover:bg-red-600 px-3.5 py-2 text-xs font-extrabold text-white transition-all cursor-pointer shrink-0"
+                                title="{{ __('character3d.open_modal') }}"
+                            >
+                                <x-filament::icon icon="heroicon-o-cube-transparent" class="h-4 w-4" />
+                                <span>3D</span>
+                            </button>
+
+                            <a
+                                href="{{ \App\Filament\Resources\Members\MemberResource::getUrl('view', ['record' => $member]) }}"
+                                class="inline-flex min-h-11 sm:min-h-0 flex-1 sm:flex-initial items-center justify-center gap-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 px-3.5 py-2 text-xs font-bold uppercase transition-all shrink-0"
+                            >
+                                {{ app()->getLocale() === 'ar' ? 'فتح البروفايل 360°' : 'Open 360° Profile' }} →
+                            </a>
+                        </div>
                     </div>
 
                     {{-- Action Switcher Tabs (Horizontal Scroll Strip on Mobile) --}}

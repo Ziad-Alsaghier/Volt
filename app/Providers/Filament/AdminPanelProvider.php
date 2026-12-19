@@ -81,6 +81,10 @@ class AdminPanelProvider extends PanelProvider
                 fn () => view('components.volt.toast-center'),
             )
             ->renderHook(
+                PanelsRenderHook::BODY_END,
+                fn () => view('components.volt-3d-modal'),
+            )
+            ->renderHook(
                 PanelsRenderHook::SIDEBAR_FOOTER,
                 fn () => view('filament.sidebar-footer'),
             )

@@ -2,7 +2,11 @@
 
 @source '../../../../app/Filament/**/*';
 @source '../../../../resources/views/filament/**/*';
-@source '../../../../resources/views/components/volt/**/*';
+@source '../../../../resources/views/components/**/*';
+
+[x-cloak] {
+    display: none !important;
+}
 
 @theme {
     --font-display: 'Barlow Condensed', ui-sans-serif, system-ui, sans-serif;

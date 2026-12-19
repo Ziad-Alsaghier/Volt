@@ -27,7 +27,7 @@
             <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#E01B1B] to-[#8A0F0F] text-white font-extrabold text-sm">
                 {{ mb_substr($member->getTranslation('name', app()->getLocale()), 0, 2) }}
             </div>
-            <div class="min-w-0">
+            <div class="min-w-0 flex-1">
                 <div class="font-bold text-sm text-zinc-900 dark:text-white truncate">
                     {{ $member->getTranslation('name', app()->getLocale()) }}
                 </div>
@@ -35,6 +35,16 @@
                     {{ $member->member_code }} · {{ $member->phone }}
                 </div>
             </div>
+            <button
+                type="button"
+                x-data="{ payload: @js(\App\Support\VoltCharacter3D::forMember($member)) }"
+                @click="$dispatch('open-volt-3d', { payload })"
+                class="inline-flex h-9 items-center gap-1 rounded-lg border border-red-500/40 bg-red-600/20 hover:bg-red-600 px-2.5 text-[11px] font-extrabold text-white transition shrink-0"
+                title="{{ __('character3d.open_modal') }}"
+            >
+                <x-filament::icon icon="heroicon-o-cube-transparent" class="h-3.5 w-3.5" />
+                <span>3D</span>
+            </button>
         </div>
     @else
         <div class="rounded-xl border border-dashed border-zinc-300 dark:border-white/15 p-3 text-center text-xs text-zinc-500 dark:text-[#AE8883]">

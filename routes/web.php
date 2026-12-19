@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\MemberPortalController;
+use App\Http\Controllers\VoltCharacter3DController;
 use App\Support\SafeRedirect;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -79,6 +80,11 @@ Route::middleware(['auth'])->get('/volt/dashboard', function () {
         ],
     ]);
 })->name('volt.dashboard');
+
+// Save 3D Character body measurements (strictly policy-authorized)
+Route::middleware(['auth', 'throttle:30,1'])
+    ->post('/admin/volt-3d/measurements', [VoltCharacter3DController::class, 'saveMeasurements'])
+    ->name('volt.3d.measurements');
 
 // Member Self-Service Portal (/portal)
 Route::prefix('portal')->name('portal.')->group(function (): void {
