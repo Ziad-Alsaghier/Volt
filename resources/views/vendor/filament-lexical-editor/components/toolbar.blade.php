@@ -13,8 +13,8 @@
                                                  title="{{ __('filament-lexical-editor::lexical-editor.redo') }}" shortcut="Ctrl+Y" icon="redo"/>
         @break
     @case(ToolbarItem::FONT_FAMILY)
-        <div class="relative w-48 h-11 py-1">
-            <select x-ref="fontFamily" class="toolbar-item spaced font-family" id="{{ uniqid('ff_') }}"
+        <div class="volt-editor__select">
+            <select x-ref="fontFamily" class="toolbar-item spaced font-family volt-editor__select-input" id="{{ uniqid('ff_') }}"
                     aria-label="{{ __('notes.editor.font_family') }}"
                     x-tooltip="'{{ __('notes.editor.font_family') }}'">
                 <option value="Cairo" style="font-family: 'Cairo', sans-serif">Cairo (العربية الافتراضي)</option>
@@ -80,14 +80,16 @@
                                                  icon="code"/>
         @break
     @case(ToolbarItem::FONT_SIZE)
-        <x-filament-lexical-editor::toolbar-item ref="decrement" class="font-decrement"
-                                                 title="{{ __('filament-lexical-editor::lexical-editor.decrease_font_size') }}" shortcut="Ctrl+Shift+,"
-                                                 icon-class="format" icon="minus-icon"/>
-        <input id="{{ uniqid('fs_') }}" type="number" aria-label="{{ __('notes.editor.font_size') }}" title="{{ __('notes.editor.font_size') }}"
-               x-ref="fontSize" class="toolbar-item font-size-input w-16" min="12" max="32" value="15">
-        <x-filament-lexical-editor::toolbar-item ref="increment" class="font-increment"
-                                                 title="{{ __('filament-lexical-editor::lexical-editor.increase_font_size') }}" shortcut="Ctrl+Shift+."
-                                                 icon-class="format" icon="add-icon"/>
+        <div class="volt-editor__size" role="group" aria-label="{{ __('notes.editor.font_size') }}">
+            <x-filament-lexical-editor::toolbar-item ref="decrement" class="font-decrement volt-editor__step"
+                                                     title="{{ __('filament-lexical-editor::lexical-editor.decrease_font_size') }}" shortcut="Ctrl+Shift+,"
+                                                     icon-class="format" icon="minus-icon"/>
+            <input id="{{ uniqid('fs_') }}" type="number" aria-label="{{ __('notes.editor.font_size') }}" title="{{ __('notes.editor.font_size') }}"
+                   x-ref="fontSize" class="toolbar-item font-size-input volt-editor__size-input" min="12" max="32" value="15">
+            <x-filament-lexical-editor::toolbar-item ref="increment" class="font-increment volt-editor__step"
+                                                     title="{{ __('filament-lexical-editor::lexical-editor.increase_font_size') }}" shortcut="Ctrl+Shift+."
+                                                     icon-class="format" icon="add-icon"/>
+        </div>
         @break
     @case(ToolbarItem::BOLD)
         <x-filament-lexical-editor::toolbar-item active-option="isBold" ref="bold" title="{{ __('filament-lexical-editor::lexical-editor.bold') }}"

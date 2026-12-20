@@ -6,6 +6,7 @@ namespace Tests\Feature;
 
 use App\Enums\MemberNoteType;
 use App\Filament\Resources\Members\MemberResource;
+use App\Filament\Resources\Members\Pages\CreateMember;
 use App\Models\Branch;
 use App\Models\Member;
 use App\Models\MemberNote;
@@ -15,6 +16,7 @@ use App\Support\VoltLexicalEditor;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Arr;
+use Livewire\Livewire;
 use Malzariey\FilamentLexicalEditor\Enums\ToolbarItem;
 use Tests\TestCase;
 
@@ -111,5 +113,60 @@ class VoltRichNotesLexicalTest extends TestCase
         sort($en);
 
         $this->assertSame($ar, $en);
+    }
+
+    public function test_editor_toolbar_is_grouped_in_reading_order_with_an_overflow_control(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $owner = User::query()->where('email', 'owner@voltgym.test')->firstOrFail();
+        $this->actingAs($owner);
+
+        $html = Livewire::test(CreateMember::class)->assertOk()->html();
+
+        // One grouped toolbar row per editor, announced as a toolbar with named groups.
+        $this->assertStringContainsString('class="toolbar volt-editor__toolbar"', $html);
+        $this->assertStringContainsString('role="toolbar"', $html);
+        $this->assertStringContainsString('role="group"', $html);
+        $this->assertStringContainsString('data-group="marks"', $html);
+        $this->assertStringContainsString('data-group="lists"', $html);
+
+        // Groups render in a fixed reading order, independent of the preset order.
+        $order = ['marks', 'lists', 'align', 'font', 'color', 'util'];
+        $positions = [];
+
+        foreach ($order as $group) {
+            $position = strpos($html, 'data-group="'.$group.'"');
+            $this->assertNotFalse($position, "Missing toolbar group: {$group}");
+            $positions[$group] = $position;
+        }
+
+        $sorted = $positions;
+        sort($sorted);
+        $this->assertSame($sorted, array_values($positions));
+
+        // Narrow editors fold groups into the overflow disclosure instead of wrapping.
+        $this->assertStringContainsString('volt-editor__more-toggle', $html);
+        $this->assertStringContainsString('volt-editor__more', $html);
+        $this->assertStringContainsString('data-tier="1"', $html);
+
+        // The old fixed-width wrappers that made the controls collide are gone.
+        $this->assertStringNotContainsString('relative w-48 h-11', $html);
+        $this->assertStringNotContainsString('font-size-input w-16', $html);
+
+        // Every toolbar control is a real button with its own accessible name.
+        $this->assertStringNotContainsString('class="toolbar-item spaced" x-ref', $html);
+    }
+
+    public function test_editor_theme_ships_the_responsive_toolbar_tiers(): void
+    {
+        $css = file_get_contents(resource_path('css/filament/admin/theme.css'));
+
+        $this->assertNotFalse($css);
+        $this->assertStringContainsString('container-name: volt-editor', $css);
+        $this->assertStringContainsString('@container volt-editor (min-width: 470px)', $css);
+        $this->assertStringContainsString('@container volt-editor (min-width: 620px)', $css);
+        $this->assertStringContainsString('@container volt-editor (min-width: 720px)', $css);
+        $this->assertStringContainsString('@container volt-editor (min-width: 1040px)', $css);
+        $this->assertStringContainsString('position: sticky', $css);
     }
 }

@@ -3,6 +3,7 @@
 @source '../../../../app/Filament/**/*';
 @source '../../../../resources/views/filament/**/*';
 @source '../../../../resources/views/components/**/*';
+@source '../../../../resources/views/vendor/**/*';
 
 [x-cloak] {
     display: none !important;
@@ -1263,74 +1264,499 @@ body {
 }
 
 /* =========================================================================
-   VOLT GYM — LEXICAL RICH TEXT EDITOR & SAFE DISPLAY TYPOGRAPHY
-   Supports Dark + Light modes, RTL/LTR, Cairo default font, clamped sizes
+   VOLT GYM — LEXICAL RICH TEXT EDITOR (Obsidian Kinetic)
+   One grouped toolbar that never wraps or overlaps: controls stay on a single
+   row and the lower-priority groups fold into an overflow menu as the editor
+   narrows. Logical properties only, so RTL and LTR read the same.
    ========================================================================= */
-.lexical-editor {
+.lexical-editor.volt-editor {
+    --ve-btn: 2.125rem;
+    --ve-radius: 0.75rem;
+    --ve-surface: #ffffff;
+    --ve-surface-2: #f4f4f5;
+    --ve-surface-3: #e8e8ec;
+    --ve-border: rgba(9, 9, 11, 0.12);
+    --ve-text: #18181b;
+    --ve-muted: #52525b;
+    --ve-hover: rgba(9, 9, 11, 0.06);
+    --ve-active: rgba(224, 27, 27, 0.14);
+    --ve-active-text: #b31212;
+    --ve-accent: #e01b1b;
+    --ve-ring: rgba(224, 27, 27, 0.45);
+    --ve-min-height: 9rem;
+    --ve-measure: 76ch;
+    --ve-sticky-top: 3.75rem;
+
     font-family: 'Cairo', 'Inter', sans-serif;
-    border-radius: 0.75rem !important;
-    overflow: hidden;
+    border: 1px solid var(--ve-border);
+    border-radius: var(--ve-radius);
+    background-color: var(--ve-surface);
+    container-type: inline-size;
+    container-name: volt-editor;
 }
 
-.lexical-editor .toolbar {
+.dark .volt-editor {
+    --ve-surface: #101014;
+    --ve-surface-2: #16161a;
+    --ve-surface-3: #1f1f24;
+    --ve-border: rgba(255, 255, 255, 0.1);
+    --ve-text: #f4f4f5;
+    --ve-muted: #a1a1aa;
+    --ve-hover: rgba(255, 255, 255, 0.07);
+    --ve-active: rgba(224, 27, 27, 0.24);
+    --ve-active-text: #ffd9d6;
+    --ve-ring: rgba(255, 59, 48, 0.55);
+}
+
+.lexical-editor.volt-editor .editor-shell {
+    border: 0;
+    border-radius: var(--ve-radius);
+    line-height: 1.7;
+    font-weight: 400;
+}
+
+/* ---------- Toolbar shell: sticky, never wraps into a second strip ---------- */
+.volt-editor .volt-editor__toolbar-shell {
+    position: sticky;
+    top: var(--ve-sticky-top);
+    z-index: 3;
+    background-color: var(--ve-surface-2);
+    border-bottom: 1px solid var(--ve-border);
+    border-start-start-radius: var(--ve-radius);
+    border-start-end-radius: var(--ve-radius);
+}
+
+.dark .volt-editor .volt-editor__toolbar-shell {
+    background-color: rgba(18, 18, 23, 0.92);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+}
+
+.volt-editor .volt-editor__toolbar {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
     gap: 0.25rem;
-    padding: 0.4rem 0.6rem;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
-    background-color: #f4f4f5;
+    min-block-size: calc(var(--ve-btn) + 0.75rem);
+    padding: 0.375rem 0.5rem;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    position: static;
+    overflow: visible;
 }
 
-.dark .lexical-editor .toolbar {
-    background-color: #16161a !important;
-    border-bottom-color: rgba(255, 255, 255, 0.1) !important;
+/* ---------- Groups + dividers ---------- */
+.volt-editor .volt-editor__groups {
+    display: flex;
+    align-items: center;
+    gap: 0.125rem;
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
 }
 
-.dark .lexical-editor .toolbar button.toolbar-item,
-.dark .lexical-editor .toolbar select.toolbar-item,
-.dark .lexical-editor .toolbar input.font-size-input {
-    color: #f4f4f5 !important;
-    background-color: rgba(255, 255, 255, 0.04) !important;
-    border-color: rgba(255, 255, 255, 0.1) !important;
+.volt-editor .volt-editor__groups::-webkit-scrollbar {
+    display: none;
 }
 
-.dark .lexical-editor .toolbar button.toolbar-item:hover,
-.dark .lexical-editor .toolbar button.toolbar-item.active {
-    background-color: rgba(224, 27, 27, 0.22) !important;
-    color: #ffffff !important;
+.volt-editor__more-toggle {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: 0;
+    padding: 0;
+    opacity: 0;
+    pointer-events: none;
 }
 
-.dark .lexical-editor .toolbar i.format,
-.dark .lexical-editor .toolbar i {
+.volt-editor__more-toggle:checked ~ .volt-editor__toolbar .volt-editor__groups {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    row-gap: 0.375rem;
+}
+
+.volt-editor__more-toggle:focus-visible ~ .volt-editor__toolbar .volt-editor__more {
+    box-shadow: 0 0 0 2px var(--ve-ring);
+}
+
+.volt-editor .volt-editor__group {
+    display: flex;
+    align-items: center;
+    gap: 0.125rem;
+    flex: 0 0 auto;
+}
+
+.volt-editor .volt-editor__sep {
+    display: inline-block;
+    flex: 0 0 auto;
+    inline-size: 1px;
+    block-size: 1.25rem;
+    margin-inline: 0.125rem;
+    background-color: var(--ve-border);
+}
+
+/* ---------- Buttons: one size, one hit area, one focus ring ---------- */
+.volt-editor .toolbar-item.volt-editor__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--ve-btn);
+    block-size: var(--ve-btn);
+    flex: 0 0 auto;
+    padding: 0;
+    margin: 0;
+    border: 1px solid transparent;
+    border-radius: 0.5rem;
+    background: transparent;
+    color: var(--ve-text);
+    cursor: pointer;
+    transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.volt-editor .toolbar-item.volt-editor__btn:hover {
+    background-color: var(--ve-hover);
+}
+
+.volt-editor .toolbar-item.volt-editor__btn.active,
+.volt-editor .toolbar-item.volt-editor__btn[aria-pressed='true'] {
+    background-color: var(--ve-active);
+    border-color: rgba(224, 27, 27, 0.38);
+    color: var(--ve-active-text);
+}
+
+.volt-editor .toolbar-item.volt-editor__btn:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--ve-ring);
+}
+
+.volt-editor .toolbar-item.volt-editor__btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.volt-editor .toolbar-item i,
+.volt-editor .toolbar-item i.format {
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    display: block;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+}
+
+.dark .volt-editor .toolbar-item i {
     filter: invert(0.92);
 }
 
-.dark .lexical-editor .toolbar .divider {
-    background-color: rgba(255, 255, 255, 0.14) !important;
+.volt-editor__visually-hidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
 }
 
-.lexical-editor .editor-container,
-.lexical-editor .editor {
-    min-height: 110px;
+.volt-editor .volt-editor__more-icon {
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+}
+
+.volt-editor .toolbar-item.volt-editor__btn.volt-editor__more {
+    margin-inline-start: auto;
+    flex: 0 0 auto;
+}
+
+/* ---------- Font family select ---------- */
+.volt-editor .volt-editor__select {
+    display: flex;
+    align-items: center;
+    min-inline-size: 0;
+}
+
+.volt-editor .volt-editor__select-input {
+    inline-size: auto;
+    max-inline-size: 10.5rem;
+    block-size: var(--ve-btn);
+    margin: 0;
+    padding-block: 0;
+    border: 1px solid var(--ve-border);
+    border-radius: 0.5rem;
+    background-color: transparent;
+    color: var(--ve-text);
     font-family: 'Cairo', 'Inter', sans-serif;
-    font-size: 15px;
-    line-height: 1.75;
-    color: #18181b;
+    font-size: 0.8125rem;
+    line-height: 1;
 }
 
-.dark .lexical-editor .editor-container,
-.dark .lexical-editor .editor {
-    background-color: #0e0e12 !important;
-    color: #f4f4f5 !important;
+.volt-editor .volt-editor__select-input:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--ve-ring);
 }
 
-.lexical-editor .editor:focus {
+.dark .volt-editor .volt-editor__select-input > option {
+    background-color: #16161a;
+    color: #f4f4f5;
+}
+
+/* ---------- Font size stepper ---------- */
+.volt-editor .volt-editor__size {
+    display: inline-flex;
+    align-items: center;
+    block-size: var(--ve-btn);
+    border: 1px solid var(--ve-border);
+    border-radius: 0.5rem;
+    overflow: hidden;
+}
+
+.volt-editor .volt-editor__size .toolbar-item.volt-editor__btn {
+    inline-size: 1.75rem;
+    block-size: calc(var(--ve-btn) - 2px);
+    border: 0;
+    border-radius: 0;
+}
+
+.volt-editor .volt-editor__size-input {
+    inline-size: 2.25rem;
+    block-size: calc(var(--ve-btn) - 2px);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-inline: 1px solid var(--ve-border);
+    background-color: transparent;
+    color: var(--ve-text);
+    font-size: 0.8125rem;
+    text-align: center;
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+.volt-editor .volt-editor__size-input::-webkit-outer-spin-button,
+.volt-editor .volt-editor__size-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.volt-editor .volt-editor__size-input:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--ve-ring);
+}
+
+/* ---------- Colour control: swatch stays inside its own button ---------- */
+.volt-editor .volt-editor__color {
+    display: inline-flex;
+    align-items: center;
+}
+
+.volt-editor .volt-editor__color-btn {
+    flex-direction: column;
+    gap: 0.125rem;
+}
+
+.volt-editor .volt-editor__swatch {
+    position: relative;
+    display: block;
+    inline-size: 1.375rem;
+    block-size: 0.1875rem;
+    border-radius: 999px;
+    overflow: hidden;
+    background-image: linear-gradient(90deg, #e01b1b, #f59e0b, #22c55e, #38bdf8, #a855f7);
+    opacity: 0.85;
+}
+
+.volt-editor .volt-editor__swatch .clr-field,
+.volt-editor .volt-editor__swatch .clr-field button {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    border-radius: 0;
+    pointer-events: none;
+}
+
+.volt-editor .volt-editor__swatch input,
+.volt-editor .volt-editor__swatch-input {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* ---------- Content area ---------- */
+.volt-editor .editor-container {
+    min-block-size: 0;
+    border: 0;
+    border-radius: 0 0 var(--ve-radius) var(--ve-radius);
+    background-color: transparent;
+}
+
+.volt-editor .editor-scroller {
+    display: block;
+    min-block-size: var(--ve-min-height);
+    max-block-size: 32rem;
+    overflow-y: auto;
+    resize: vertical;
+}
+
+.volt-editor .editor {
+    z-index: auto;
+    position: relative;
+    min-block-size: var(--ve-min-height);
+    max-inline-size: var(--ve-measure);
+    margin: 0;
+    padding: 0.875rem 1rem 1.25rem;
+    resize: none;
+    font-family: 'Cairo', 'Inter', sans-serif;
+    font-size: 0.9375rem;
+    line-height: 1.8;
+    color: var(--ve-text);
+    caret-color: var(--ve-accent);
+}
+
+.volt-editor .editor:focus {
     outline: none;
 }
 
-[dir='rtl'] .lexical-editor .editor {
-    text-align: right;
+.volt-editor:has(.editor:focus) {
+    border-color: rgba(224, 27, 27, 0.55);
+    box-shadow: 0 0 0 1px var(--ve-ring);
+}
+
+[dir='rtl'] .volt-editor .editor {
+    text-align: start;
+}
+
+.volt-editor .editor p {
+    margin: 0 0 0.5rem;
+}
+
+.volt-editor .editor p:last-child {
+    margin-bottom: 0;
+}
+
+.volt-editor .editor h1,
+.volt-editor .editor h2,
+.volt-editor .editor h3,
+.volt-editor .editor h4 {
+    font-family: 'Barlow Condensed', 'Cairo', sans-serif;
+    font-weight: 700;
+    line-height: 1.25;
+    margin: 0 0 0.5rem;
+}
+
+.volt-editor .editor h1 { font-size: 1.5rem; }
+.volt-editor .editor h2 { font-size: 1.25rem; }
+.volt-editor .editor h3 { font-size: 1.0625rem; }
+
+.volt-editor .editor ul,
+.volt-editor .editor ol {
+    margin: 0 0 0.5rem;
+    padding-inline-start: 1.5rem;
+}
+
+.volt-editor .editor ul { list-style: disc outside; }
+.volt-editor .editor ol { list-style: decimal outside; }
+
+.volt-editor .editor li {
+    margin-block: 0.125rem;
+}
+
+.volt-editor .editor blockquote {
+    margin: 0 0 0.5rem;
+    padding-inline-start: 0.75rem;
+    border-inline-start: 3px solid var(--ve-accent);
+    color: var(--ve-muted);
+}
+
+.volt-editor .editor a {
+    color: #00a6e0;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.volt-editor .editor hr {
+    border: 0;
+    border-top: 1px solid var(--ve-border);
+    margin: 0.75rem 0;
+}
+
+/* ---------- Responsive: fold lower-priority groups into the overflow menu ---------- */
+.volt-editor .volt-editor__group[data-tier='2'],
+.volt-editor .volt-editor__sep[data-tier='2'],
+.volt-editor .volt-editor__group[data-tier='3'],
+.volt-editor .volt-editor__sep[data-tier='3'],
+.volt-editor .volt-editor__group[data-tier='4'],
+.volt-editor .volt-editor__sep[data-tier='4'],
+.volt-editor .volt-editor__group[data-tier='5'],
+.volt-editor .volt-editor__sep[data-tier='5'] {
+    display: none;
+}
+
+.volt-editor__more-toggle:checked ~ .volt-editor__toolbar .volt-editor__group,
+.volt-editor__more-toggle:checked ~ .volt-editor__toolbar .volt-editor__sep {
+    display: flex;
+}
+
+@container volt-editor (min-width: 470px) {
+    .volt-editor .volt-editor__group[data-tier='2'],
+    .volt-editor .volt-editor__sep[data-tier='2'] {
+        display: flex;
+    }
+}
+
+@container volt-editor (min-width: 620px) {
+    .volt-editor .volt-editor__group[data-tier='3'],
+    .volt-editor .volt-editor__sep[data-tier='3'] {
+        display: flex;
+    }
+}
+
+@container volt-editor (min-width: 720px) {
+    .volt-editor .volt-editor__group[data-tier='4'],
+    .volt-editor .volt-editor__sep[data-tier='4'] {
+        display: flex;
+    }
+}
+
+@container volt-editor (min-width: 1040px) {
+    .volt-editor .volt-editor__group[data-tier='5'],
+    .volt-editor .volt-editor__sep[data-tier='5'] {
+        display: flex;
+    }
+
+    .volt-editor .volt-editor__more {
+        display: none;
+    }
+}
+
+@container volt-editor (min-width: 620px) {
+    .volt-editor .editor {
+        padding-inline: 1.25rem;
+    }
+}
+
+@media (pointer: coarse) {
+    .lexical-editor.volt-editor {
+        --ve-btn: 2.5rem;
+    }
+
+    .volt-editor .volt-editor__size .toolbar-item.volt-editor__btn {
+        inline-size: 2rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .volt-editor .toolbar-item.volt-editor__btn {
+        transition: none;
+    }
 }
 
 .volt-rich-content {

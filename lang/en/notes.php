@@ -27,6 +27,20 @@ return [
     'editor' => [
         'font_family' => 'Font Family',
         'font_size' => 'Font Size (12–32px)',
+        'toolbar' => 'Text formatting toolbar',
+        'more_tools' => 'More formatting tools',
+        'placeholder' => 'Write your formatted text here…',
+        'groups' => [
+            'history' => 'Undo and redo',
+            'block' => 'Block type',
+            'marks' => 'Text marks',
+            'lists' => 'Lists',
+            'align' => 'Alignment',
+            'insert' => 'Insert',
+            'font' => 'Typeface and size',
+            'color' => 'Colour',
+            'util' => 'Utilities',
+        ],
     ],
     'actions' => [
         'create' => 'Add Formatted Note',
