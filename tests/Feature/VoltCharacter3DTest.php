@@ -49,10 +49,36 @@ class VoltCharacter3DTest extends TestCase
         $this->assertFileExists(public_path('images/characters/volt-male.png'));
         $this->assertFileExists(public_path('images/characters/volt-female.png'));
 
-        // The 3D figure is generated in the browser, so the panel must not ship
-        // (or request) a downloaded avatar model.
+        // The figure is a licensed anatomical base mesh bundled with the app.
+        $this->assertFileExists(public_path('models/volt-athlete-male.glb'));
+        $this->assertFileExists(public_path('models/volt-athlete-female.glb'));
+        $this->assertFileExists(base_path('LICENSES-3D.md'));
+
+        // The unlicensed avatars that shipped before must stay gone.
         $this->assertFileDoesNotExist(public_path('models/volt-male.glb'));
         $this->assertFileDoesNotExist(public_path('models/volt-female.glb'));
+    }
+
+    public function test_character_studio_renders_nothing_when_disabled(): void
+    {
+        config(['zetech.character_3d.enabled' => false]);
+
+        $owner = User::factory()->create(['branch_id' => $this->branch->id, 'gender' => Gender::Male]);
+        $owner->assignRole('Owner');
+        $this->actingAs($owner);
+
+        $member = Member::query()->create([
+            'branch_id' => $this->branch->id,
+            'member_code' => 'VG-M800',
+            'name' => ['ar' => 'هدى', 'en' => 'Huda'],
+            'phone' => '+201066666666',
+            'gender' => Gender::Female,
+            'status' => MemberStatus::Active,
+        ]);
+
+        $html = view('components.volt-3d-card', ['payload' => VoltCharacter3D::forMember($member)])->render();
+
+        $this->assertSame('', trim($html));
     }
 
     public function test_users_table_has_gender_and_body_measurement_columns(): void
@@ -85,6 +111,7 @@ class VoltCharacter3DTest extends TestCase
         $this->assertSame(60.0, $payload['measurements']['weight_kg']);
         $this->assertEqualsWithDelta(21.3, $payload['measurements']['bmi'], 0.1);
         $this->assertArrayNotHasKey('modelUrl', $payload);
+        $this->assertStringContainsString('volt-athlete-female.glb', $payload['figureUrl']);
         $this->assertStringContainsString('volt-female.png', $payload['studioUrl']);
 
         // Circumferences the figure needs are always present, derived when unset.
@@ -216,6 +243,8 @@ class VoltCharacter3DTest extends TestCase
 
     public function test_3d_studio_renders_on_member_subscription_and_users_pages(): void
     {
+        config(['zetech.character_3d.enabled' => true]);
+
         $owner = User::factory()->create(['branch_id' => $this->branch->id, 'gender' => Gender::Male]);
         $owner->assignRole('Owner');
         $this->actingAs($owner);
