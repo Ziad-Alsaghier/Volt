@@ -289,8 +289,10 @@ class VoltFullSystemArchitectureTest extends TestCase
         $this->assertTrue(class_exists(InvoicePaid::class));
     }
 
-    public function test_concurrent_guard_blocks_double_addon_deduction_beyond_quota(): void
+    public function test_sequential_double_deduction_beyond_quota_is_refused(): void
     {
+        // The genuine race lives in VoltAddonConcurrencyTest (two processes, real row
+        // locking). This keeps the sequential guard covered on every engine.
         $this->seed(DatabaseSeeder::class);
         $member = Member::query()->where('member_code', 'VG-2204')->firstOrFail();
         $addon = Addon::query()->firstOrFail();

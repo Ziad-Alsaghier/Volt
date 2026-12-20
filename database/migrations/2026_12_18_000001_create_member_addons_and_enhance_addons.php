@@ -87,6 +87,8 @@ return new class extends Migration
         Schema::dropIfExists('member_addons');
 
         Schema::table('addons', function (Blueprint $table): void {
+            // The index must go before the column, otherwise SQLite refuses the rollback.
+            $table->dropIndex(['category']);
             $table->dropConstrainedForeignId('default_trainer_id');
             $table->dropColumn([
                 'category',
