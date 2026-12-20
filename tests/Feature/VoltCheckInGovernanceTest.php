@@ -7,7 +7,6 @@ namespace Tests\Feature;
 use App\Enums\CheckInMethod;
 use App\Enums\CheckInStatus;
 use App\Enums\DenialReason;
-use App\Enums\MemberStatus;
 use App\Enums\SubscriptionStatus;
 use App\Models\Branch;
 use App\Models\Member;
@@ -41,12 +40,9 @@ class VoltCheckInGovernanceTest extends TestCase
 
         $this->branch = Branch::query()->firstOrFail();
         $this->plan = Plan::query()->where('is_active', true)->firstOrFail();
-        $this->member = Member::query()->create([
-            'branch_id' => $this->branch->id,
-            'name' => ['ar' => 'عضو حوكمة', 'en' => 'Governance Member'],
-            'phone' => '+201055553333',
-            'status' => MemberStatus::Active,
-        ]);
+        $this->member = Member::factory()
+            ->atBranch($this->branch)
+            ->create(['name' => ['ar' => 'عضو حوكمة', 'en' => 'Governance Member']]);
     }
 
     public function test_check_in_refuses_a_plan_that_ended_even_when_the_stored_status_is_still_active(): void

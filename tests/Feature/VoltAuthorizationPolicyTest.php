@@ -37,17 +37,15 @@ class VoltAuthorizationPolicyTest extends TestCase
     {
         parent::setUp();
 
-        $this->branchA = Branch::query()->create([
+        $this->branchA = Branch::factory()->create([
             'code' => 'RYD-01',
             'name' => ['ar' => 'الرياض', 'en' => 'Riyadh'],
             'city' => 'Riyadh',
-            'is_active' => true,
         ]);
-        $this->branchB = Branch::query()->create([
+        $this->branchB = Branch::factory()->create([
             'code' => 'JED-01',
             'name' => ['ar' => 'جدة', 'en' => 'Jeddah'],
             'city' => 'Jeddah',
-            'is_active' => true,
         ]);
 
         $this->seed(VoltPermissionsAndModulesSeeder::class);
