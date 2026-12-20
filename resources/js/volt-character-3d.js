@@ -291,9 +291,11 @@ export function mountVoltCharacter3D(container, payload, options = {}) {
                 material.needsUpdate = true;
             });
 
+            // Centre the figure on the podium whatever the export's origin is.
             const box = new THREE.Box3().setFromObject(figureRoot);
             if (Number.isFinite(box.min.y)) {
-                figureRoot.position.y = -box.min.y;
+                const centre = box.getCenter(new THREE.Vector3());
+                figureRoot.position.set(-centre.x, -box.min.y, -centre.z);
             }
             stage.add(figureRoot);
 
