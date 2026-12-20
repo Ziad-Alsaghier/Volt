@@ -46,8 +46,7 @@ class UserForm
                 )
                 ->multiple()
                 ->preload()
-                ->disabled(fn (): bool => ! (auth()->user()?->isOwnerOrSuperAdmin() || auth()->user()?->can('users.assign_roles')))
-                ->dehydrated(fn (): bool => (bool) (auth()->user()?->isOwnerOrSuperAdmin() || auth()->user()?->can('users.assign_roles'))),
+                ->disabled(fn (): bool => ! (auth()->user()?->isOwnerOrSuperAdmin() || auth()->user()?->can('users.assign_roles'))),
             TextInput::make('password')
                 ->password()
                 ->revealable()
