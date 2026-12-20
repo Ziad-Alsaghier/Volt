@@ -12,6 +12,17 @@ use Filament\Schemas\Schema;
 
 class UserForm
 {
+    /**
+     * Server-side authority check for role assignment. The disabled state is only the
+     * visible half - this is what the save path evaluates.
+     */
+    public static function canAssignRoles(): bool
+    {
+        $user = auth()->user();
+
+        return $user !== null && ($user->isOwnerOrSuperAdmin() || $user->can('users.assign_roles'));
+    }
+
     public static function configure(Schema $schema): Schema
     {
         return $schema->components([
@@ -46,7 +57,11 @@ class UserForm
                 )
                 ->multiple()
                 ->preload()
-                ->disabled(fn (): bool => ! (auth()->user()?->isOwnerOrSuperAdmin() || auth()->user()?->can('users.assign_roles'))),
+                // A multiple relationship select must never be dehydrated: that puts a raw
+                // `roles` array into the create/save payload, which strict mass assignment
+                // rejects. The relationship save hook syncs it, and disabled() stops that
+                // save for anyone who may not assign roles.
+                ->disabled(fn (): bool => ! self::canAssignRoles()),
             TextInput::make('password')
                 ->password()
                 ->revealable()
