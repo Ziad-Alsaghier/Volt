@@ -9,21 +9,35 @@ use App\Models\AuditLog;
 use App\Models\Branch;
 use App\Models\CashRegister;
 use App\Models\CheckIn;
+use App\Models\ClassBooking;
 use App\Models\Expense;
+use App\Models\ExpenseCategory;
 use App\Models\Feature;
 use App\Models\Freeze;
 use App\Models\GuestInvitation;
 use App\Models\GymClass;
 use App\Models\Invoice;
 use App\Models\Lead;
+use App\Models\LeadActivity;
+use App\Models\LeadOwnerHistory;
+use App\Models\LeadSource;
+use App\Models\LostReason;
 use App\Models\Member;
 use App\Models\MemberAddon;
+use App\Models\MemberAddonUsage;
 use App\Models\MemberNote;
+use App\Models\MemberSource;
 use App\Models\NotificationTemplate;
 use App\Models\Offer;
 use App\Models\Payment;
+use App\Models\PaymentInstallment;
 use App\Models\Pipeline;
+use App\Models\PipelineStage;
+use App\Models\PipelineVersion;
 use App\Models\Plan;
+use App\Models\ReplySnippet;
+use App\Models\Setting;
+use App\Models\StageTransition;
 use App\Models\Subscription;
 use App\Models\User;
 use App\Policies\AddonPolicy;
@@ -31,22 +45,36 @@ use App\Policies\AuditLogPolicy;
 use App\Policies\BranchPolicy;
 use App\Policies\CashRegisterPolicy;
 use App\Policies\CheckInPolicy;
+use App\Policies\ClassBookingPolicy;
+use App\Policies\ExpenseCategoryPolicy;
 use App\Policies\ExpensePolicy;
 use App\Policies\FeaturePolicy;
 use App\Policies\FreezePolicy;
 use App\Policies\GuestInvitationPolicy;
 use App\Policies\GymClassPolicy;
 use App\Policies\InvoicePolicy;
+use App\Policies\LeadActivityPolicy;
+use App\Policies\LeadOwnerHistoryPolicy;
 use App\Policies\LeadPolicy;
+use App\Policies\LeadSourcePolicy;
+use App\Policies\LostReasonPolicy;
 use App\Policies\MemberAddonPolicy;
+use App\Policies\MemberAddonUsagePolicy;
 use App\Policies\MemberNotePolicy;
 use App\Policies\MemberPolicy;
+use App\Policies\MemberSourcePolicy;
 use App\Policies\NotificationTemplatePolicy;
 use App\Policies\OfferPolicy;
+use App\Policies\PaymentInstallmentPolicy;
 use App\Policies\PaymentPolicy;
 use App\Policies\PipelinePolicy;
+use App\Policies\PipelineStagePolicy;
+use App\Policies\PipelineVersionPolicy;
 use App\Policies\PlanPolicy;
+use App\Policies\ReplySnippetPolicy;
 use App\Policies\RolePolicy;
+use App\Policies\SettingPolicy;
+use App\Policies\StageTransitionPolicy;
 use App\Policies\SubscriptionPolicy;
 use App\Policies\UserPolicy;
 use Asignua\FilamentInfiniteScroll\InfiniteScrollMode;
@@ -94,29 +122,43 @@ class AppServiceProvider extends ServiceProvider
         });
 
         $policies = [
-            User::class => UserPolicy::class,
+            Addon::class => AddonPolicy::class,
+            AuditLog::class => AuditLogPolicy::class,
+            Branch::class => BranchPolicy::class,
+            CashRegister::class => CashRegisterPolicy::class,
+            CheckIn::class => CheckInPolicy::class,
+            ClassBooking::class => ClassBookingPolicy::class,
+            Expense::class => ExpensePolicy::class,
+            ExpenseCategory::class => ExpenseCategoryPolicy::class,
+            Feature::class => FeaturePolicy::class,
+            Freeze::class => FreezePolicy::class,
+            GuestInvitation::class => GuestInvitationPolicy::class,
+            GymClass::class => GymClassPolicy::class,
+            Invoice::class => InvoicePolicy::class,
+            Lead::class => LeadPolicy::class,
+            LeadActivity::class => LeadActivityPolicy::class,
+            LeadOwnerHistory::class => LeadOwnerHistoryPolicy::class,
+            LeadSource::class => LeadSourcePolicy::class,
+            LostReason::class => LostReasonPolicy::class,
             Member::class => MemberPolicy::class,
             MemberAddon::class => MemberAddonPolicy::class,
+            MemberAddonUsage::class => MemberAddonUsagePolicy::class,
             MemberNote::class => MemberNotePolicy::class,
-            Subscription::class => SubscriptionPolicy::class,
-            Freeze::class => FreezePolicy::class,
-            Payment::class => PaymentPolicy::class,
-            CheckIn::class => CheckInPolicy::class,
-            Plan::class => PlanPolicy::class,
-            Feature::class => FeaturePolicy::class,
-            Branch::class => BranchPolicy::class,
-            AuditLog::class => AuditLogPolicy::class,
-            Addon::class => AddonPolicy::class,
-            Expense::class => ExpensePolicy::class,
-            CashRegister::class => CashRegisterPolicy::class,
-            Invoice::class => InvoicePolicy::class,
+            MemberSource::class => MemberSourcePolicy::class,
             NotificationTemplate::class => NotificationTemplatePolicy::class,
-            GymClass::class => GymClassPolicy::class,
-            GuestInvitation::class => GuestInvitationPolicy::class,
-            Lead::class => LeadPolicy::class,
-            Pipeline::class => PipelinePolicy::class,
             Offer::class => OfferPolicy::class,
+            Payment::class => PaymentPolicy::class,
+            PaymentInstallment::class => PaymentInstallmentPolicy::class,
+            Pipeline::class => PipelinePolicy::class,
+            PipelineStage::class => PipelineStagePolicy::class,
+            PipelineVersion::class => PipelineVersionPolicy::class,
+            Plan::class => PlanPolicy::class,
+            ReplySnippet::class => ReplySnippetPolicy::class,
             Role::class => RolePolicy::class,
+            Setting::class => SettingPolicy::class,
+            StageTransition::class => StageTransitionPolicy::class,
+            Subscription::class => SubscriptionPolicy::class,
+            User::class => UserPolicy::class,
         ];
 
         foreach ($policies as $model => $policy) {

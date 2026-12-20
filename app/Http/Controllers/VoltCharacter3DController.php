@@ -63,4 +63,3 @@ class VoltCharacter3DController extends Controller
         ]);
     }
 }
-

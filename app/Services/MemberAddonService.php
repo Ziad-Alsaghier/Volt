@@ -131,7 +131,6 @@ class MemberAddonService
                 'starts_at' => $startsAt,
                 'ends_at' => $endsAt,
                 'sessions_total' => $sessionsTotal,
-                'sessions_used' => 0,
                 'price_snapshot_halalas' => $priceHalalas,
                 'discount_halalas' => $discountHalalas,
                 'tax_halalas' => $taxHalalas,
@@ -238,7 +237,7 @@ class MemberAddonService
             ]);
 
             $newUsed = $locked->sessions_used + $quantity;
-            $updates = ['sessions_used' => $newUsed];
+            $updates = [];
 
             $newRemaining = $locked->sessions_total !== null
                 ? max(0, $locked->sessions_total - $newUsed)
@@ -253,7 +252,7 @@ class MemberAddonService
                 $updates['details'] = array_merge((array) ($locked->details ?? []), $metrics);
             }
 
-            $locked->update($updates);
+            $this->persistUsage($locked, $newUsed, $updates);
 
             event(new MemberAddonChanged($locked, 'deducted', $newRemaining));
 
@@ -305,7 +304,7 @@ class MemberAddonService
             ]);
 
             $restoredUsed = max(0, $lockedAddon->sessions_used - $lockedUsage->quantity);
-            $updates = ['sessions_used' => $restoredUsed];
+            $updates = [];
 
             // Reactivate Completed add-on when sessions are returned and expiry has not passed
             if ($lockedAddon->status === MemberAddonStatus::Completed
@@ -313,7 +312,7 @@ class MemberAddonService
                 $updates['status'] = MemberAddonStatus::Active;
             }
 
-            $lockedAddon->update($updates);
+            $this->persistUsage($lockedAddon, $restoredUsed, $updates);
             event(new MemberAddonChanged(
                 memberAddon: $lockedAddon,
                 action: 'reversed',
@@ -447,5 +446,18 @@ class MemberAddonService
                 ]);
                 $this->syncStatus($addon);
             });
+    }
+
+    /**
+     * `sessions_used` is deliberately not mass-assignable: this service is its only
+     * writer. Persist the ledger count explicitly, together with any status or
+     * detail change, in the same UPDATE.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    private function persistUsage(MemberAddon $addon, int $sessionsUsed, array $attributes = []): void
+    {
+        $addon->fill($attributes);
+        $addon->forceFill(['sessions_used' => $sessionsUsed])->save();
     }
 }

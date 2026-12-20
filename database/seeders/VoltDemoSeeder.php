@@ -610,29 +610,26 @@ class VoltDemoSeeder extends Seeder
         }
 
         // Seed demo Member Add-ons on VG-2204 (Coaching + Nutrition) & VG-0932 (Classes)
-        $zaidCoaching = MemberAddon::query()->firstOrCreate(
-            ['code' => 'ADD-DEMO-PT01'],
-            [
-                'member_id' => $zaidMember->id,
-                'addon_id' => $seededAddons['coaching']->id,
-                'subscription_id' => $zaidSubscription->id,
-                'branch_id' => $riyadh->id,
-                'trainer_id' => $defaultTrainerId,
-                'category' => AddonCategory::Coaching,
-                'status' => MemberAddonStatus::Active,
-                'starts_at' => now()->subDays(10),
-                'ends_at' => now()->addDays(50),
-                'sessions_total' => 12,
-                'sessions_used' => 2,
-                'price_snapshot_halalas' => 240000,
-                'discount_halalas' => 0,
-                'tax_halalas' => 36000,
-                'total_halalas' => 276000,
-                'paid_halalas' => 276000,
-                'balance_halalas' => 0,
-                'details' => ['training_goal' => 'hypertrophy', 'sessions_per_week' => 3, 'session_minutes' => 60, 'workout_plan' => 'Upper/Lower Split'],
-            ],
-        );
+        $zaidCoaching = $this->seedMemberAddon('ADD-DEMO-PT01', [
+            'member_id' => $zaidMember->id,
+            'addon_id' => $seededAddons['coaching']->id,
+            'subscription_id' => $zaidSubscription->id,
+            'branch_id' => $riyadh->id,
+            'trainer_id' => $defaultTrainerId,
+            'category' => AddonCategory::Coaching,
+            'status' => MemberAddonStatus::Active,
+            'starts_at' => now()->subDays(10),
+            'ends_at' => now()->addDays(50),
+            'sessions_total' => 12,
+            'sessions_used' => 2,
+            'price_snapshot_halalas' => 240000,
+            'discount_halalas' => 0,
+            'tax_halalas' => 36000,
+            'total_halalas' => 276000,
+            'paid_halalas' => 276000,
+            'balance_halalas' => 0,
+            'details' => ['training_goal' => 'hypertrophy', 'sessions_per_week' => 3, 'session_minutes' => 60, 'workout_plan' => 'Upper/Lower Split'],
+        ]);
         if ($zaidCoaching->usages()->count() === 0) {
             MemberAddonUsage::query()->create([
                 'member_addon_id' => $zaidCoaching->id,
@@ -654,55 +651,49 @@ class VoltDemoSeeder extends Seeder
             ]);
         }
 
-        MemberAddon::query()->firstOrCreate(
-            ['code' => 'ADD-DEMO-NUT1'],
-            [
-                'member_id' => $zaidMember->id,
-                'addon_id' => $seededAddons['nutrition']->id,
-                'subscription_id' => $zaidSubscription->id,
-                'branch_id' => $riyadh->id,
-                'trainer_id' => $defaultTrainerId,
-                'category' => AddonCategory::Nutrition,
-                'status' => MemberAddonStatus::Active,
-                'starts_at' => now()->subDays(7),
-                'ends_at' => now()->addDays(53),
-                'sessions_total' => 4,
-                'sessions_used' => 1,
-                'price_snapshot_halalas' => 120000,
-                'discount_halalas' => 0,
-                'tax_halalas' => 18000,
-                'total_halalas' => 138000,
-                'paid_halalas' => 100000,
-                'balance_halalas' => 38000,
-                'details' => ['diet_type' => 'high_protein', 'current_weight_kg' => 84.5, 'target_weight_kg' => 78.0, 'height_cm' => 178, 'daily_calories' => 2350, 'body_fat_pct' => 19.2],
-            ],
-        );
+        $this->seedMemberAddon('ADD-DEMO-NUT1', [
+            'member_id' => $zaidMember->id,
+            'addon_id' => $seededAddons['nutrition']->id,
+            'subscription_id' => $zaidSubscription->id,
+            'branch_id' => $riyadh->id,
+            'trainer_id' => $defaultTrainerId,
+            'category' => AddonCategory::Nutrition,
+            'status' => MemberAddonStatus::Active,
+            'starts_at' => now()->subDays(7),
+            'ends_at' => now()->addDays(53),
+            'sessions_total' => 4,
+            'sessions_used' => 1,
+            'price_snapshot_halalas' => 120000,
+            'discount_halalas' => 0,
+            'tax_halalas' => 18000,
+            'total_halalas' => 138000,
+            'paid_halalas' => 100000,
+            'balance_halalas' => 38000,
+            'details' => ['diet_type' => 'high_protein', 'current_weight_kg' => 84.5, 'target_weight_kg' => 78.0, 'height_cm' => 178, 'daily_calories' => 2350, 'body_fat_pct' => 19.2],
+        ]);
 
         if (isset($seededSubs['VG-0932'])) {
             [$fahadMember, $fahadSub] = $seededSubs['VG-0932'];
-            MemberAddon::query()->firstOrCreate(
-                ['code' => 'ADD-DEMO-CLS1'],
-                [
-                    'member_id' => $fahadMember->id,
-                    'addon_id' => $seededAddons['classes']->id,
-                    'subscription_id' => $fahadSub->id,
-                    'branch_id' => $riyadh->id,
-                    'trainer_id' => $defaultTrainerId,
-                    'category' => AddonCategory::Classes,
-                    'status' => MemberAddonStatus::Active,
-                    'starts_at' => now()->subDays(3),
-                    'ends_at' => now()->addDays(42),
-                    'sessions_total' => 12,
-                    'sessions_used' => 1,
-                    'price_snapshot_halalas' => 90000,
-                    'discount_halalas' => 0,
-                    'tax_halalas' => 13500,
-                    'total_halalas' => 103500,
-                    'paid_halalas' => 103500,
-                    'balance_halalas' => 0,
-                    'details' => ['class_level' => 'all'],
-                ],
-            );
+            $this->seedMemberAddon('ADD-DEMO-CLS1', [
+                'member_id' => $fahadMember->id,
+                'addon_id' => $seededAddons['classes']->id,
+                'subscription_id' => $fahadSub->id,
+                'branch_id' => $riyadh->id,
+                'trainer_id' => $defaultTrainerId,
+                'category' => AddonCategory::Classes,
+                'status' => MemberAddonStatus::Active,
+                'starts_at' => now()->subDays(3),
+                'ends_at' => now()->addDays(42),
+                'sessions_total' => 12,
+                'sessions_used' => 1,
+                'price_snapshot_halalas' => 90000,
+                'discount_halalas' => 0,
+                'tax_halalas' => 13500,
+                'total_halalas' => 103500,
+                'paid_halalas' => 103500,
+                'balance_halalas' => 0,
+                'details' => ['class_level' => 'all'],
+            ]);
         }
 
         // Seed rich formatted Member Notes (Nutrition Guidelines / Workout Plan / Reception Alert)
@@ -728,5 +719,25 @@ class VoltDemoSeeder extends Seeder
                 'content' => '<p style="font-family: \'Cairo\', sans-serif; font-size: 15px;">التركيز على <strong>التقدم التدريجي</strong> في تمارين السحب والضغط مع راحة 90 ثانية.</p>',
             ],
         );
+    }
+
+    /**
+     * Demo add-ons carry a session balance, but `sessions_used` is guarded against
+     * mass assignment because MemberAddonService is its only runtime writer.
+     * Seeding therefore writes the demo balance explicitly with forceFill.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    private function seedMemberAddon(string $code, array $attributes): MemberAddon
+    {
+        $addon = MemberAddon::query()->firstOrNew(['code' => $code]);
+
+        if ($addon->exists) {
+            return $addon;
+        }
+
+        $addon->forceFill(['code' => $code, ...$attributes])->save();
+
+        return $addon;
     }
 }

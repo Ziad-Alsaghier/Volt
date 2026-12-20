@@ -39,7 +39,6 @@ class MemberAddon extends Model implements HasMedia
         'starts_at',
         'ends_at',
         'sessions_total',
-        'sessions_used',
         'price_snapshot_halalas',
         'discount_halalas',
         'tax_halalas',
