@@ -6,6 +6,8 @@ return [
     'singular' => 'Member',
     'plural' => 'Members',
     'sections' => [
+        'measurements' => 'Body Measurements',
+        'measurements_desc' => 'Height, build and circumference measurements. The 3D figure, when enabled, is drawn from these values.',
         'identity' => 'Identity & Membership',
         'contact' => 'Contact & Emergency',
     ],
@@ -33,6 +35,7 @@ return [
         'no_plan' => 'No Active Plan',
         'joined' => 'Joined',
         'actions' => [
+            'edit' => 'Edit',
             'renew' => 'New / Renew Subscription',
             'record_payment' => 'Record Payment',
             'block' => 'Block Member',

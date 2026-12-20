@@ -169,6 +169,53 @@
 
         @endif
 
+        {{-- BODY MEASUREMENTS (member data, independent of the 3D studio) --}}
+        @php
+            $measureFields = [
+                'height_cm' => __('character3d.measurements.height_cm'),
+                'weight_kg' => __('character3d.measurements.weight_kg'),
+                'body_fat_pct' => __('character3d.measurements.body_fat_pct'),
+                'muscle_mass_kg' => __('character3d.measurements.muscle_mass_kg'),
+                'neck_cm' => __('character3d.measurements.neck_cm'),
+                'shoulder_cm' => __('character3d.measurements.shoulder_cm'),
+                'chest_cm' => __('character3d.measurements.chest_cm'),
+                'waist_cm' => __('character3d.measurements.waist_cm'),
+                'hips_cm' => __('character3d.measurements.hips_cm'),
+                'thigh_cm' => __('character3d.measurements.thigh_cm'),
+                'calf_cm' => __('character3d.measurements.calf_cm'),
+            ];
+        @endphp
+        <div class="volt-glass p-5" dusk="member-measurements">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 class="volt-display text-lg font-extrabold text-zinc-900 dark:text-white">
+                        {{ __('members.sections.measurements') }}
+                    </h2>
+                    <p class="mt-1 text-xs text-zinc-500 dark:text-[#AE8883]">
+                        {{ __('members.sections.measurements_desc') }}
+                    </p>
+                </div>
+                <a
+                    href="{{ \App\Filament\Resources\Members\MemberResource::getUrl('edit', ['record' => $member]) }}"
+                    class="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-bold text-zinc-900 transition hover:bg-white/15 dark:text-white"
+                >
+                    <x-filament::icon icon="heroicon-o-pencil-square" class="h-4 w-4" />
+                    <span>{{ __('members.profile.actions.edit') }}</span>
+                </a>
+            </div>
+
+            <div class="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
+                @foreach ($measureFields as $field => $label)
+                    <div class="rounded-xl border border-zinc-200 bg-zinc-50 p-3 dark:border-white/10 dark:bg-black/30">
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">{{ $label }}</div>
+                        <div class="mt-1 font-mono text-sm font-extrabold text-zinc-900 dark:text-white">
+                            {{ $member->{$field} !== null ? rtrim(rtrim(number_format((float) $member->{$field}, 1), '0'), '.') : '—' }}
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+
         {{-- STATUS BANNERS (Blocked or Frozen) --}}
         @if ($member->status->value === 'blocked')
             <div class="rounded-xl border-2 border-[#E01B1B]/70 bg-[#E01B1B]/12 p-4 flex items-center justify-between gap-3 volt-slide-up">

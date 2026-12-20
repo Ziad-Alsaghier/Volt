@@ -8,6 +8,7 @@ use App\Enums\Gender;
 use App\Enums\MemberStatus;
 use App\Enums\PlanType;
 use App\Enums\SubscriptionStatus;
+use App\Filament\Resources\Members\Pages\EditMember;
 use App\Filament\Resources\Members\Pages\ViewMember;
 use App\Filament\Resources\Subscriptions\Pages\ViewSubscription;
 use App\Filament\Resources\Users\Pages\ListUsers;
@@ -57,6 +58,50 @@ class VoltCharacter3DTest extends TestCase
         // The unlicensed avatars that shipped before must stay gone.
         $this->assertFileDoesNotExist(public_path('models/volt-male.glb'));
         $this->assertFileDoesNotExist(public_path('models/volt-female.glb'));
+    }
+
+    public function test_body_measurements_are_editable_with_the_studio_disabled(): void
+    {
+        config(['zetech.character_3d.enabled' => false]);
+
+        $owner = User::factory()->create(['branch_id' => $this->branch->id, 'gender' => Gender::Male]);
+        $owner->assignRole('Owner');
+        $this->actingAs($owner);
+
+        $member = Member::query()->create([
+            'branch_id' => $this->branch->id,
+            'member_code' => 'VG-M810',
+            'name' => ['ar' => 'ناصر', 'en' => 'Nasser'],
+            'phone' => '+201055555555',
+            'gender' => Gender::Male,
+            'status' => MemberStatus::Active,
+        ]);
+
+        Livewire::test(EditMember::class, ['record' => $member->id])
+            ->fillForm([
+                'height_cm' => 181.5,
+                'weight_kg' => 86,
+                'body_fat_pct' => 15,
+                'muscle_mass_kg' => 41,
+                'neck_cm' => 40,
+                'shoulder_cm' => 49,
+                'chest_cm' => 106,
+                'waist_cm' => 83,
+                'hips_cm' => 99,
+                'thigh_cm' => 61,
+                'calf_cm' => 40,
+            ])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $member->refresh();
+
+        $this->assertEqualsWithDelta(181.5, (float) $member->height_cm, 0.01);
+        $this->assertEqualsWithDelta(86.0, (float) $member->weight_kg, 0.01);
+        $this->assertEqualsWithDelta(40.0, (float) $member->neck_cm, 0.01);
+        $this->assertEqualsWithDelta(49.0, (float) $member->shoulder_cm, 0.01);
+        $this->assertEqualsWithDelta(61.0, (float) $member->thigh_cm, 0.01);
+        $this->assertEqualsWithDelta(40.0, (float) $member->calf_cm, 0.01);
     }
 
     public function test_character_studio_renders_nothing_when_disabled(): void

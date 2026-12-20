@@ -69,8 +69,8 @@ class MemberForm
                         ->label(__('members.fields.national_id'))
                         ->maxLength(50),
                 ]),
-            Section::make(__('character3d.measurements.section_title'))
-                ->description(__('character3d.measurements.section_desc'))
+            Section::make(__('members.sections.measurements'))
+                ->description(__('members.sections.measurements_desc'))
                 ->columns(3)
                 ->schema([
                     TextInput::make('height_cm')
@@ -94,6 +94,18 @@ class MemberForm
                     TextInput::make('hips_cm')
                         ->label(__('character3d.measurements.hips_cm'))
                         ->numeric()->minValue(60)->maxValue(180)->step(0.5)->suffix('cm'),
+                    TextInput::make('neck_cm')
+                        ->label(__('character3d.measurements.neck_cm'))
+                        ->numeric()->minValue(26)->maxValue(55)->step(0.5)->suffix('cm'),
+                    TextInput::make('shoulder_cm')
+                        ->label(__('character3d.measurements.shoulder_cm'))
+                        ->numeric()->minValue(30)->maxValue(60)->step(0.5)->suffix('cm'),
+                    TextInput::make('thigh_cm')
+                        ->label(__('character3d.measurements.thigh_cm'))
+                        ->numeric()->minValue(38)->maxValue(92)->step(0.5)->suffix('cm'),
+                    TextInput::make('calf_cm')
+                        ->label(__('character3d.measurements.calf_cm'))
+                        ->numeric()->minValue(24)->maxValue(58)->step(0.5)->suffix('cm'),
                 ]),
             Section::make(__('members.sections.contact'))
                 ->columns(2)
