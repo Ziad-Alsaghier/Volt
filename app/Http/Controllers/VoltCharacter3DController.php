@@ -25,6 +25,10 @@ class VoltCharacter3DController extends Controller
             'chest_cm' => ['nullable', 'numeric', 'min:60', 'max:170'],
             'waist_cm' => ['nullable', 'numeric', 'min:45', 'max:170'],
             'hips_cm' => ['nullable', 'numeric', 'min:60', 'max:180'],
+            'neck_cm' => ['nullable', 'numeric', 'min:26', 'max:55'],
+            'shoulder_cm' => ['nullable', 'numeric', 'min:30', 'max:60'],
+            'thigh_cm' => ['nullable', 'numeric', 'min:38', 'max:92'],
+            'calf_cm' => ['nullable', 'numeric', 'min:24', 'max:58'],
         ]);
 
         $actor = $request->user();
@@ -38,6 +42,10 @@ class VoltCharacter3DController extends Controller
             'chest_cm' => isset($validated['chest_cm']) ? round((float) $validated['chest_cm'], 1) : null,
             'waist_cm' => isset($validated['waist_cm']) ? round((float) $validated['waist_cm'], 1) : null,
             'hips_cm' => isset($validated['hips_cm']) ? round((float) $validated['hips_cm'], 1) : null,
+            'neck_cm' => isset($validated['neck_cm']) ? round((float) $validated['neck_cm'], 1) : null,
+            'shoulder_cm' => isset($validated['shoulder_cm']) ? round((float) $validated['shoulder_cm'], 1) : null,
+            'thigh_cm' => isset($validated['thigh_cm']) ? round((float) $validated['thigh_cm'], 1) : null,
+            'calf_cm' => isset($validated['calf_cm']) ? round((float) $validated['calf_cm'], 1) : null,
         ];
 
         if ($validated['entity_type'] === 'member') {

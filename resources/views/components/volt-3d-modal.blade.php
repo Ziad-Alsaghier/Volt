@@ -20,6 +20,10 @@
             chest_cm: 100,
             waist_cm: 80,
             hips_cm: 96,
+            neck_cm: 38,
+            shoulder_cm: 46,
+            thigh_cm: 57,
+            calf_cm: 38,
         },
 
         show(event) {
@@ -31,8 +35,8 @@
             this.cameraPreset = 'full';
             this.autoRotate = true;
             this.saveMsg = '';
-            // Default to REAL 3D 360° human GLB so user controls the actual 3D body!
-            this.viewMode = data.modelUrl ? 'glb' : 'studio';
+            // The 3D figure is generated in the browser from the measurements.
+            this.viewMode = 'glb';
             this.open = true;
             this.$nextTick(() => this.mountActiveMode());
         },
@@ -55,7 +59,7 @@
 
         mountGlbViewer() {
             const el = this.$refs.modalCanvas;
-            if (!el || !window.VoltCharacter3D?.mount || !this.payload?.modelUrl) {
+            if (!el || !window.VoltCharacter3D?.mount) {
                 this.viewMode = 'studio';
                 this.$nextTick(() => this.mountPngWarpViewer());
                 return;
@@ -66,6 +70,7 @@
                 interactive: true,
                 autoRotate: this.autoRotate,
                 pose: this.pose,
+                ariaLabel: '{{ __('character3d.title') }}',
                 onLoaded: () => { this.glbLoading = false; },
                 onFallback: () => {
                     this.glbLoading = false;
@@ -238,7 +243,6 @@
                 <div class="inline-flex items-center gap-1 rounded-xl border border-white/15 bg-black/65 p-1 backdrop-blur">
                     <button
                         type="button"
-                        x-show="payload?.modelUrl"
                         @click="switchMode('glb')"
                         :class="viewMode === 'glb' ? 'bg-[#00A6E0] text-white shadow' : 'text-white/70 hover:text-white'"
                         class="rounded-lg px-3 py-1.5 text-[11px] font-bold transition"
@@ -364,6 +368,10 @@
                         ['key' => 'chest_cm', 'min' => 65, 'max' => 155, 'step' => 0.5, 'unit' => 'cm'],
                         ['key' => 'waist_cm', 'min' => 50, 'max' => 155, 'step' => 0.5, 'unit' => 'cm'],
                         ['key' => 'hips_cm', 'min' => 65, 'max' => 165, 'step' => 0.5, 'unit' => 'cm'],
+                        ['key' => 'neck_cm', 'min' => 26, 'max' => 55, 'step' => 0.5, 'unit' => 'cm'],
+                        ['key' => 'shoulder_cm', 'min' => 30, 'max' => 60, 'step' => 0.5, 'unit' => 'cm'],
+                        ['key' => 'thigh_cm', 'min' => 38, 'max' => 92, 'step' => 0.5, 'unit' => 'cm'],
+                        ['key' => 'calf_cm', 'min' => 24, 'max' => 58, 'step' => 0.5, 'unit' => 'cm'],
                     ] as $sl)
                         <div>
                             <div class="mb-1 flex items-center justify-between text-[11px]">

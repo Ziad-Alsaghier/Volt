@@ -56,7 +56,6 @@ final class VoltCharacter3D
             'daysLeft' => $daysLeft,
             'logoUrl' => asset('images/logo.jpeg'),
             'studioUrl' => self::studioImageUrl($gender),
-            'modelUrl' => self::optionalGlbUrl($gender),
             'measurements' => $measurements,
             'stats' => [
                 ['label' => __('character3d.stats.code'), 'value' => (string) $member->member_code],
@@ -110,7 +109,6 @@ final class VoltCharacter3D
             'daysLeft' => $daysLeft,
             'logoUrl' => asset('images/logo.jpeg'),
             'studioUrl' => self::studioImageUrl($gender),
-            'modelUrl' => self::optionalGlbUrl($gender),
             'measurements' => $measurements,
             'stats' => [
                 ['label' => __('character3d.stats.plan'), 'value' => (string) ($subscription->plan?->getTranslation('name', $locale) ?? '—')],
@@ -161,7 +159,6 @@ final class VoltCharacter3D
             'daysLeft' => null,
             'logoUrl' => asset('images/logo.jpeg'),
             'studioUrl' => self::studioImageUrl($gender),
-            'modelUrl' => self::optionalGlbUrl($gender),
             'measurements' => $measurements,
             'stats' => [
                 ['label' => __('character3d.stats.role'), 'value' => $primaryRole],
@@ -184,6 +181,10 @@ final class VoltCharacter3D
         $chest = ($entity->chest_cm ?? 0) > 0 ? (float) $entity->chest_cm : $defaults['chest_cm'];
         $waist = ($entity->waist_cm ?? 0) > 0 ? (float) $entity->waist_cm : $defaults['waist_cm'];
         $hips = ($entity->hips_cm ?? 0) > 0 ? (float) $entity->hips_cm : $defaults['hips_cm'];
+        $neck = ($entity->neck_cm ?? 0) > 0 ? (float) $entity->neck_cm : $defaults['neck_cm'];
+        $shoulder = ($entity->shoulder_cm ?? 0) > 0 ? (float) $entity->shoulder_cm : $defaults['shoulder_cm'];
+        $thigh = ($entity->thigh_cm ?? 0) > 0 ? (float) $entity->thigh_cm : $defaults['thigh_cm'];
+        $calf = ($entity->calf_cm ?? 0) > 0 ? (float) $entity->calf_cm : $defaults['calf_cm'];
 
         $hM = max(1.2, $height / 100);
         $bmi = round($weight / ($hM * $hM), 1);
@@ -204,6 +205,10 @@ final class VoltCharacter3D
             'chest_cm' => round($chest, 1),
             'waist_cm' => round($waist, 1),
             'hips_cm' => round($hips, 1),
+            'neck_cm' => round($neck, 1),
+            'shoulder_cm' => round($shoulder, 1),
+            'thigh_cm' => round($thigh, 1),
+            'calf_cm' => round($calf, 1),
             'bmi' => $bmi,
             'bmiCategory' => $bmiCategory,
             'bmiLabel' => $bmiLabel,
@@ -223,6 +228,10 @@ final class VoltCharacter3D
                 'chest_cm' => 90.0,
                 'waist_cm' => 68.0,
                 'hips_cm' => 96.0,
+                'neck_cm' => 33.8,
+                'shoulder_cm' => 39.2,
+                'thigh_cm' => 57.6,
+                'calf_cm' => 34.6,
                 'bmi' => 22.8,
                 'bmiCategory' => 'normal',
                 'bmiLabel' => app()->getLocale() === 'ar' ? 'مثالي' : 'Fit / Normal',
@@ -238,6 +247,10 @@ final class VoltCharacter3D
             'chest_cm' => 102.0,
             'waist_cm' => 82.0,
             'hips_cm' => 98.0,
+            'neck_cm' => 38.3,
+            'shoulder_cm' => 45.9,
+            'thigh_cm' => 56.8,
+            'calf_cm' => 38.1,
             'bmi' => 24.6,
             'bmiCategory' => 'normal',
             'bmiLabel' => app()->getLocale() === 'ar' ? 'مثالي' : 'Fit / Normal',
@@ -291,15 +304,5 @@ final class VoltCharacter3D
         }
 
         return asset("images/characters/volt-{$gender}-studio.jpg");
-    }
-
-    private static function optionalGlbUrl(string $gender): ?string
-    {
-        $relative = "models/volt-{$gender}.glb";
-        if (is_file(public_path($relative))) {
-            return asset($relative);
-        }
-
-        return null;
     }
 }

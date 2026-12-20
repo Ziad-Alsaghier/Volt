@@ -44,17 +44,25 @@ class VoltCharacter3DTest extends TestCase
         $this->seed(VoltPermissionsAndModulesSeeder::class);
     }
 
-    public function test_realistic_human_glb_and_studio_assets_exist_locally(): void
+    public function test_gender_specific_studio_assets_exist_and_no_downloaded_avatar_ships(): void
     {
-        $this->assertFileExists(public_path('models/volt-male.glb'));
-        $this->assertFileExists(public_path('models/volt-female.glb'));
         $this->assertFileExists(public_path('images/characters/volt-male.png'));
         $this->assertFileExists(public_path('images/characters/volt-female.png'));
+
+        // The 3D figure is generated in the browser, so the panel must not ship
+        // (or request) a downloaded avatar model.
+        $this->assertFileDoesNotExist(public_path('models/volt-male.glb'));
+        $this->assertFileDoesNotExist(public_path('models/volt-female.glb'));
     }
 
     public function test_users_table_has_gender_and_body_measurement_columns(): void
     {
-        foreach (['gender', 'height_cm', 'weight_kg', 'body_fat_pct', 'muscle_mass_kg', 'chest_cm', 'waist_cm', 'hips_cm'] as $col) {
+        $columns = [
+            'gender', 'height_cm', 'weight_kg', 'body_fat_pct', 'muscle_mass_kg',
+            'chest_cm', 'waist_cm', 'hips_cm', 'neck_cm', 'shoulder_cm', 'thigh_cm', 'calf_cm',
+        ];
+
+        foreach ($columns as $col) {
             $this->assertTrue(Schema::hasColumn('users', $col), "Missing users.{$col}");
             $this->assertTrue(Schema::hasColumn('members', $col), "Missing members.{$col}");
         }
@@ -76,8 +84,79 @@ class VoltCharacter3DTest extends TestCase
         $this->assertSame(168.0, $payload['measurements']['height_cm']);
         $this->assertSame(60.0, $payload['measurements']['weight_kg']);
         $this->assertEqualsWithDelta(21.3, $payload['measurements']['bmi'], 0.1);
-        $this->assertNotNull($payload['modelUrl']);
+        $this->assertArrayNotHasKey('modelUrl', $payload);
         $this->assertStringContainsString('volt-female.png', $payload['studioUrl']);
+
+        // Circumferences the figure needs are always present, derived when unset.
+        foreach (['neck_cm', 'shoulder_cm', 'chest_cm', 'waist_cm', 'hips_cm', 'thigh_cm', 'calf_cm'] as $key) {
+            $this->assertArrayHasKey($key, $payload['measurements']);
+            $this->assertGreaterThan(0, $payload['measurements'][$key]);
+        }
+    }
+
+    public function test_figure_payload_is_driven_by_measurements_and_gender(): void
+    {
+        $slim = Member::query()->create([
+            'branch_id' => $this->branch->id,
+            'member_code' => 'VG-M700',
+            'name' => ['ar' => 'سالم', 'en' => 'Salem'],
+            'phone' => '+201077777777',
+            'gender' => Gender::Male,
+            'status' => MemberStatus::Active,
+            'height_cm' => 168,
+            'weight_kg' => 61,
+            'chest_cm' => 88,
+            'waist_cm' => 70,
+            'hips_cm' => 90,
+            'thigh_cm' => 50,
+            'calf_cm' => 33,
+            'neck_cm' => 35,
+            'shoulder_cm' => 40,
+        ]);
+
+        $heavy = Member::query()->create([
+            'branch_id' => $this->branch->id,
+            'member_code' => 'VG-M701',
+            'name' => ['ar' => 'ماجد', 'en' => 'Majed'],
+            'phone' => '+201077777778',
+            'gender' => Gender::Male,
+            'status' => MemberStatus::Active,
+            'height_cm' => 192,
+            'weight_kg' => 104,
+            'chest_cm' => 118,
+            'waist_cm' => 98,
+            'hips_cm' => 108,
+            'thigh_cm' => 70,
+            'calf_cm' => 44,
+            'neck_cm' => 43,
+            'shoulder_cm' => 53,
+        ]);
+
+        $female = Member::query()->create([
+            'branch_id' => $this->branch->id,
+            'member_code' => 'VG-M702',
+            'name' => ['ar' => 'ليلى', 'en' => 'Layla'],
+            'phone' => '+201077777779',
+            'gender' => Gender::Female,
+            'status' => MemberStatus::Active,
+            'height_cm' => 172,
+            'weight_kg' => 66,
+        ]);
+
+        $slimPayload = VoltCharacter3D::forMember($slim);
+        $heavyPayload = VoltCharacter3D::forMember($heavy);
+        $femalePayload = VoltCharacter3D::forMember($female);
+
+        $this->assertSame(50.0, $slimPayload['measurements']['thigh_cm']);
+        $this->assertSame(70.0, $heavyPayload['measurements']['thigh_cm']);
+        $this->assertNotSame($slimPayload['measurements'], $heavyPayload['measurements']);
+        $this->assertSame('male', $slimPayload['gender']);
+        $this->assertSame('female', $femalePayload['gender']);
+        // A female member keeps her own height but gets female reference
+        // proportions for anything she has not measured, never the male ones.
+        $this->assertSame(172.0, $femalePayload['measurements']['height_cm']);
+        $this->assertSame(96.0, $femalePayload['measurements']['hips_cm']);
+        $this->assertLessThan($slimPayload['measurements']['shoulder_cm'], $femalePayload['measurements']['shoulder_cm']);
     }
 
     public function test_save_measurements_endpoint_persists_and_enforces_authorization(): void
@@ -116,6 +195,10 @@ class VoltCharacter3DTest extends TestCase
             'chest_cm' => 108,
             'waist_cm' => 84,
             'hips_cm' => 100,
+            'neck_cm' => 40,
+            'shoulder_cm' => 49,
+            'thigh_cm' => 62,
+            'calf_cm' => 40,
         ])->assertOk()->assertJsonPath('ok', true);
 
         $member->refresh();
@@ -123,7 +206,12 @@ class VoltCharacter3DTest extends TestCase
         $this->assertSame(88.0, $member->weight_kg);
         $this->assertSame(14.5, $member->body_fat_pct);
         $this->assertSame(42.0, $member->muscle_mass_kg);
+        $this->assertEqualsWithDelta(40.0, (float) $member->neck_cm, 0.01);
+        $this->assertEqualsWithDelta(49.0, (float) $member->shoulder_cm, 0.01);
+        $this->assertEqualsWithDelta(62.0, (float) $member->thigh_cm, 0.01);
+        $this->assertEqualsWithDelta(40.0, (float) $member->calf_cm, 0.01);
         $this->assertEqualsWithDelta(25.7, $response->json('payload.measurements.bmi'), 0.1);
+        $this->assertSame(62.0, (float) $response->json('payload.measurements.thigh_cm'));
     }
 
     public function test_3d_studio_renders_on_member_subscription_and_users_pages(): void
