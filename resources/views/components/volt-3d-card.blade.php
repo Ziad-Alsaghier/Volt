@@ -1,3 +1,6 @@
+@if (! config('zetech.character_3d.enabled'))
+    @php return; @endphp
+@endif
 @props([
     'payload',
     'height' => '340px',

@@ -35,6 +35,7 @@
                     {{ $member->member_code }} · {{ $member->phone }}
                 </div>
             </div>
+            @if (config('zetech.character_3d.enabled'))
             <button
                 type="button"
                 x-data="{ payload: @js(\App\Support\VoltCharacter3D::forMember($member)) }"
@@ -45,6 +46,7 @@
                 <x-filament::icon icon="heroicon-o-cube-transparent" class="h-3.5 w-3.5" />
                 <span>3D</span>
             </button>
+            @endif
         </div>
     @else
         <div class="rounded-xl border border-dashed border-zinc-300 dark:border-white/15 p-3 text-center text-xs text-zinc-500 dark:text-[#AE8883]">

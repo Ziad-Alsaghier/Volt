@@ -1,572 +1,117 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 /**
- * Volt Athletic Figure — parametric 3D gym member.
+ * Volt athlete figure.
  *
- * The figure is generated from the member's real measurements (height, neck,
- * shoulders, chest, waist, hips, thigh, calf) plus muscle/fat mass. There is no
- * downloaded avatar and no network request: every mesh is built in the browser.
- * Male and female members share the same proportional system but use their own
- * base silhouette, kit and hair.
+ * The body is a real anatomical base mesh (Blender Studio "Human Base Meshes",
+ * CC0 - see LICENSES-3D.md) and the Volt kit is generated from that same
+ * surface, so the figure has real anatomy instead of assembled primitives. The
+ * member's measurements deform the mesh in the vertex shader: height, chest,
+ * waist, hips, shoulders, thigh and calf girth, each clamped so no measurement
+ * can produce a broken body.
  */
 
-const KIT = {
-    fabric: '#15151A',
-    fabricAlt: '#101015',
-    fabricSheen: '#1E1E25',
-    trim: '#E01B1B',
-    shoe: '#17171C',
-    sole: '#E01B1B',
-    hair: '#1A1416',
-    hairAlt: '#2A1D1C',
-    skin: '#D9A07A',
-    skinAlt: '#C58B68',
-};
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 
-const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
-const num = (value) => (Number.isFinite(Number(value)) ? Number(value) : 0);
-
-/**
- * Turns raw member measurements into the metre-level dimensions every mesh is
- * built from. Missing values fall back to anthropometric ratios of the values
- * that are present, so a member with only height and weight still gets a sane,
- * non-broken body.
- */
-export function figureDimensions(measurements, gender) {
+/** Turns the member's measurements into clamped ratios around the base mesh. */
+export function figureShape(measurements, gender) {
     const female = gender === 'female';
     const m = measurements || {};
+    const ref = {
+        height: female ? 1.639 : 1.69,
+        chest: female ? 88 : 102,
+        waist: female ? 68 : 82,
+        hips: female ? 96 : 98,
+        shoulder: female ? 38.3 : 45.9,
+        thigh: female ? 57.6 : 56.8,
+        calf: female ? 34.6 : 38.1,
+        muscle: female ? 24 : 36,
+        fat: female ? 24 : 15,
+    };
 
     const heightCm = clamp(num(m.height_cm) || (female ? 165 : 178), 140, 215);
-    const weightKg = clamp(num(m.weight_kg) || (female ? 62 : 78), 35, 190);
     const chestCm = clamp(num(m.chest_cm) || (female ? 88 : 102), 60, 170);
     const waistCm = clamp(num(m.waist_cm) || (female ? 68 : 82), 45, 170);
     const hipsCm = clamp(num(m.hips_cm) || (female ? 96 : 98), 60, 180);
-    const neckCm = clamp(num(m.neck_cm) || heightCm * (female ? 0.205 : 0.215), 26, 55);
     const shoulderCm = clamp(num(m.shoulder_cm) || chestCm * (female ? 0.435 : 0.45), 30, 60);
     const thighCm = clamp(num(m.thigh_cm) || hipsCm * (female ? 0.6 : 0.58), 38, 92);
     const calfCm = clamp(num(m.calf_cm) || thighCm * (female ? 0.6 : 0.67), 24, 58);
-    const muscleKg = clamp(num(m.muscle_mass_kg) || (female ? 24 : 36), 10, 90);
-    const fatPct = clamp(num(m.body_fat_pct) || (female ? 24 : 15), 3, 55);
+    const muscleKg = clamp(num(m.muscle_mass_kg) || ref.muscle, 10, 90);
+    const fatPct = clamp(num(m.body_fat_pct) || ref.fat, 3, 55);
 
-    const H = heightCm / 100;
-
-    // How far this member sits from the reference athlete of the same sex.
-    const muscleIdx = clamp((muscleKg - (female ? 24 : 36)) / 24, -1, 1);
-    const fatIdx = clamp((fatPct - (female ? 24 : 15)) / 22, -1, 1);
-    const limbBulk = clamp(1 + muscleIdx * 0.07 + fatIdx * 0.06, 0.88, 1.14);
-    const torsoDepth = clamp(1 + fatIdx * 0.07 + muscleIdx * 0.02, 0.9, 1.16);
-
-    // Girth (cm) to ellipse half-axes (m). Breadth/depth factors follow body
-    // cross-section research: a chest is wider than it is deep, a calf rounder.
-    const halfW = (cm, factor) => (cm * factor) / 200;
-    const halfD = (cm, factor) => (cm * factor) / 200;
-
-    const chestW = halfW(chestCm, 0.315);
-    const chestD = halfD(chestCm, 0.225) * torsoDepth;
-    const waistW = halfW(waistCm, 0.335);
-    const waistD = halfD(waistCm, 0.245) * torsoDepth;
-    const hipW = halfW(hipsCm, 0.35);
-    const hipD = halfD(hipsCm, 0.235) * torsoDepth;
-    const neckR = halfW(neckCm, 0.305);
-    const shoulderHalf = halfW(shoulderCm, 1);
-
-    const thighR = ((thighCm / (Math.PI * 2)) / 100) * limbBulk;
-    const calfR = ((calfCm / (Math.PI * 2)) / 100) * limbBulk;
-    const upperArmR = chestCm * 0.00055 * limbBulk * (female ? 0.95 : 1);
-    const foreArmR = upperArmR * (female ? 0.78 : 0.82);
-    const wristR = foreArmR * 0.56;
-
-    // Vertical landmarks, in metres above the podium.
-    const headH = H * 0.121;
-    const chinY = H - headH;
-    const neckY = H * 0.822;
-    const shoulderY = H * 0.806;
-    const chestY = H * 0.735;
-    const waistY = H * 0.625;
-    const hipY = H * 0.52;
-    const crotchY = H * 0.468;
-    const kneeY = H * 0.282;
-    const ankleY = H * 0.042;
+    const muscleIdx = clamp((muscleKg - ref.muscle) / 24, -1, 1);
+    const fatIdx = clamp((fatPct - ref.fat) / 22, -1, 1);
+    const ratio = (value, base, min, max) => clamp(value / base, min, max);
 
     return {
-        female,
-        heightCm,
-        weightKg,
-        H,
-        chestCm,
-        waistCm,
-        hipsCm,
-        neckCm,
-        shoulderCm,
-        thighCm,
-        calfCm,
-        muscleKg,
-        fatPct,
-        chestW,
-        chestD,
-        waistW,
-        waistD,
-        hipW,
-        hipD,
-        neckR,
-        shoulderHalf,
-        thighR,
-        calfR,
-        upperArmR,
-        foreArmR,
-        wristR,
-        headH,
-        chinY,
-        neckY,
-        shoulderY,
-        chestY,
-        waistY,
-        hipY,
-        crotchY,
-        kneeY,
-        ankleY,
-        shoulderX: shoulderHalf * 0.86,
-        hipX: hipW * 0.52,
-        upperArmLen: shoulderY - (shoulderY - H * 0.625) * 1,
-        elbowY: H * 0.618,
-        wristY: H * 0.478,
-        limbBulk,
+        baseHeight: ref.height,
+        heightScale: clamp(heightCm / 100 / ref.height, 0.86, 1.18),
+        chest: ratio(chestCm, ref.chest, 0.82, 1.26) * (1 + muscleIdx * 0.03),
+        waist: ratio(waistCm, ref.waist, 0.78, 1.34) * (1 + fatIdx * 0.05),
+        hips: ratio(hipsCm, ref.hips, 0.82, 1.22) * (1 + fatIdx * 0.04),
+        shoulder: ratio(shoulderCm, ref.shoulder, 0.86, 1.18) * (1 + muscleIdx * 0.05),
+        thigh: ratio(thighCm, ref.thigh, 0.82, 1.26) * (1 + muscleIdx * 0.04 + fatIdx * 0.03),
+        calf: ratio(calfCm, ref.calf, 0.82, 1.26) * (1 + muscleIdx * 0.05),
     };
+}
+
+/** Vertex-shader deformation shared by the body and every kit piece. */
+function withFigureDeform(material, uniforms) {
+    material.onBeforeCompile = (shader) => {
+        Object.assign(shader.uniforms, uniforms);
+        shader.vertexShader = shader.vertexShader
+            .replace('#include <common>', `#include <common>
+                uniform float uHeight;
+                uniform float uHeightScale;
+                uniform float uChest;
+                uniform float uWaist;
+                uniform float uHips;
+                uniform float uShoulder;
+                uniform float uThigh;
+                uniform float uCalf;
+                float bandWeight(float y, float centre, float width) {
+                    float d = (y - centre) / width;
+                    return exp(-d * d);
+                }
+                float figureScale(vec3 pos) {
+                    float h = pos.y;
+                    float torsoMask = 1.0 - smoothstep(0.155, 0.235, abs(pos.x));
+                    float limbMask = 1.0 - torsoMask;
+                    float wChest = bandWeight(h, uHeight * 0.735, uHeight * 0.09);
+                    float wWaist = bandWeight(h, uHeight * 0.615, uHeight * 0.08);
+                    float wHips = bandWeight(h, uHeight * 0.52, uHeight * 0.08);
+                    float wShoulder = bandWeight(h, uHeight * 0.80, uHeight * 0.06);
+                    float wThigh = bandWeight(h, uHeight * 0.34, uHeight * 0.10);
+                    float wCalf = bandWeight(h, uHeight * 0.14, uHeight * 0.07);
+                    float torsoScale = 1.0 + (uChest - 1.0) * wChest + (uWaist - 1.0) * wWaist
+                        + (uHips - 1.0) * wHips + (uShoulder - 1.0) * wShoulder * 0.8;
+                    float limbScale = 1.0 + (uThigh - 1.0) * wThigh * 0.8 + (uCalf - 1.0) * wCalf * 0.8
+                        + (uChest - 1.0) * wChest * 0.35;
+                    return mix(torsoScale, limbScale, limbMask);
+                }
+            `)
+            .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
+                float nScale = figureScale(position);
+                objectNormal.x /= max(0.7, nScale);
+                objectNormal.z /= max(0.7, nScale);
+                objectNormal = normalize(objectNormal);
+            `)
+            .replace('#include <begin_vertex>', `#include <begin_vertex>
+                transformed.x *= figureScale(position);
+                transformed.z *= figureScale(position);
+                transformed.y *= uHeightScale;
+            `);
+    };
+    material.customProgramCacheKey = () => 'volt-figure-deform';
+    return material;
 }
 
 /**
- * Builds a closed, smooth lofted surface from horizontal elliptical rings.
- * Rings are Catmull-Rom interpolated so the torso reads as one continuous
- * surface instead of stacked tubes.
- */
-function loft(rings, radialSegments = 48, smoothing = 4) {
-    const sampled = [];
-    for (let i = 0; i < rings.length - 1; i += 1) {
-        const p0 = rings[Math.max(0, i - 1)];
-        const p1 = rings[i];
-        const p2 = rings[i + 1];
-        const p3 = rings[Math.min(rings.length - 1, i + 2)];
-        const steps = i === rings.length - 2 ? smoothing + 1 : smoothing;
-        for (let s = 0; s < steps; s += 1) {
-            const t = s / smoothing;
-            const t2 = t * t;
-            const t3 = t2 * t;
-            const cr = (a, b, c, d) => 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3);
-            sampled.push({
-                y: cr(p0.y, p1.y, p2.y, p3.y),
-                rx: Math.max(0.004, cr(p0.rx, p1.rx, p2.rx, p3.rx)),
-                rz: Math.max(0.004, cr(p0.rz, p1.rz, p2.rz, p3.rz)),
-                cz: cr(p0.cz || 0, p1.cz || 0, p2.cz || 0, p3.cz || 0),
-            });
-        }
-    }
-    sampled.push({ ...rings[rings.length - 1] });
-
-    const positions = [];
-    const uvs = [];
-    const indices = [];
-    const rows = sampled.length;
-
-    for (let r = 0; r < rows; r += 1) {
-        const ring = sampled[r];
-        for (let a = 0; a <= radialSegments; a += 1) {
-            const theta = (a / radialSegments) * Math.PI * 2;
-            positions.push(
-                Math.sin(theta) * ring.rx,
-                ring.y,
-                Math.cos(theta) * ring.rz + (ring.cz || 0),
-            );
-            uvs.push(a / radialSegments, r / (rows - 1));
-        }
-    }
-
-    for (let r = 0; r < rows - 1; r += 1) {
-        for (let a = 0; a < radialSegments; a += 1) {
-            const i0 = r * (radialSegments + 1) + a;
-            const i1 = i0 + 1;
-            const i2 = i0 + radialSegments + 1;
-            const i3 = i2 + 1;
-            indices.push(i0, i1, i2, i1, i3, i2);
-        }
-    }
-
-    // Caps so the silhouette stays solid when seen from below or above.
-    const capTop = positions.length / 3;
-    const top = sampled[rows - 1];
-    positions.push(0, top.y, top.cz || 0);
-    uvs.push(0.5, 1);
-    const capBottom = positions.length / 3;
-    const bottom = sampled[0];
-    positions.push(0, bottom.y, bottom.cz || 0);
-    uvs.push(0.5, 0);
-    for (let a = 0; a < radialSegments; a += 1) {
-        const base = (rows - 1) * (radialSegments + 1);
-        indices.push(base + a, base + a + 1, capTop);
-        indices.push(a, capBottom, a + 1);
-    }
-
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-    geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-    geometry.setIndex(indices);
-    geometry.computeVertexNormals();
-    return geometry;
-}
-
-/** Tapered limb segment built along -Y, so a joint rotation poses it naturally. */
-function limb(length, radiusTop, radiusMid, radiusBottom, segments = 28, bulgeAt = 0.3) {
-    // Rings are listed bottom to top so the lofted surface faces outward.
-    const rings = [
-        { y: -length, rx: radiusBottom, rz: radiusBottom * 0.96 },
-        { y: -length * bulgeAt, rx: radiusMid, rz: radiusMid * 0.96 },
-        { y: 0, rx: radiusTop, rz: radiusTop * 0.94 },
-    ];
-    return loft(rings, segments, 5);
-}
-
-/** Rounded ellipsoid used for heads, joints, hands and deltoids. */
-function ellipsoid(rx, ry, rz, widthSegments = 24, heightSegments = 18) {
-    const geometry = new THREE.SphereGeometry(1, widthSegments, heightSegments);
-    geometry.scale(rx, ry, rz);
-    return geometry;
-}
-
-/** Chest emblem: the Volt lightning mark, drawn as a transparent decal. */
-function buildEmblemTexture(accent = KIT.trim) {
-    const canvas = document.createElement('canvas');
-    canvas.width = 512;
-    canvas.height = 512;
-    const ctx = canvas.getContext('2d');
-    ctx.clearRect(0, 0, 512, 512);
-
-    ctx.fillStyle = accent;
-    ctx.beginPath();
-    ctx.moveTo(330, 40);
-    ctx.lineTo(120, 300);
-    ctx.lineTo(232, 300);
-    ctx.lineTo(176, 470);
-    ctx.lineTo(392, 210);
-    ctx.lineTo(272, 210);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = '900 96px "Barlow Condensed", "Inter", Arial, sans-serif';
-    ctx.fillText('VOLT', 256, 508);
-
-    const texture = new THREE.CanvasTexture(canvas);
-    texture.colorSpace = THREE.SRGBColorSpace;
-    texture.anisotropy = 4;
-    texture.needsUpdate = true;
-    return texture;
-}
-
-function createMaterials(accent) {
-    const standard = (color, roughness, metalness = 0.02, extra = {}) =>
-        new THREE.MeshStandardMaterial({ color, roughness, metalness, ...extra });
-
-    return {
-        skin: standard(KIT.skin, 0.62, 0.02),
-        skinShade: standard(KIT.skinAlt, 0.66, 0.02),
-        hair: standard(KIT.hair, 0.55, 0.05),
-        fabric: standard(KIT.fabric, 0.74, 0.08),
-        fabricAlt: standard(KIT.fabricAlt, 0.78, 0.06),
-        trim: standard(accent, 0.42, 0.16, { emissive: new THREE.Color(accent), emissiveIntensity: 0.12 }),
-        shoe: standard(KIT.shoe, 0.5, 0.14),
-        sole: standard(KIT.sole, 0.55, 0.1, { emissive: new THREE.Color(KIT.sole), emissiveIntensity: 0.08 }),
-        eye: standard('#141418', 0.35, 0.1),
-    };
-}
-
-/**
- * Builds one complete figure for the given dimensions. Every mesh is generated
- * here, so the same code produces a 165cm female member and a 195cm male member.
- */
-/**
- * Builds one complete figure for the given dimensions. Every mesh is generated
- * here, so the same code produces a 165cm female member and a 195cm male member.
- * Clothing shells are sampled from the same torso profile as the body, offset
- * outward, so a large chest can never poke through the kit.
- */
-function buildFigure(dims, materials) {
-    const group = new THREE.Group();
-    const joints = {};
-    const geometries = [];
-
-    const add = (geometry, material, parent = group) => {
-        geometries.push(geometry);
-        const mesh = new THREE.Mesh(geometry, material);
-        mesh.castShadow = true;
-        mesh.receiveShadow = true;
-        parent.add(mesh);
-        return mesh;
-    };
-
-    const d = dims;
-    const pad = 0.016;
-    const torsoY0 = d.hipY - 0.04;
-    const torsoY1 = d.neckY - 0.01;
-    const torsoSpan = torsoY1 - torsoY0;
-
-    const control = [
-        { t: 0.0, rx: d.hipW * 0.97, rz: d.hipD * 0.97, cz: -0.004 },
-        { t: 0.2, rx: (d.hipW + d.waistW) / 2, rz: (d.hipD + d.waistD) / 2, cz: 0 },
-        { t: 0.38, rx: d.waistW, rz: d.waistD, cz: 0.004 },
-        { t: 0.64, rx: d.chestW, rz: d.chestD, cz: 0.01 },
-        { t: 0.84, rx: d.chestW * 0.95, rz: d.chestD * 0.86, cz: 0.006 },
-        { t: 0.93, rx: d.shoulderHalf * 0.74, rz: d.chestD * 0.7, cz: 0 },
-        { t: 1.0, rx: d.neckR * 1.5, rz: d.neckR * 1.45, cz: 0 },
-    ];
-
-    const at = (t) => {
-        const clamped = clamp(t, 0, 1);
-        let i = 0;
-        while (i < control.length - 2 && clamped > control[i + 1].t) i += 1;
-        const a = control[i];
-        const b = control[i + 1];
-        const f = (clamped - a.t) / Math.max(1e-6, b.t - a.t);
-        return {
-            rx: a.rx + (b.rx - a.rx) * f,
-            rz: a.rz + (b.rz - a.rz) * f,
-            cz: a.cz + (b.cz - a.cz) * f,
-        };
-    };
-
-    const profileRings = (t0, t1, steps, offset = 0) => {
-        const rings = [];
-        for (let i = 0; i <= steps; i += 1) {
-            const t = t0 + (t1 - t0) * (i / steps);
-            const r = at(t);
-            rings.push({
-                y: torsoY0 + t * torsoSpan,
-                rx: r.rx + offset,
-                rz: r.rz + offset,
-                cz: r.cz,
-            });
-        }
-        return rings;
-    };
-
-    const tOf = (y) => (y - torsoY0) / torsoSpan;
-
-    // ── Torso ────────────────────────────────────────────────────────────
-    add(loft(profileRings(0, 1, 16), 48, 3), materials.skin);
-
-    // ── Neck & head ──────────────────────────────────────────────────────
-    const neckLen = d.chinY - d.neckY + 0.035;
-    const neck = add(limb(neckLen, d.neckR * 0.96, d.neckR, d.neckR * 1.04, 24, 0.4), materials.skin);
-    neck.position.set(0, d.neckY + 0.02, 0.004);
-
-    const headR = d.headH * 0.5;
-    const headRings = [
-        { y: d.chinY - 0.005, rx: headR * 0.34, rz: headR * 0.4 },
-        { y: d.chinY + d.headH * 0.16, rx: headR * 0.58, rz: headR * 0.66 },
-        { y: d.chinY + d.headH * 0.42, rx: headR * 0.8, rz: headR * 0.84 },
-        { y: d.chinY + d.headH * 0.72, rx: headR * 0.79, rz: headR * 0.8 },
-        { y: d.chinY + d.headH * 0.94, rx: headR * 0.5, rz: headR * 0.54 },
-        { y: d.chinY + d.headH * 1.0, rx: headR * 0.22, rz: headR * 0.24 },
-    ];
-    add(loft(headRings, 40, 3), materials.skin);
-
-    // Hair: a shell over the crown, from the hairline up.
-    const hairRings = [
-        { y: d.chinY + d.headH * 0.5, rx: headR * 0.793, rz: headR * 0.828 },
-        { y: d.chinY + d.headH * 0.72, rx: headR * 0.788, rz: headR * 0.795 },
-        { y: d.chinY + d.headH * 0.95, rx: headR * 0.52, rz: headR * 0.56 },
-        { y: d.chinY + d.headH * 1.02, rx: headR * 0.22, rz: headR * 0.24 },
-    ];
-    add(loft(hairRings, 36, 3), materials.hair);
-
-    if (d.female) {
-        const bun = add(ellipsoid(headR * 0.32, headR * 0.3, headR * 0.32, 20, 14), materials.hair);
-        bun.position.set(0, d.chinY + d.headH * 0.6, -headR * 0.78);
-        const nape = add(ellipsoid(headR * 0.6, headR * 0.42, headR * 0.34, 22, 14), materials.hair);
-        nape.position.set(0, d.chinY + d.headH * 0.36, -headR * 0.4);
-    }
-
-    // Eyes: two small recesses so the head reads as a face, not a blank egg.
-    [-1, 1].forEach((side) => {
-        const eye = add(ellipsoid(headR * 0.095, headR * 0.055, headR * 0.04, 14, 10), materials.eye);
-        eye.position.set(side * headR * 0.29, d.chinY + d.headH * 0.6, headR * 0.73);
-    });
-
-    // ── Shoulders & arms ─────────────────────────────────────────────────
-    const upperArmLen = d.shoulderY - 0.03 - d.elbowY;
-    const foreArmLen = d.elbowY - d.wristY;
-
-    joints.arms = {};
-    [-1, 1].forEach((side) => {
-        const shoulder = new THREE.Group();
-        shoulder.position.set(side * d.shoulderX, d.shoulderY - 0.03, 0);
-        group.add(shoulder);
-
-        const deltoid = add(ellipsoid(d.upperArmR * 1.18, d.upperArmR * 1.24, d.upperArmR * 1.12, 22, 16), materials.skin);
-        deltoid.position.set(0, 0.004, 0);
-
-        add(limb(upperArmLen + 0.02, d.upperArmR * 1.02, d.upperArmR * 0.94, d.upperArmR * 0.8, 24, 0.35), materials.skin, shoulder);
-
-        const elbow = new THREE.Group();
-        elbow.position.set(0, -upperArmLen, 0);
-        shoulder.add(elbow);
-
-        add(limb(foreArmLen + 0.02, d.foreArmR, d.foreArmR * 0.98, d.wristR, 24, 0.35), materials.skin, elbow);
-
-        const hand = add(ellipsoid(d.wristR * 1.2, d.wristR * 2.6, d.wristR * 0.78, 18, 12), materials.skin, elbow);
-        hand.position.set(0, -foreArmLen - d.wristR * 1.9, 0.006);
-
-        joints.arms[side > 0 ? 'right' : 'left'] = { shoulder, elbow };
-    });
-
-    // ── Hips & legs ──────────────────────────────────────────────────────
-    const thighLen = d.hipY - d.kneeY;
-    const calfLen = d.kneeY - d.ankleY;
-
-    joints.legs = {};
-    [-1, 1].forEach((side) => {
-        const hip = new THREE.Group();
-        hip.position.set(side * d.hipX, d.hipY, 0);
-        group.add(hip);
-
-        add(limb(thighLen + 0.02, d.thighR * 1.04, d.thighR * 0.92, d.thighR * 0.64, 26, 0.4), materials.skin, hip);
-
-        const knee = new THREE.Group();
-        knee.position.set(0, -thighLen, 0);
-        hip.add(knee);
-
-        const calf = add(limb(calfLen + 0.04, d.thighR * 0.74, d.calfR, d.calfR * 0.44, 26, 0.3), materials.skin, knee);
-        calf.position.y = 0.035;
-
-        const ankle = new THREE.Group();
-        ankle.position.set(0, -calfLen, 0);
-        knee.add(ankle);
-
-        const foot = add(new THREE.BoxGeometry(0.1, 0.064, 0.24), materials.shoe, ankle);
-        foot.position.set(0, -0.01, 0.062);
-
-        const sole = add(new THREE.BoxGeometry(0.106, 0.018, 0.25), materials.sole, ankle);
-        sole.position.set(0, -0.046, 0.062);
-
-        const ankleCollar = add(ellipsoid(0.045, 0.032, 0.05, 16, 12), materials.shoe, ankle);
-        ankleCollar.position.set(0, 0.012, 0.01);
-
-        joints.legs[side > 0 ? 'right' : 'left'] = { hip, knee, ankle };
-    });
-
-    // ── Kit ──────────────────────────────────────────────────────────────
-    const kit = new THREE.Group();
-    group.add(kit);
-    joints.kit = kit;
-
-    if (d.female) {
-        // Crop tank, ending just under the bust.
-        add(loft(profileRings(tOf(d.chestY - 0.06), tOf(d.neckY - 0.016), 8, pad), 44, 4), materials.fabric, kit);
-
-        // Bust shaping under the tank.
-        [-1, 1].forEach((side) => {
-            const bust = add(ellipsoid(d.chestW * 0.32, d.chestD * 0.36, d.chestD * 0.32, 20, 14), materials.fabric, kit);
-            bust.position.set(side * d.chestW * 0.34, d.chestY - 0.015, d.chestD * 0.6);
-        });
-
-        // Straps over the shoulders.
-        [-1, 1].forEach((side) => {
-            const strap = add(new THREE.BoxGeometry(d.shoulderHalf * 0.15, (d.neckY - d.chestY) * 0.62, 0.014), materials.fabric, kit);
-            strap.position.set(side * d.chestW * 0.55, d.chestY + (d.neckY - d.chestY) * 0.4, d.chestD * 0.5);
-            strap.rotation.x = -0.24;
-        });
-
-        // Leggings: waistband, then a tube down each leg.
-        add(loft(profileRings(0, tOf(d.waistY + 0.02), 6, pad * 0.9), 44, 4), materials.fabricAlt, kit);
-
-        [-1, 1].forEach((side) => {
-            const leg = add(
-                loft([
-                    { y: -(thighLen + calfLen * 0.85), rx: d.calfR * 0.74, rz: d.calfR * 0.72 },
-                    { y: -thighLen, rx: d.calfR * 1.06, rz: d.calfR * 1.02 },
-                    { y: -thighLen * 0.5, rx: d.thighR * 0.88, rz: d.thighR * 0.85 },
-                    { y: 0.02, rx: d.thighR * 1.1, rz: d.thighR * 1.06 },
-                ], 30, 4),
-                materials.fabricAlt,
-                kit,
-            );
-            leg.position.set(side * d.hipX, d.crotchY + 0.02, 0);
-
-            const stripe = add(new THREE.BoxGeometry(0.007, (thighLen + calfLen * 0.85) * 0.9, 0.012), materials.trim, kit);
-            stripe.position.set(side * (d.hipX + d.thighR * 0.94), d.crotchY - (thighLen + calfLen * 0.85) * 0.44, 0);
-        });
-    } else {
-        // Training tee with short sleeves.
-        add(loft(profileRings(tOf(d.hipY + 0.07), tOf(d.neckY - 0.016), 10, pad), 44, 4), materials.fabric, kit);
-
-        [-1, 1].forEach((side) => {
-            const shoulder = joints.arms[side > 0 ? 'right' : 'left'].shoulder;
-            const sleeve = add(
-                loft([
-                    { y: -upperArmLen * 0.42, rx: d.upperArmR * 1.2, rz: d.upperArmR * 1.16 },
-                    { y: 0.0, rx: d.upperArmR * 1.34, rz: d.upperArmR * 1.3 },
-                    { y: 0.05, rx: d.upperArmR * 1.06, rz: d.upperArmR * 1.02 },
-                ], 24, 4),
-                materials.fabric,
-                shoulder,
-            );
-            sleeve.position.set(0, 0, 0);
-            const hem = add(new THREE.TorusGeometry(d.upperArmR * 1.2, 0.005, 8, 26), materials.trim, shoulder);
-            hem.rotation.x = Math.PI / 2;
-            hem.position.set(0, -upperArmLen * 0.42, 0);
-        });
-
-        // Shorts: waistband down over the hips and past the crotch, then a leg
-        // on each thigh so the shorts never sit inside the legs.
-        add(loft(profileRings(0, tOf(d.waistY + 0.015), 6, pad * 0.9), 44, 4), materials.fabricAlt, kit);
-
-        add(
-            loft([
-                { y: d.crotchY - 0.045, rx: d.hipW * 1.1 + pad, rz: d.hipD * 1.04 + pad },
-                { y: d.crotchY - 0.005, rx: d.hipW * 1.12 + pad, rz: d.hipD * 1.06 + pad },
-                { y: d.crotchY + 0.075, rx: d.hipW * 1.02 + pad, rz: d.hipD * 1.02 + pad },
-            ], 40, 4),
-            materials.fabricAlt,
-            kit,
-        );
-
-        [-1, 1].forEach((side) => {
-            const shortLeg = add(
-                loft([
-                    { y: -thighLen * 0.36, rx: d.thighR * 1.06, rz: d.thighR * 1.02 },
-                    { y: 0.03, rx: d.thighR * 1.2, rz: d.thighR * 1.16 },
-                ], 28, 4),
-                materials.fabricAlt,
-                kit,
-            );
-            shortLeg.position.set(side * d.hipX, d.crotchY + 0.06, 0);
-
-            const stripe = add(new THREE.BoxGeometry(0.007, thighLen * 0.32, 0.014), materials.trim, kit);
-            stripe.position.set(side * (d.hipX + d.thighR * 1.02), d.crotchY - thighLen * 0.16, 0);
-        });
-    }
-
-    // ── Chest emblem ─────────────────────────────────────────────────────
-    const emblemWidth = Math.min(d.chestW * 1.45, d.female ? 0.19 : 0.22);
-    const emblemGeo = new THREE.PlaneGeometry(emblemWidth, emblemWidth, 12, 12);
-    const emblemPositions = emblemGeo.attributes.position;
-    for (let i = 0; i < emblemPositions.count; i += 1) {
-        const x = emblemPositions.getX(i);
-        emblemPositions.setZ(i, -((x / (emblemWidth / 2)) ** 2) * d.chestD * 0.45);
-    }
-    emblemGeo.computeVertexNormals();
-    geometries.push(emblemGeo);
-
-    const emblem = new THREE.Mesh(emblemGeo, materials.emblem);
-    emblem.position.set(0, d.chestY + 0.005, at(tOf(d.chestY)).rz + pad + 0.004);
-    kit.add(emblem);
-
-    return { group, joints, geometries };
-}
-
-/**
- * Mounts the Volt athletic figure: a measurement-driven 3D gym member built
- * from primitives, lit in the panel's obsidian studio, with three poses, camera
+ * Mounts the Volt athlete: the CC0 anatomical base mesh, deformed by the
+ * member's measurements, lit in the panel's obsidian studio, with camera
  * presets, auto-rotate and a PNG snapshot.
  */
 export function mountVoltCharacter3D(container, payload, options = {}) {
@@ -578,6 +123,12 @@ export function mountVoltCharacter3D(container, payload, options = {}) {
     const accent = payload.accentHex || '#E01B1B';
     const secondary = payload.secondaryHex || '#FF3B30';
     const gender = payload.gender === 'female' ? 'female' : 'male';
+    const figureUrl = payload.figureUrl;
+
+    if (!figureUrl) {
+        if (typeof options.onFallback === 'function') options.onFallback();
+        return null;
+    }
 
     let renderer;
     try {
@@ -599,9 +150,9 @@ export function mountVoltCharacter3D(container, payload, options = {}) {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(width, height);
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.1;
+    renderer.toneMappingExposure = 1.08;
     renderer.domElement.setAttribute('role', 'img');
     renderer.domElement.setAttribute('aria-label', options.ariaLabel || '3D member figure');
 
@@ -609,9 +160,8 @@ export function mountVoltCharacter3D(container, payload, options = {}) {
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-
     const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 40);
-    camera.position.set(0.3, 1.1, 3.7);
+    camera.position.set(1.5, 1.25, 3.2);
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
@@ -626,10 +176,9 @@ export function mountVoltCharacter3D(container, payload, options = {}) {
     controls.autoRotate = Boolean(options.autoRotate);
     controls.autoRotateSpeed = 1.1;
 
-    // ─── Studio lighting, matching the panel's obsidian stage ────────────
-    scene.add(new THREE.HemisphereLight('#FFFFFF', '#16161A', 1.15));
+    scene.add(new THREE.HemisphereLight('#FFFFFF', '#16161A', 1.2));
 
-    const keyLight = new THREE.DirectionalLight('#FFFFFF', 2.1);
+    const keyLight = new THREE.DirectionalLight('#FFFFFF', 2.2);
     keyLight.position.set(2.2, 4.0, 3.2);
     keyLight.castShadow = true;
     keyLight.shadow.mapSize.width = 1024;
@@ -637,7 +186,7 @@ export function mountVoltCharacter3D(container, payload, options = {}) {
     keyLight.shadow.bias = -0.0006;
     scene.add(keyLight);
 
-    const fillLight = new THREE.DirectionalLight('#D8E6FF', 0.85);
+    const fillLight = new THREE.DirectionalLight('#D8E6FF', 0.9);
     fillLight.position.set(-2.6, 2.2, 2.0);
     scene.add(fillLight);
 
@@ -649,7 +198,6 @@ export function mountVoltCharacter3D(container, payload, options = {}) {
     underGlow.position.set(0, 0.18, 0.45);
     scene.add(underGlow);
 
-    // ─── Podium ──────────────────────────────────────────────────────────
     const podiumGroup = new THREE.Group();
     const baseDisc = new THREE.Mesh(
         new THREE.CylinderGeometry(0.82, 0.94, 0.08, 64),
@@ -687,118 +235,90 @@ export function mountVoltCharacter3D(container, payload, options = {}) {
     podiumGroup.add(outerTickRing);
     scene.add(podiumGroup);
 
-    // ─── Figure ──────────────────────────────────────────────────────────
-    const emblemTexture = buildEmblemTexture(accent);
-    const materials = createMaterials(accent);
-    materials.emblem = new THREE.MeshBasicMaterial({
-        map: emblemTexture,
-        transparent: true,
-        depthWrite: false,
-    });
+    const uniforms = {
+        uHeight: { value: 1.69 },
+        uHeightScale: { value: 1 },
+        uChest: { value: 1 },
+        uWaist: { value: 1 },
+        uHips: { value: 1 },
+        uShoulder: { value: 1 },
+        uThigh: { value: 1 },
+        uCalf: { value: 1 },
+    };
 
     const stage = new THREE.Group();
     scene.add(stage);
 
-    let figure = null;
-    let joints = null;
-    let dims = figureDimensions(payload.measurements, gender);
-    let currentMeasurements = { ...(payload.measurements || {}) };
-    let activePose = ['idle', 'wave', 'flex'].includes(options.pose) ? options.pose : 'idle';
+    let figureRoot = null;
     let disposed = false;
     let rafId = null;
     let targetCamPos = null;
-    let rebuildQueued = false;
+    let currentMeasurements = { ...(payload.measurements || {}) };
+    let shape = figureShape(currentMeasurements, gender);
 
-    const disposeFigure = () => {
-        if (!figure) return;
-        figure.geometries.forEach((geometry) => geometry.dispose());
-        stage.remove(figure.group);
-        figure = null;
-        joints = null;
-    };
-
-    const poseTargets = (pose) => {
-        switch (pose) {
-            case 'wave':
-                return { rightOut: 2.3, rightFwd: 0.12, rightForeZ: 0.25, leftOut: 0.12, leftFwd: 0.02, leftForeZ: -0.08, wave: true };
-            case 'flex':
-                return { rightOut: 1.42, rightFwd: -0.16, rightForeZ: 1.62, leftOut: 1.42, leftFwd: -0.16, leftForeZ: 1.62, wave: false };
-            default:
-                return { rightOut: 0.15, rightFwd: 0.02, rightForeZ: -0.1, leftOut: 0.15, leftFwd: 0.02, leftForeZ: -0.1, wave: false };
-        }
-    };
-
-    const applyPose = (t, immediate = false) => {
-        if (!joints) return;
-        const target = poseTargets(activePose);
-        const ease = immediate ? 1 : 0.09;
-        const blend = (current, goal) => current + (goal - current) * ease;
-
-        const { right, left } = joints.arms;
-
-        right.shoulder.rotation.z = blend(right.shoulder.rotation.z, target.rightOut);
-        right.shoulder.rotation.x = blend(right.shoulder.rotation.x, target.rightFwd);
-        left.shoulder.rotation.z = blend(left.shoulder.rotation.z, -target.leftOut);
-        left.shoulder.rotation.x = blend(left.shoulder.rotation.x, target.leftFwd);
-
-        const wave = target.wave ? Math.sin(t * 6.2) * 0.34 : 0;
-        right.elbow.rotation.z = blend(right.elbow.rotation.z, target.rightForeZ + wave);
-        right.elbow.rotation.x = blend(right.elbow.rotation.x, activePose === 'flex' ? -0.35 : -0.12);
-        left.elbow.rotation.z = blend(left.elbow.rotation.z, -target.leftForeZ);
-        left.elbow.rotation.x = blend(left.elbow.rotation.x, activePose === 'flex' ? -0.35 : -0.12);
-
-        // Breathing and a slow weight shift keep the figure alive without a rig.
-        const breathe = Math.sin(t * 1.7);
-        joints.kit.position.y = breathe * 0.0015;
-        if (joints.head) {
-            joints.head.rotation.y = Math.sin(t * 0.45) * 0.07;
-            joints.head.rotation.x = Math.sin(t * 0.7) * 0.02;
-        }
-        stage.rotation.y = Math.sin(t * 0.28) * 0.012;
-    };
-
-    const build = () => {
-        disposeFigure();
-        dims = figureDimensions(currentMeasurements, gender);
-        figure = buildFigure(dims, materials);
-        joints = figure.joints;
-        joints.head = figure.group.children.find((child) => child.geometry && child.geometry.type === 'SphereGeometry') || null;
-        stage.add(figure.group);
-
-        // Plant the shoes on the podium whatever the proportions are.
-        const box = new THREE.Box3().setFromObject(figure.group);
-        if (Number.isFinite(box.min.y)) {
-            figure.group.position.y = -box.min.y;
-        }
-        controls.target.set(0, dims.H * 0.55, 0);
-        applyPose(0, true);
-    };
-
-    build();
-
-    const rebuild = (measurements) => {
+    const applyShape = (measurements) => {
         currentMeasurements = { ...currentMeasurements, ...(measurements || {}) };
-        if (rebuildQueued) return;
-        rebuildQueued = true;
-        requestAnimationFrame(() => {
-            rebuildQueued = false;
-            if (!disposed) build();
-        });
+        shape = figureShape(currentMeasurements, gender);
+        uniforms.uHeight.value = shape.baseHeight;
+        uniforms.uHeightScale.value = shape.heightScale;
+        uniforms.uChest.value = shape.chest;
+        uniforms.uWaist.value = shape.waist;
+        uniforms.uHips.value = shape.hips;
+        uniforms.uShoulder.value = shape.shoulder;
+        uniforms.uThigh.value = shape.thigh;
+        uniforms.uCalf.value = shape.calf;
+        controls.target.set(0, shape.baseHeight * shape.heightScale * 0.54, 0);
     };
+    applyShape({});
 
-    const setPose = (pose) => {
-        activePose = ['idle', 'wave', 'flex'].includes(pose) ? pose : 'idle';
+    const loader = new GLTFLoader();
+    loader.load(
+        figureUrl,
+        (gltf) => {
+            if (disposed) return;
+            figureRoot = gltf.scene;
+
+            figureRoot.traverse((node) => {
+                if (!node.isMesh) return;
+                node.castShadow = true;
+                node.receiveShadow = true;
+                const material = node.material;
+                if (!material) return;
+                material.roughness = Math.min(1, material.roughness ?? 0.8);
+                material.metalness = 0.02;
+                if (material.map) material.map.colorSpace = THREE.SRGBColorSpace;
+                withFigureDeform(material, uniforms);
+                material.needsUpdate = true;
+            });
+
+            const box = new THREE.Box3().setFromObject(figureRoot);
+            if (Number.isFinite(box.min.y)) {
+                figureRoot.position.y = -box.min.y;
+            }
+            stage.add(figureRoot);
+
+            if (typeof options.onLoaded === 'function') options.onLoaded();
+        },
+        undefined,
+        () => {
+            if (typeof options.onFallback === 'function') options.onFallback();
+        },
+    );
+
+    const setPose = () => {
+        // The base mesh already stands in a relaxed pose; the idle sway below
+        // keeps the figure alive without a rig.
     };
 
     const setCameraPreset = (preset) => {
         controls.autoRotate = false;
-        const y = dims.H * 0.55;
+        const y = shape.baseHeight * shape.heightScale * 0.54;
         if (preset === 'front') {
-            targetCamPos = new THREE.Vector3(0, y, 3.6);
+            targetCamPos = new THREE.Vector3(0, y, 3.4);
         } else if (preset === 'back') {
-            targetCamPos = new THREE.Vector3(0, y, -3.6);
+            targetCamPos = new THREE.Vector3(0, y, -3.4);
         } else {
-            targetCamPos = new THREE.Vector3(1.5, y + 0.28, 3.4);
+            targetCamPos = new THREE.Vector3(1.55, y + 0.22, 3.15);
         }
     };
 
@@ -829,8 +349,8 @@ export function mountVoltCharacter3D(container, payload, options = {}) {
 
         outerTickRing.rotation.z = t * 0.35;
         glowRing.material.emissiveIntensity = 1.5 + Math.sin(t * 2.2) * 0.3;
+        stage.rotation.y = Math.sin(t * 0.3) * 0.014;
 
-        applyPose(t);
         controls.update();
         renderer.render(scene, camera);
     };
@@ -849,28 +369,26 @@ export function mountVoltCharacter3D(container, payload, options = {}) {
     });
     observer.observe(container);
 
-    if (typeof options.onLoaded === 'function') {
-        requestAnimationFrame(() => options.onLoaded());
-    }
-
     return {
         setPose,
         setCameraPreset,
         setAutoRotate,
-        updateMeasurements: rebuild,
-        getDimensions: () => dims,
+        updateMeasurements: applyShape,
         takeSnapshot,
         dispose() {
             disposed = true;
             if (rafId !== null) cancelAnimationFrame(rafId);
             observer.disconnect();
             controls.dispose();
-            disposeFigure();
-            Object.values(materials).forEach((material) => {
-                if (material.map) material.map.dispose();
-                material.dispose();
-            });
-            emblemTexture.dispose();
+            if (figureRoot) {
+                figureRoot.traverse((node) => {
+                    if (node.isMesh) {
+                        node.geometry.dispose();
+                        if (Array.isArray(node.material)) node.material.forEach((m) => m.dispose());
+                        else if (node.material) node.material.dispose();
+                    }
+                });
+            }
             renderer.dispose();
             if (renderer.domElement.parentNode === container) {
                 container.removeChild(renderer.domElement);
@@ -1126,5 +644,6 @@ export function mountVoltPngWarp(container, payload, options = {}) {
         },
     };
 }
+
 
 window.VoltCharacter3D = { mount: mountVoltCharacter3D, mountPngWarp: mountVoltPngWarp };

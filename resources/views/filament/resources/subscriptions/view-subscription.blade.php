@@ -74,6 +74,7 @@
                         </div>
                     </div>
 
+                    @if (config('zetech.character_3d.enabled'))
                     <button
                         type="button"
                         x-data="{ payload: @js(\App\Support\VoltCharacter3D::forSubscription($sub)) }"
@@ -84,6 +85,7 @@
                         <x-filament::icon icon="heroicon-o-cube-transparent" class="h-5 w-5 text-[#FF3B30]" />
                         <span class="font-mono text-[10px] tracking-widest">3D</span>
                     </button>
+                    @endif
                 </div>
             </div>
         </div>

@@ -1,3 +1,6 @@
+@if (! config('zetech.character_3d.enabled'))
+    @php return; @endphp
+@endif
 <div
     x-data="{
         open: false,
@@ -31,7 +34,6 @@
             if (!data) return;
             this.payload = data;
             this.m = { ...(data.measurements || this.m) };
-            this.pose = 'idle';
             this.cameraPreset = 'full';
             this.autoRotate = true;
             this.saveMsg = '';
@@ -69,7 +71,6 @@
             this.ctrl = window.VoltCharacter3D.mount(el, livePayload, {
                 interactive: true,
                 autoRotate: this.autoRotate,
-                pose: this.pose,
                 ariaLabel: '{{ __('character3d.title') }}',
                 onLoaded: () => { this.glbLoading = false; },
                 onFallback: () => {
@@ -118,11 +119,6 @@
             if (b < 25) return isAr ? 'مثالي' : 'Fit / Normal';
             if (b < 30) return isAr ? 'وزن زائد' : 'Overweight';
             return isAr ? 'سمنة' : 'High Mass';
-        },
-
-        setPose(next) {
-            this.pose = next;
-            this.ctrl?.setPose(next);
         },
 
         setCamera(preset) {
@@ -336,21 +332,6 @@
                         :style="payload ? `border-color: ${payload.accentHex}88; background: ${payload.accentHex}30;` : ''"
                         x-text="payload?.statusLabel"
                     ></span>
-                </div>
-
-                {{-- Pose Selector (GLB Mode) --}}
-                <div x-show="viewMode === 'glb'">
-                    <div class="mb-1.5 text-[11px] font-extrabold uppercase tracking-wider text-white/55">{{ __('character3d.poses.title') }}</div>
-                    <div class="grid grid-cols-3 gap-1.5">
-                        @foreach (['idle', 'wave', 'flex'] as $p)
-                            <button
-                                type="button"
-                                @click="setPose('{{ $p }}')"
-                                :class="pose === '{{ $p }}' ? 'border-red-500 bg-red-600 text-white' : 'border-white/10 bg-white/5 text-white/75 hover:bg-white/10'"
-                                class="rounded-xl border px-2 py-2 text-[11px] font-bold transition"
-                            >{{ __("character3d.poses.{$p}") }}</button>
-                        @endforeach
-                    </div>
                 </div>
 
                 {{-- Live Body Measurements Sliders --}}

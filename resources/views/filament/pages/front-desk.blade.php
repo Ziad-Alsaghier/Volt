@@ -127,6 +127,7 @@
                         </div>
 
                         <div class="flex w-full sm:w-auto items-center gap-2 shrink-0">
+                            @if (config('zetech.character_3d.enabled'))
                             <button
                                 type="button"
                                 x-data="{ payload: @js(\App\Support\VoltCharacter3D::forMember($member)) }"
@@ -137,6 +138,7 @@
                                 <x-filament::icon icon="heroicon-o-cube-transparent" class="h-4 w-4" />
                                 <span>3D</span>
                             </button>
+                            @endif
 
                             <a
                                 href="{{ \App\Filament\Resources\Members\MemberResource::getUrl('view', ['record' => $member]) }}"

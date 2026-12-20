@@ -104,6 +104,7 @@
                         </div>
                     </div>
 
+                    @if (config('zetech.character_3d.enabled'))
                     <button
                         type="button"
                         x-data="{ payload: @js(\App\Support\VoltCharacter3D::forMember($member)) }"
@@ -114,10 +115,12 @@
                         <x-filament::icon icon="heroicon-o-cube-transparent" class="h-5 w-5 text-[#FF3B30]" />
                         <span class="font-mono text-[10px] tracking-widest">3D</span>
                     </button>
+                    @endif
                 </div>
             </div>
         </div>
 
+        @if (config('zetech.character_3d.enabled'))
         {{-- LIVE 3D MEMBER CHARACTER STUDIO --}}
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
             <div class="lg:col-span-5">
@@ -163,6 +166,8 @@
                 </div>
             </div>
         </div>
+
+        @endif
 
         {{-- STATUS BANNERS (Blocked or Frozen) --}}
         @if ($member->status->value === 'blocked')

@@ -56,6 +56,7 @@ final class VoltCharacter3D
             'daysLeft' => $daysLeft,
             'logoUrl' => asset('images/logo.jpeg'),
             'studioUrl' => self::studioImageUrl($gender),
+            'figureUrl' => self::figureUrl($gender),
             'measurements' => $measurements,
             'stats' => [
                 ['label' => __('character3d.stats.code'), 'value' => (string) $member->member_code],
@@ -109,6 +110,7 @@ final class VoltCharacter3D
             'daysLeft' => $daysLeft,
             'logoUrl' => asset('images/logo.jpeg'),
             'studioUrl' => self::studioImageUrl($gender),
+            'figureUrl' => self::figureUrl($gender),
             'measurements' => $measurements,
             'stats' => [
                 ['label' => __('character3d.stats.plan'), 'value' => (string) ($subscription->plan?->getTranslation('name', $locale) ?? '—')],
@@ -159,6 +161,7 @@ final class VoltCharacter3D
             'daysLeft' => null,
             'logoUrl' => asset('images/logo.jpeg'),
             'studioUrl' => self::studioImageUrl($gender),
+            'figureUrl' => self::figureUrl($gender),
             'measurements' => $measurements,
             'stats' => [
                 ['label' => __('character3d.stats.role'), 'value' => $primaryRole],
@@ -294,6 +297,11 @@ final class VoltCharacter3D
             'lead' => $isAr ? 'عميل محتمل' : 'Lead',
             default => ucfirst(str_replace('_', ' ', $status)),
         };
+    }
+
+    private static function figureUrl(string $gender): string
+    {
+        return asset('models/volt-athlete-'.($gender === 'female' ? 'female' : 'male').'.glb');
     }
 
     private static function studioImageUrl(string $gender): string
