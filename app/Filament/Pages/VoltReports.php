@@ -14,6 +14,11 @@ use Illuminate\Support\Collection;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use UnitEnum;
 
+/**
+ * @property-read bool $canSelectAllBranches
+ * @property-read bool $canExport
+ * @property-read list<string> $allowedTabs
+ */
 class VoltReports extends Page
 {
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedChartBarSquare;

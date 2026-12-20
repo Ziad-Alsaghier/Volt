@@ -24,7 +24,10 @@ class CreateLead extends CreateRecord
             return app(LeadService::class)->create($data, auth()->user());
         } catch (InvalidArgumentException $e) {
             Notification::make()->title($e->getMessage())->danger()->send();
+
             $this->halt();
+
+            throw $e;
         }
     }
 

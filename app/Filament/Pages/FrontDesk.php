@@ -40,6 +40,9 @@ use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use UnitEnum;
 
+/**
+ * @property-read Member|null $scannedMember
+ */
 class FrontDesk extends Page
 {
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBolt;
