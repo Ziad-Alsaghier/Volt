@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\FollowupState;
 use App\Enums\Gender;
 use App\Enums\MemberStatus;
 use App\Services\Crm\ProfileSyncService;
 use App\Traits\Auditable;
 use App\Traits\HasBranchScope;
 use App\Traits\HasMediaCollections;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -63,6 +65,7 @@ class Member extends Model implements HasMedia
         'source_id',
         'lead_id',
         'assigned_trainer_id',
+        'sales_owner_id',
         'status',
         'blocked_reason',
         'notes',
@@ -175,5 +178,39 @@ class Member extends Model implements HasMedia
     public function richNotes(): HasMany
     {
         return $this->hasMany(MemberNote::class)->latest('is_pinned')->latest('id');
+    }
+
+    /**
+     * The sales person who owns this member. Follow-ups default to them.
+     */
+    public function salesOwner(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'sales_owner_id');
+    }
+
+    public function calls(): HasMany
+    {
+        return $this->hasMany(MemberCall::class)->latest('called_at')->latest('id');
+    }
+
+    public function followups(): HasMany
+    {
+        return $this->hasMany(MemberFollowup::class)->orderBy('due_at');
+    }
+
+    public function ownerHistories(): HasMany
+    {
+        return $this->hasMany(MemberOwnerHistory::class)->latest('created_at')->latest('id');
+    }
+
+    /**
+     * The soonest open or snoozed follow-up: what the desk sees as "next follow-up".
+     */
+    public function nextFollowup(): HasOne
+    {
+        return $this->hasOne(MemberFollowup::class)->ofMany(
+            ['due_at' => 'min'],
+            fn (Builder $query): Builder => $query->whereIn('state', FollowupState::activeValues()),
+        );
     }
 }

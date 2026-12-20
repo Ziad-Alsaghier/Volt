@@ -289,6 +289,9 @@
             </div>
         </div>
 
+        {{-- FOLLOW-UP COCKPIT: last call, open follow-ups, owner, timeline --}}
+        @include('filament.resources.members.partials.followup-panel', ['summary' => $summary, 'member' => $member])
+
         {{-- ACTIVE ADD-ONS COCKPIT (Classes / Coaching / Nutrition) --}}
         @if ($summary['memberAddons']->isNotEmpty())
             <div class="volt-glass p-5 space-y-4">

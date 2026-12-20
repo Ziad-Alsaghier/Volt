@@ -7,6 +7,7 @@ namespace App\Filament\Resources\Members\Tables;
 use App\Enums\CheckInMethod;
 use App\Enums\MemberStatus;
 use App\Models\Member;
+use App\Models\User;
 use App\Services\CheckInService;
 use App\Services\SubscriptionService;
 use Filament\Actions\Action;
@@ -30,7 +31,7 @@ class MembersTable
     public static function configure(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn (Builder $query): Builder => $query->with(['branch', 'latestSubscription.plan', 'media']))
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query->with(['branch', 'latestSubscription.plan', 'media', 'salesOwner', 'nextFollowup']))
             ->columns([
                 SpatieMediaLibraryImageColumn::make('avatar')
                     ->label('')
@@ -59,6 +60,21 @@ class MembersTable
                     ->label(__('subscriptions.fields.ends_at'))
                     ->date()
                     ->sortable(),
+                TextColumn::make('salesOwner.name')
+                    ->label(__('members.fields.sales_owner'))
+                    ->placeholder(__('followups.fields.unassigned'))
+                    ->searchable()
+                    ->toggleable(),
+                TextColumn::make('nextFollowup.due_at')
+                    ->label(__('followups.fields.next_due'))
+                    ->date('Y-m-d')
+                    ->placeholder(__('followups.fields.no_due'))
+                    ->sortable()
+                    ->color(fn (Member $record): string => $record->nextFollowup?->isOverdue() === true ? 'danger' : 'gray')
+                    ->weight(fn (Member $record): string => $record->nextFollowup?->isOverdue() === true ? 'bold' : 'normal')
+                    ->description(fn (Member $record): ?string => $record->nextFollowup?->isOverdue() === true
+                        ? __('followups.buckets.overdue')
+                        : null),
             ])
             ->filters([
                 SelectFilter::make('status')
@@ -67,6 +83,10 @@ class MembersTable
                 SelectFilter::make('branch_id')
                     ->label(__('members.fields.branch'))
                     ->relationship('branch', 'code'),
+                SelectFilter::make('sales_owner_id')
+                    ->label(__('members.fields.sales_owner'))
+                    ->options(fn (): array => User::query()->salesStaff()->orderBy('name')->pluck('name', 'id')->all())
+                    ->searchable(),
                 TrashedFilter::make(),
             ])
             ->recordActions([

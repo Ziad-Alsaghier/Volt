@@ -30,6 +30,7 @@ return [
         'emergency_contact_phone' => 'Emergency Phone',
         'health_notes' => 'Health Notes',
         'notes' => 'Notes',
+        'sales_owner' => 'Sales Owner',
     ],
     'profile' => [
         'no_plan' => 'No Active Plan',
@@ -40,17 +41,24 @@ return [
             'record_payment' => 'Record Payment',
             'block' => 'Block Member',
             'unblock' => 'Unblock Member',
+            'assign_owner' => 'Hand Over to Sales',
+            'log_call' => 'Log Call',
         ],
         'fields' => [
             'discount_sar' => 'Discount (SAR)',
             'amount_sar' => 'Amount Paid (SAR)',
             'block_reason' => 'Block Reason',
+            'owner_reason' => 'Hand-over Reason',
+            'owner' => 'Sales Owner',
         ],
         'notifications' => [
             'renewed' => 'Subscription created / renewed successfully.',
             'payment_recorded' => 'Payment recorded and balance updated.',
             'blocked' => 'Member has been blocked from entry.',
             'unblocked' => 'Member block lifted and account restored.',
+            'owner_assigned' => 'Member handed over to the new sales owner.',
+            'owner_invalid' => 'The selected user does not carry a sales role.',
+            'owner_unchanged' => 'This member is already owned by that person.',
         ],
     ],
 ];

@@ -25,7 +25,9 @@ class MemberFactory extends Factory
     {
         return [
             'branch_id' => Branch::factory(),
-            'member_code' => 'VG-'.fake()->unique()->numerify('####'),
+            // Five digits so a factory code can never collide with the seeded demo
+            // members (VG-2204 and friends), which used to fail the suite at random.
+            'member_code' => 'VG-'.fake()->unique()->numerify('#####'),
             'name' => ['ar' => 'عضو '.fake()->numerify('####'), 'en' => fake()->name()],
             'phone' => '+2011'.fake()->unique()->numerify('########'),
             'email' => fake()->unique()->safeEmail(),
