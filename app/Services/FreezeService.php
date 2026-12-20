@@ -241,7 +241,8 @@ class FreezeService
                 return $freeze;
             }
 
-            $actualDays = max(1, (int) $freeze->starts_at->startOfDay()->diffInDays(now()->startOfDay(), false));
+            // A freeze that starts and ends on the same day costs nothing: max(1, ...) used to charge a full day.
+            $actualDays = max(0, (int) $freeze->starts_at->startOfDay()->diffInDays(now()->startOfDay(), false));
             $daysUsed = min($freeze->days, $actualDays);
             $unusedDays = max(0, $freeze->days - $daysUsed);
 

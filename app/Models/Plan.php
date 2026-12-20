@@ -100,6 +100,7 @@ class Plan extends Model
     {
         return $this->belongsToMany(Feature::class, 'feature_plan')
             ->withPivot(['limit_value', 'reset_period', 'overage_behavior', 'time_window'])
+            ->withCasts(['time_window' => 'array'])
             ->withTimestamps();
     }
 

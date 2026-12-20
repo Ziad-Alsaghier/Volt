@@ -14,7 +14,6 @@ use App\Models\Branch;
 use App\Models\Freeze;
 use App\Models\Member;
 use App\Models\Plan;
-use App\Models\Subscription;
 use App\Models\User;
 use App\Services\CheckInService;
 use App\Services\FreezeService;
@@ -83,10 +82,14 @@ class VoltGymSystemTest extends TestCase
         $this->assertSame(FreezeStatus::Active, $approved->status);
         $this->assertSame(SubscriptionStatus::Frozen, $sub->fresh()->status);
 
-        // Unfreezing extends subscription end date
+        // Released the same day: no frozen day was consumed, so ends_at must not move
         $completed = $freezeService->unfreeze($approved);
         $this->assertSame(FreezeStatus::Completed, $completed->status);
-        $this->assertTrue($sub->fresh()->ends_at->gt($originalEnd));
+        $this->assertTrue(
+            $sub->fresh()->ends_at->equalTo($originalEnd),
+            'A freeze released on the day it started must not push the subscription end date.'
+        );
+        $this->assertSame(10, $completed->early_unfreeze_days_returned);
         $this->assertSame(MemberStatus::Active, $fahad->fresh()->status);
     }
 

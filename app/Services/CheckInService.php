@@ -18,6 +18,7 @@ use App\Models\CheckIn;
 use App\Models\Member;
 use App\Models\Subscription;
 use App\Models\User;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
@@ -77,12 +78,16 @@ class CheckInService
                 );
             }
 
-            $subscription = Subscription::query()
+            // Pick the subscription that actually governs entry today, not simply the newest row:
+            // a member can hold a queued renewal next to an older plan that is still running.
+            $candidates = Subscription::query()
                 ->with(['plan.branches', 'installments'])
                 ->where('member_id', $member->id)
-                ->latest('id')
+                ->orderByDesc('id')
                 ->lockForUpdate()
-                ->first();
+                ->get();
+
+            $subscription = $this->governingSubscription($candidates);
 
             $reasons = [];
             $warnings = [];
@@ -96,7 +101,12 @@ class CheckInService
             if ($subscription === null) {
                 $reasons[] = DenialReason::NoSubscription;
             } else {
-                if ($subscription->status === SubscriptionStatus::Frozen) {
+                $endsAtPassed = $subscription->ends_at !== null && $subscription->ends_at->isPast();
+
+                if ($endsAtPassed && $subscription->status !== SubscriptionStatus::Cancelled) {
+                    // Stored status can lag behind the calendar; expiry is decided against ends_at.
+                    $reasons[] = DenialReason::Expired;
+                } elseif ($subscription->status === SubscriptionStatus::Frozen) {
                     $reasons[] = DenialReason::Frozen;
                 } elseif ($subscription->status === SubscriptionStatus::PendingPayment) {
                     $reasons[] = DenialReason::OverdueInstallment;
@@ -290,5 +300,27 @@ class CheckInService
         }
 
         return hash_equals((string) config('volt-checkin.default_manager_pin', '2468'), $pin);
+    }
+
+    /**
+     * The subscription that governs entry: a running plan first, then a plan that is
+     * frozen or awaiting payment (a real denial), then anything still inside its dates,
+     * and only then the newest row.
+     *
+     * @param  Collection<int, Subscription>  $candidates
+     */
+    private function governingSubscription(Collection $candidates): ?Subscription
+    {
+        $now = now();
+
+        $inRange = static fn (Subscription $s): bool => ($s->starts_at === null || $s->starts_at->lessThanOrEqualTo($now))
+            && ($s->ends_at === null || $s->ends_at->greaterThanOrEqualTo($now));
+
+        $blocking = [SubscriptionStatus::Frozen, SubscriptionStatus::PendingPayment];
+
+        return $candidates->first(static fn (Subscription $s): bool => $s->status === SubscriptionStatus::Active && $inRange($s))
+            ?? $candidates->first(static fn (Subscription $s): bool => in_array($s->status, $blocking, true) && $inRange($s))
+            ?? $candidates->first(static fn (Subscription $s): bool => $inRange($s))
+            ?? $candidates->first();
     }
 }

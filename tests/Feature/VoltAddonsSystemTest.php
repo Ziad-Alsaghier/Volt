@@ -274,7 +274,10 @@ class VoltAddonsSystemTest extends TestCase
 
         $freezeService->unfreeze($freeze->fresh());
         $this->assertSame(MemberAddonStatus::Active, $addon->fresh()->status);
-        $this->assertTrue($addon->fresh()->ends_at->gt($originalEnd));
+        $this->assertTrue(
+            $addon->fresh()->ends_at->equalTo($originalEnd),
+            'A freeze released on the day it started must not extend the linked add-on.'
+        );
     }
 
     public function test_events_queue_in_app_only_and_policy_enforces_rbac_and_branch(): void
