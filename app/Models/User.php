@@ -95,6 +95,13 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
         return filled($supportEmail) && strcasecmp($this->email, (string) $supportEmail) === 0;
     }
 
+    /**
+     * Staff who can own a member as their sales person.
+     *
+     * @var list<string>
+     */
+    public const SALES_ROLES = ['Sales', 'Sales Manager', 'Owner', 'Super Admin'];
+
     public function isSuperAdmin(): bool
     {
         return $this->hasRole('Super Admin');
@@ -142,6 +149,15 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
         }
 
         return 'none';
+    }
+
+    /**
+     * Users carrying a sales role, for owner pickers and filters.
+     */
+    public function scopeSalesStaff(Builder $query): Builder
+    {
+        return $query->excludeSupport()
+            ->whereHas('roles', static fn (Builder $roles): Builder => $roles->whereIn('name', self::SALES_ROLES));
     }
 
     public function scopeExcludeSupport(Builder $query): Builder

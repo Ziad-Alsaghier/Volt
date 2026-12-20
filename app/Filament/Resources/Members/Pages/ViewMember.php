@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\Members\Pages;
 
+use App\Enums\CallDirection;
+use App\Enums\CallOutcome;
 use App\Enums\CheckInMethod;
 use App\Enums\CheckInStatus;
+use App\Enums\FollowupState;
 use App\Enums\FreezeStatus;
 use App\Enums\MemberStatus;
 use App\Enums\PaymentMethod;
@@ -13,23 +16,32 @@ use App\Enums\PaymentStatus;
 use App\Filament\Resources\Members\MemberResource;
 use App\Models\Freeze;
 use App\Models\Member;
+use App\Models\MemberCall;
 use App\Models\Plan;
+use App\Models\User;
 use App\Services\CheckInService;
 use App\Services\FreezeService;
 use App\Services\InvitationService;
+use App\Services\MemberCallService;
+use App\Services\MemberOwnershipService;
+use App\Services\MemberTimelineService;
 use App\Services\PaymentService;
 use App\Services\SubscriptionService;
+use App\Support\VoltLexicalEditor;
 use Carbon\CarbonImmutable;
 use chillerlan\QRCode\QRCode;
 use chillerlan\QRCode\QROptions;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
+use Filament\Schemas\Components\Utilities\Get;
 use InvalidArgumentException;
 
 class ViewMember extends ViewRecord
@@ -268,6 +280,117 @@ class ViewMember extends ViewRecord
                     }
                 }),
 
+            Action::make('log_call')
+                ->label(__('members.profile.actions.log_call'))
+                ->icon('heroicon-o-phone')
+                ->color('info')
+                ->visible(fn (): bool => auth()->user()?->can('create', MemberCall::class) === true)
+                ->schema([
+                    Select::make('direction')
+                        ->label(__('calls.fields.direction'))
+                        ->options(CallDirection::class)
+                        ->default(CallDirection::Outgoing->value)
+                        ->required(),
+                    Select::make('outcome')
+                        ->label(__('calls.fields.outcome'))
+                        ->options(CallOutcome::class)
+                        ->default(CallOutcome::Answered->value)
+                        ->required(),
+                    DateTimePicker::make('called_at')
+                        ->label(__('calls.fields.called_at'))
+                        ->seconds(false)
+                        ->default(fn (): string => now()->format('Y-m-d H:i:s'))
+                        ->required(),
+                    TextInput::make('duration_seconds')
+                        ->label(__('calls.fields.duration_seconds'))
+                        ->numeric()
+                        ->minValue(0)
+                        ->maxValue(86400)
+                        ->default(0),
+                    Select::make('staff_id')
+                        ->label(__('calls.fields.staff'))
+                        ->options(fn (): array => User::query()->excludeSupport()->orderBy('name')->pluck('name', 'id')->all())
+                        ->default(fn (): ?int => auth()->id())
+                        ->searchable(),
+                    TextInput::make('subject')
+                        ->label(__('calls.fields.subject'))
+                        ->required()
+                        ->maxLength(160)
+                        ->columnSpanFull(),
+                    VoltLexicalEditor::make('notes')
+                        ->label(__('calls.fields.notes')),
+                    Toggle::make('create_followup')
+                        ->label(__('calls.actions.follow_up'))
+                        ->live()
+                        ->default(false)
+                        ->columnSpanFull(),
+                    DateTimePicker::make('followup_due_at')
+                        ->label(__('followups.fields.due_at'))
+                        ->seconds(false)
+                        ->default(fn (): string => today()->addDay()->setTime(10, 0)->format('Y-m-d H:i:s'))
+                        ->visible(fn (Get $get): bool => (bool) $get('create_followup')),
+                    Select::make('followup_owner_id')
+                        ->label(__('followups.fields.owner'))
+                        ->options(fn (): array => User::query()->salesStaff()->orderBy('name')->pluck('name', 'id')->all())
+                        ->placeholder(__('followups.fields.unassigned'))
+                        ->searchable()
+                        ->visible(fn (Get $get): bool => (bool) $get('create_followup')),
+                    TextInput::make('followup_subject')
+                        ->label(__('followups.fields.subject'))
+                        ->maxLength(160)
+                        ->visible(fn (Get $get): bool => (bool) $get('create_followup')),
+                ])
+                ->action(function (array $data, MemberCallService $service): void {
+                    /** @var Member $member */
+                    $member = $this->getRecord();
+
+                    abort_unless(auth()->user()?->can('create', MemberCall::class) === true, 403);
+
+                    $service->log($member, $data, auth()->user());
+
+                    Notification::make()
+                        ->title(! empty($data['create_followup'])
+                            ? __('calls.messages.with_followup')
+                            : __('calls.messages.logged'))
+                        ->success()
+                        ->send();
+
+                    $this->record->refresh();
+                }),
+
+            Action::make('assign_sales_owner')
+                ->label(__('members.profile.actions.assign_owner'))
+                ->icon('heroicon-o-arrows-right-left')
+                ->color('gray')
+                ->visible(fn (): bool => auth()->user()?->can('assignSalesOwner', $this->getRecord()) === true)
+                ->schema([
+                    Select::make('owner_id')
+                        ->label(__('members.profile.fields.owner'))
+                        ->options(fn (): array => User::query()->salesStaff()->orderBy('name')->pluck('name', 'id')->all())
+                        ->default(fn (): ?int => $this->getRecord()->sales_owner_id)
+                        ->placeholder(__('followups.fields.unassigned'))
+                        ->searchable(),
+                    TextInput::make('reason')
+                        ->label(__('members.profile.fields.owner_reason'))
+                        ->maxLength(255),
+                ])
+                ->action(function (array $data, MemberOwnershipService $service): void {
+                    /** @var Member $member */
+                    $member = $this->getRecord();
+
+                    abort_unless(auth()->user()?->can('assignSalesOwner', $member) === true, 403);
+
+                    $newOwner = filled($data['owner_id'] ?? null)
+                        ? User::query()->find((int) $data['owner_id'])
+                        : null;
+
+                    $service->assign($member, $newOwner, $data['reason'] ?? null, auth()->user());
+
+                    Notification::make()->title(__('members.profile.notifications.owner_assigned'))->success()->send();
+
+                    $this->record->refresh();
+                }),
+
             EditAction::make(),
         ];
     }
@@ -288,6 +411,10 @@ class ViewMember extends ViewRecord
             'checkIns',
             'memberAddons' => fn ($q) => $q->with(['addon', 'trainer'])->latest('id'),
             'richNotes' => fn ($q) => $q->with(['author', 'memberAddon'])->latest('is_pinned')->latest('id')->limit(6),
+            'salesOwner',
+            'calls' => fn ($q) => $q->with(['staff:id,name', 'loggedBy:id,name'])->latest('called_at')->latest('id')->limit(5),
+            'followups' => fn ($q) => $q->with(['owner:id,name'])->whereIn('state', FollowupState::activeValues())->orderBy('due_at')->limit(10),
+            'ownerHistories' => fn ($q) => $q->with(['fromUser:id,name', 'toUser:id,name', 'changedBy:id,name'])->latest('created_at')->limit(5),
         ]);
 
         $sub = $member->latestSubscription;
@@ -327,6 +454,12 @@ class ViewMember extends ViewRecord
             'richNotes' => $member->richNotes,
             'qrSvg' => $qrSvg,
             'whatsappUrl' => $cleanPhone !== '' ? "https://wa.me/{$cleanPhone}" : null,
+            'salesOwner' => $member->salesOwner,
+            'lastCall' => $member->calls->first(),
+            'openFollowups' => $member->followups,
+            'nextFollowup' => $member->followups->first(),
+            'overdueCount' => $member->followups->filter(fn ($f): bool => $f->isOverdue())->count(),
+            'timeline' => app(MemberTimelineService::class)->forMember($member, 20),
         ];
     }
 }

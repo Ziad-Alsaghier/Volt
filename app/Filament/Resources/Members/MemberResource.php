@@ -59,6 +59,8 @@ class MemberResource extends Resource
         return [
             RelationManagers\SubscriptionsRelationManager::class,
             RelationManagers\MemberAddonsRelationManager::class,
+            RelationManagers\MemberFollowupsRelationManager::class,
+            RelationManagers\MemberCallsRelationManager::class,
             RelationManagers\MemberNotesRelationManager::class,
             RelationManagers\FreezesRelationManager::class,
             RelationManagers\GuestInvitationsRelationManager::class,
@@ -79,7 +81,7 @@ class MemberResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
-        return VoltDataScope::apply(parent::getEloquentQuery(), 'members', ['assigned_trainer_id']);
+        return VoltDataScope::apply(parent::getEloquentQuery(), 'members', ['assigned_trainer_id', 'sales_owner_id']);
     }
 
     public static function getRecordRouteBindingEloquentQuery(): Builder
@@ -89,7 +91,7 @@ class MemberResource extends Resource
                 SoftDeletingScope::class,
             ]),
             'members',
-            ['assigned_trainer_id'],
+            ['assigned_trainer_id', 'sales_owner_id'],
         );
     }
 }

@@ -24,6 +24,7 @@ class MemberNote extends Model
     protected $fillable = [
         'member_id',
         'member_addon_id',
+        'member_call_id',
         'branch_id',
         'author_id',
         'type',
@@ -50,6 +51,11 @@ class MemberNote extends Model
     public function member(): BelongsTo
     {
         return $this->belongsTo(Member::class);
+    }
+
+    public function call(): BelongsTo
+    {
+        return $this->belongsTo(MemberCall::class, 'member_call_id');
     }
 
     public function memberAddon(): BelongsTo

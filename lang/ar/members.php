@@ -30,6 +30,7 @@ return [
         'emergency_contact_phone' => 'رقم الطوارئ',
         'health_notes' => 'ملاحظات صحية',
         'notes' => 'ملاحظات',
+        'sales_owner' => 'مسؤول المبيعات',
     ],
     'profile' => [
         'no_plan' => 'بدون باقة نشطة',
@@ -40,17 +41,24 @@ return [
             'record_payment' => 'تحصيل دفعة',
             'block' => 'حظر العضو',
             'unblock' => 'إلغاء الحظر',
+            'assign_owner' => 'تحويل لمسؤول مبيعات',
+            'log_call' => 'تسجيل مكالمة',
         ],
         'fields' => [
             'discount_sar' => 'الخصم (ر.س)',
             'amount_sar' => 'المبلغ المدفوع (ر.س)',
             'block_reason' => 'سبب الحظر',
+            'owner_reason' => 'سبب التحويل',
+            'owner' => 'مسؤول المبيعات',
         ],
         'notifications' => [
             'renewed' => 'تم تفعيل / تجديد الاشتراك بنجاح.',
             'payment_recorded' => 'تم تسجيل الدفعة وتحديث الرصيد.',
             'blocked' => 'تم حظر العضو من الدخول.',
             'unblocked' => 'تم إلغاء الحظر وتفعيل العضو.',
+            'owner_assigned' => 'تم تحويل العضو إلى مسؤول المبيعات الجديد.',
+            'owner_invalid' => 'المستخدم المحدد لا يحمل دور مبيعات.',
+            'owner_unchanged' => 'هذا العضو مسند بالفعل لنفس الشخص.',
         ],
     ],
 ];
