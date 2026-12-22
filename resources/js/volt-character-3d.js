@@ -168,7 +168,7 @@ export function mountVoltCharacter3D(container, payload, options = {}) {
     controls.dampingFactor = 0.06;
     controls.target.set(0, 0.95, 0);
     controls.minDistance = 1.5;
-    controls.maxDistance = 5.2;
+    controls.maxDistance = 9.5;
     controls.maxPolarAngle = Math.PI * 0.52;
     controls.minPolarAngle = Math.PI * 0.14;
     controls.enablePan = false;
@@ -176,9 +176,9 @@ export function mountVoltCharacter3D(container, payload, options = {}) {
     controls.autoRotate = Boolean(options.autoRotate);
     controls.autoRotateSpeed = 1.1;
 
-    scene.add(new THREE.HemisphereLight('#FFFFFF', '#16161A', 1.2));
+    scene.add(new THREE.HemisphereLight('#FFFFFF', '#16161A', 1.35));
 
-    const keyLight = new THREE.DirectionalLight('#FFFFFF', 2.2);
+    const keyLight = new THREE.DirectionalLight('#FFFFFF', 2.35);
     keyLight.position.set(2.2, 4.0, 3.2);
     keyLight.castShadow = true;
     keyLight.shadow.mapSize.width = 1024;
@@ -186,15 +186,20 @@ export function mountVoltCharacter3D(container, payload, options = {}) {
     keyLight.shadow.bias = -0.0006;
     scene.add(keyLight);
 
-    const fillLight = new THREE.DirectionalLight('#D8E6FF', 0.9);
+    const fillLight = new THREE.DirectionalLight('#D8E6FF', 1.15);
     fillLight.position.set(-2.6, 2.2, 2.0);
     scene.add(fillLight);
+
+    // Soft frontal bounce so the face and hands read at small sizes.
+    const faceLight = new THREE.DirectionalLight('#FFEFE2', 0.7);
+    faceLight.position.set(0.6, 1.9, 3.0);
+    scene.add(faceLight);
 
     const rimLight = new THREE.PointLight(new THREE.Color(accent), 6.0, 9);
     rimLight.position.set(0, 1.85, -2.0);
     scene.add(rimLight);
 
-    const underGlow = new THREE.PointLight(new THREE.Color(accent), 2.2, 3.2);
+    const underGlow = new THREE.PointLight(new THREE.Color(accent), 1.15, 2.2);
     underGlow.position.set(0, 0.18, 0.45);
     scene.add(underGlow);
 
@@ -250,6 +255,7 @@ export function mountVoltCharacter3D(container, payload, options = {}) {
     scene.add(stage);
 
     let figureRoot = null;
+    let mixer = null;
     let disposed = false;
     let rafId = null;
     let targetCamPos = null;
@@ -267,8 +273,43 @@ export function mountVoltCharacter3D(container, payload, options = {}) {
         uniforms.uShoulder.value = shape.shoulder;
         uniforms.uThigh.value = shape.thigh;
         uniforms.uCalf.value = shape.calf;
-        controls.target.set(0, shape.baseHeight * shape.heightScale * 0.54, 0);
+        controls.target.set(0, focusHeight(), 0);
     };
+
+    /**
+     * The figure has to fit whatever box the panel gives it: on a phone the
+     * stage is short and wide, so the camera pulls back until the whole body,
+     * podium included, is inside the frame.
+     */
+    function focusHeight() {
+        return shape.baseHeight * shape.heightScale * 0.52;
+    }
+
+    // Measured from the loaded figure so the frame is right in any container:
+    // the phone stage is short and wide, the desktop stage is tall.
+    let figureSpan = { height: shape.baseHeight * shape.heightScale, width: 0.62 };
+
+    function fitDistance() {
+        const vFov = THREE.MathUtils.degToRad(camera.fov);
+        const aspect = Math.max(camera.aspect, 0.35);
+        const halfHeight = (figureSpan.height / 2) * 1.10;
+        const halfWidth = (figureSpan.width / 2) * 1.05;
+        const distVertical = halfHeight / Math.tan(vFov / 2);
+        const distHorizontal = halfWidth / Math.tan(Math.atan(Math.tan(vFov / 2) * aspect));
+        return Math.min(Math.max(distVertical, distHorizontal, 2.0), 9.0);
+    }
+
+    function presetPosition(preset) {
+        const d = fitDistance();
+        const y = figureSpan.centreY ?? focusHeight();
+        if (preset === 'front') return new THREE.Vector3(0, y + d * 0.03, d);
+        if (preset === 'back') return new THREE.Vector3(0, y + d * 0.03, -d);
+        return new THREE.Vector3(d * 0.42, y + d * 0.07, d * 0.88);
+    }
+
+    let userMovedCamera = false;
+    controls.addEventListener('start', () => { userMovedCamera = true; });
+
     applyShape({});
 
     const loader = new GLTFLoader();
@@ -278,26 +319,85 @@ export function mountVoltCharacter3D(container, payload, options = {}) {
             if (disposed) return;
             figureRoot = gltf.scene;
 
+            const KIT_COLOURS = {
+                fabric: new THREE.Color('#17171F'),
+                trousers: new THREE.Color('#101017'),
+                shoes: new THREE.Color('#0B0B0F'),
+            };
+
+            // Skin, hair, eyes and brows stay as authored; every other material on the
+            // pack's meshes is clothing and takes the Volt kit colour for its body part.
+            const SKIN_TONE = new THREE.Color('#C98F63');
+            const NATURAL_MATERIAL = /^(skin|skin_darker|hair|hair_blond|hair_brown|eyebrows|eye|brown)$/;
+
             figureRoot.traverse((node) => {
                 if (!node.isMesh) return;
                 node.castShadow = true;
                 node.receiveShadow = true;
-                const material = node.material;
-                if (!material) return;
-                material.roughness = Math.min(1, material.roughness ?? 0.8);
-                material.metalness = 0.02;
-                if (material.map) material.map.colorSpace = THREE.SRGBColorSpace;
-                withFigureDeform(material, uniforms);
-                material.needsUpdate = true;
+                node.frustumCulled = false;
+
+                const part = (node.name || '').toLowerCase();
+                const kitColour = part.includes('feet')
+                    ? KIT_COLOURS.shoes
+                    : part.includes('legs')
+                        ? KIT_COLOURS.trousers
+                        : KIT_COLOURS.fabric;
+
+                const materials = Array.isArray(node.material) ? node.material : [node.material];
+                materials.forEach((material) => {
+                    if (!material) return;
+                    const name = (material.name || '').toLowerCase().trim();
+                    const isNatural = NATURAL_MATERIAL.test(name);
+
+                    if (isNatural) {
+                        material.roughness = /hair|brow/.test(name) ? 0.55 : 0.62;
+                        material.metalness = 0.02;
+                        // The packs ship a darker skin for the jaw and neck, which reads as a
+                        // beard shadow on both genders; keep the whole skin one tone.
+                        if (name === 'skin_darker') material.color.copy(SKIN_TONE);
+                        if (name === 'eye') material.color.set('#2B2119');
+                    } else {
+                        material.color.copy(kitColour);
+                        material.roughness = 0.74;
+                        material.metalness = 0.05;
+                    }
+
+                    material.transparent = false;
+                    material.opacity = 1;
+                    material.depthWrite = true;
+                    material.side = THREE.FrontSide;
+                    if (material.map) material.map.colorSpace = THREE.SRGBColorSpace;
+                    withFigureDeform(material, uniforms);
+                    material.needsUpdate = true;
+                });
             });
+
+            if (gltf.animations && gltf.animations.length) {
+                const idleClip = gltf.animations.find((clip) => /idle/i.test(clip.name)) || gltf.animations[0];
+                mixer = new THREE.AnimationMixer(figureRoot);
+                const action = mixer.clipAction(idleClip);
+                action.play();
+            }
+
+            // A slight three-quarter turn reads better than a flat frontal pose.
+            figureRoot.rotation.y = -0.32;
 
             // Centre the figure on the podium whatever the export's origin is.
             const box = new THREE.Box3().setFromObject(figureRoot);
             if (Number.isFinite(box.min.y)) {
                 const centre = box.getCenter(new THREE.Vector3());
                 figureRoot.position.set(-centre.x, -box.min.y, -centre.z);
+                figureSpan = {
+                    height: Math.max(box.max.y - box.min.y, 0.5),
+                    width: Math.max(box.max.x - box.min.x, box.max.z - box.min.z, 0.3),
+                    centreY: (box.max.y - box.min.y) * 0.52,
+                };
             }
             stage.add(figureRoot);
+
+            camera.position.copy(presetPosition('hero'));
+            controls.target.set(0, focusHeight(), 0);
+            controls.update();
 
             if (typeof options.onLoaded === 'function') options.onLoaded();
         },
@@ -314,14 +414,9 @@ export function mountVoltCharacter3D(container, payload, options = {}) {
 
     const setCameraPreset = (preset) => {
         controls.autoRotate = false;
-        const y = shape.baseHeight * shape.heightScale * 0.54;
-        if (preset === 'front') {
-            targetCamPos = new THREE.Vector3(0, y, 3.4);
-        } else if (preset === 'back') {
-            targetCamPos = new THREE.Vector3(0, y, -3.4);
-        } else {
-            targetCamPos = new THREE.Vector3(1.55, y + 0.22, 3.15);
-        }
+        userMovedCamera = false;
+        controls.target.set(0, focusHeight(), 0);
+        targetCamPos = presetPosition(preset);
     };
 
     const setAutoRotate = (enabled) => {
@@ -352,6 +447,7 @@ export function mountVoltCharacter3D(container, payload, options = {}) {
         outerTickRing.rotation.z = t * 0.35;
         glowRing.material.emissiveIntensity = 1.5 + Math.sin(t * 2.2) * 0.3;
         stage.rotation.y = Math.sin(t * 0.3) * 0.014;
+        if (mixer) mixer.update(1 / 60);
 
         controls.update();
         renderer.render(scene, camera);
@@ -366,6 +462,10 @@ export function mountVoltCharacter3D(container, payload, options = {}) {
                 camera.aspect = w / h;
                 camera.updateProjectionMatrix();
                 renderer.setSize(w, h);
+                if (!userMovedCamera) {
+                    controls.target.set(0, focusHeight(), 0);
+                    targetCamPos = presetPosition('hero');
+                }
             }
         }
     });
@@ -382,6 +482,10 @@ export function mountVoltCharacter3D(container, payload, options = {}) {
             if (rafId !== null) cancelAnimationFrame(rafId);
             observer.disconnect();
             controls.dispose();
+            if (mixer) {
+                mixer.stopAllAction();
+                mixer.uncacheRoot(figureRoot);
+            }
             if (figureRoot) {
                 figureRoot.traverse((node) => {
                     if (node.isMesh) {

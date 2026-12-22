@@ -10,10 +10,11 @@ return [
     ],
 
     /*
-    | The 3D member figure is hidden until the licensed base mesh renders to the
-    | owner's standard. Flip VOLT_3D_CHARACTER=true to bring it back.
+    | The 3D member figure: a rigged Quaternius character (CC0, see
+    | LICENSES-3D.md) deformed by the member's measurements. Set
+    | VOLT_3D_CHARACTER=false to hide the studio on every member page.
     */
     'character_3d' => [
-        'enabled' => (bool) env('VOLT_3D_CHARACTER', false),
+        'enabled' => (bool) env('VOLT_3D_CHARACTER', true),
     ],
 ];
