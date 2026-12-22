@@ -195,8 +195,9 @@ export function mountVoltCharacter3D(container, payload, options = {}) {
     faceLight.position.set(0.6, 1.9, 3.0);
     scene.add(faceLight);
 
-    const rimLight = new THREE.PointLight(new THREE.Color(accent), 6.0, 9);
-    rimLight.position.set(0, 1.85, -2.0);
+    // Kept low and soft: a bright red rim behind the head reads as a streak in the hair.
+    const rimLight = new THREE.PointLight(new THREE.Color(accent), 1.8, 7);
+    rimLight.position.set(0, 1.15, -2.4);
     scene.add(rimLight);
 
     const underGlow = new THREE.PointLight(new THREE.Color(accent), 1.15, 2.2);
@@ -292,7 +293,7 @@ export function mountVoltCharacter3D(container, payload, options = {}) {
     function fitDistance() {
         const vFov = THREE.MathUtils.degToRad(camera.fov);
         const aspect = Math.max(camera.aspect, 0.35);
-        const halfHeight = (figureSpan.height / 2) * 1.10;
+        const halfHeight = (figureSpan.height / 2) * 1.18;
         const halfWidth = (figureSpan.width / 2) * 1.05;
         const distVertical = halfHeight / Math.tan(vFov / 2);
         const distHorizontal = halfWidth / Math.tan(Math.atan(Math.tan(vFov / 2) * aspect));
@@ -390,7 +391,7 @@ export function mountVoltCharacter3D(container, payload, options = {}) {
                 figureSpan = {
                     height: Math.max(box.max.y - box.min.y, 0.5),
                     width: Math.max(box.max.x - box.min.x, box.max.z - box.min.z, 0.3),
-                    centreY: (box.max.y - box.min.y) * 0.52,
+                    centreY: (box.max.y - box.min.y) * 0.44,
                 };
             }
             stage.add(figureRoot);

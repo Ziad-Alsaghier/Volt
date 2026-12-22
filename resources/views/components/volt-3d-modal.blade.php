@@ -218,7 +218,7 @@
         </button>
 
         {{-- Stage (REAL Human 3D GLB 360° DEFAULT + Transparent PNG Body-Warp View) --}}
-        <div class="relative flex flex-col justify-between overflow-hidden bg-gradient-to-b from-[#131319] via-[#09090D] to-[#060608] sm:min-h-[420px] lg:col-span-7 lg:min-h-[640px]" style="height: 42vh; flex: 0 0 auto;">
+        <div class="relative flex flex-col justify-between overflow-hidden bg-gradient-to-b from-[#131319] via-[#09090D] to-[#060608] sm:min-h-[420px] lg:col-span-7 lg:min-h-[640px]" style="height: 58vh; flex: 0 0 auto;">
             {{-- Status Ambient Halo --}}
             <div
                 class="pointer-events-none absolute inset-0"
@@ -257,7 +257,7 @@
             </div>
 
             {{-- REAL HUMAN GLB 3D 360° VIEWPORT (Default!) --}}
-            <div x-show="viewMode === 'glb'" class="relative z-20 flex-1">
+            <div x-show="viewMode === 'glb'" class="relative z-20 min-h-[280px] flex-1">
                 <div x-ref="modalCanvas" class="h-full min-h-0 w-full cursor-grab active:cursor-grabbing sm:min-h-[420px] lg:min-h-[520px]"></div>
                 <div x-show="glbLoading" class="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/55 backdrop-blur-sm">
                     <div class="rounded-2xl border border-white/15 bg-black/85 px-5 py-3 text-xs font-bold text-white">
@@ -267,7 +267,7 @@
             </div>
 
             {{-- TRANSPARENT PNG BODY-ZONE VERTEX WARP (Standing over separate dynamic podium!) --}}
-            <div x-show="viewMode === 'studio'" class="relative z-20 flex-1 overflow-hidden">
+            <div x-show="viewMode === 'studio'" class="relative z-20 min-h-[280px] flex-1 overflow-hidden">
                 {{-- Separate Dynamic Glowing Podium --}}
                 <div class="pointer-events-none absolute bottom-6 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center">
                     <div
